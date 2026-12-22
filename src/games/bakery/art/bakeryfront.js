@@ -62,9 +62,9 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
 
   // chimney
   const chx = x + w * 0.9;
-  const chimney = rectPath(chx, top - roofH - w * 0.2, w * 0.085, w * 0.25, 3);
+  const chimney = rectPath(chx, top - roofH - w * 0.14, w * 0.085, w * 0.19, 3);
   candy(g, chimney, { light: '#F4B866', base: '#A5571E', dark: '#5A2B10', rim: 'rgba(255,190,120,.3)', bx: chx, by: top - roofH, br: w * 0.1, gloss: 0.3 });
-  dripCap(g, chx - 3, top - roofH - w * 0.2, chx + w * 0.085 + 3, top - roofH - w * 0.2, 6, rnd, PAL.snow, { up: 4, dripW: 9 });
+  dripCap(g, chx - 3, top - roofH - w * 0.14, chx + w * 0.085 + 3, top - roofH - w * 0.14, 6, rnd, PAL.snow, { up: 4, dripW: 9 });
 
   // the wall
   const wall = rectPath(x, top, w, wallH, 6);
@@ -256,7 +256,7 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
   return {
     door: { x: doorX + doorW / 2, y: base, w: doorW, h: doorH },
     win: { x: winX, y: winY, w: winW, h: winH },
-    chimney: { x: chx + w * 0.04, y: top - roofH - w * 0.21 },
+    chimney: { x: chx + w * 0.04, y: top - roofH - w * 0.15 },
     sign: { x: mx, y: my, w: mw, h: mh },
     top: my,
     glowPts: [
