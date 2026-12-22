@@ -9,6 +9,7 @@ import { laneWithHouses } from './scenes.js';
 /** A glossy cocoa counter from `top` down to the lip. */
 export function counter(g, W, H, top, o = {}) {
   const lip = o.lip ?? H - 92;
+  o.afterSurface = true;
   const surf = new Path2D();
   surf.rect(0, top, W, lip - top);
   g.fillStyle = vgrad(g, top, lip, [[0, '#7A4529'], [0.35, '#6B3C25'], [1, '#3E2014']]);
@@ -47,6 +48,7 @@ export function counter(g, W, H, top, o = {}) {
   g.fillStyle = sh;
   g.fillRect(0, top, W, lip - top);
   g.restore();
+  if (o.props !== false) counterProps(g, W, top, o.seed ?? 3, o.skip || []);
   // the far edge: a thin bright bevel
   g.fillStyle = 'rgba(255,214,160,.55)';
   g.fillRect(0, top, W, 2);
@@ -122,6 +124,65 @@ export function windowView(g, rnd, x, y, w, h, o = {}) {
   const sill = rectPath(x - fr - 8, y + h + fr - 2, w + fr * 2 + 16, 14, 6);
   candy(g, sill, { light: PAL.snow[0], base: PAL.snow[1], dark: PAL.snow[2], rim: 'rgba(255,255,255,0)', bx: x + w / 2, by: y + h, br: w * 0.6, gloss: 0.7 });
   return { x, y, w, h };
+}
+
+
+/** Bakery things standing along the back edge of a counter, so the work surface is a busy, lived-in place. */
+export function counterProps(g, W, top, seed = 3, skip = []) {
+  const rnd = rng(seed);
+  const kinds = ['canister', 'basket', 'dome', 'bowls', 'pin', 'canister', 'sack', 'basket'];
+  const n = W > 900 ? 8 : 6;
+  for (let i = 0; i < n; i++) {
+    const x = W * (0.05 + (i / (n - 1)) * 0.9) + rnd.range(-14, 14);
+    if (skip.some(([a, b]) => x > a && x < b)) continue;
+    const y = top + 10 + rnd.range(2, 18);
+    const k = kinds[(i + seed) % kinds.length];
+    const sc = rnd.range(0.85, 1.1);
+    contact(g, x, y + 2, 34 * sc, 6, 'rgba(20,8,4,.5)');
+    if (k === 'canister') {
+      const h = 66 * sc;
+      const body = rectPath(x - 20 * sc, y - h, 40 * sc, h, 10);
+      const ramp = [PAL.pink, PAL.mint, PAL.berry][i % 3];
+      candy(g, body, { light: ramp[0], base: ramp[1], dark: ramp[2], rim: 'rgba(255,255,255,.3)', bx: x - 8, by: y - h * 0.6, br: 40, gloss: 0.9 });
+      const lid = rectPath(x - 23 * sc, y - h - 10 * sc, 46 * sc, 12 * sc, 6);
+      candy(g, lid, { light: PAL.gold[0], base: PAL.gold[1], dark: PAL.gold[2], rim: 'rgba(0,0,0,0)', bx: x, by: y - h, br: 30, gloss: 0.9 });
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x, y - h * 0.5, 11 * sc, 8 * sc, 0, 0, 7); g.fill();
+    } else if (k === 'basket') {
+      const bw = 60 * sc; const bh = 34 * sc;
+      [[-16, -8], [4, -12], [18, -6]].forEach(([dx, dy]) => { const l = ellipsePath(x + dx * sc, y - bh + dy * sc, 15 * sc, 10 * sc); candy(g, l, { light: PAL.bread[0], base: PAL.bread[1], dark: PAL.bread[2], rim: 'rgba(255,230,160,.3)', bx: x + dx, by: y - bh + dy, br: 18, gloss: 0.8 }); });
+      const bk = new Path2D(); bk.moveTo(x - bw / 2, y - bh); bk.lineTo(x - bw * 0.4, y); bk.lineTo(x + bw * 0.4, y); bk.lineTo(x + bw / 2, y - bh); bk.closePath();
+      candy(g, bk, { light: PAL.gold[0], base: '#C98B4A', dark: '#8A5326', rim: 'rgba(255,230,170,.3)', bx: x, by: y - bh / 2, br: bw * 0.7, gloss: 0.4 });
+      g.strokeStyle = 'rgba(80,40,10,.35)'; g.lineWidth = 2; for (let q = 1; q < 4; q++) { g.beginPath(); g.moveTo(x - bw / 2 + (bw * q) / 4 * 0.95, y - bh); g.lineTo(x - bw * 0.4 + (bw * 0.8 * q) / 4, y); g.stroke(); }
+    } else if (k === 'dome') {
+      const r = 34 * sc;
+      const st = rectPath(x - r * 0.35, y - 16 * sc, r * 0.7, 16 * sc, 3);
+      candy(g, st, { light: PAL.snow[0], base: PAL.snow[1], dark: PAL.snow[2], rim: 'rgba(0,0,0,0)', bx: x, by: y - 8, br: 30, gloss: 0.7 });
+      const pl = ellipsePath(x, y - 16 * sc, r * 1.05, 7 * sc);
+      candy(g, pl, { light: '#fff', base: PAL.snow[0], dark: PAL.snow[2], rim: 'rgba(0,0,0,0)', bx: x, by: y - 16, br: r, gloss: 0.9 });
+      const ck = rectPath(x - r * 0.7, y - 16 * sc - 28 * sc, r * 1.4, 28 * sc, 8);
+      candy(g, ck, { light: PAL.pink[0], base: PAL.pink[1], dark: PAL.pink[2], rim: 'rgba(255,255,255,.3)', bx: x - 8, by: y - 40, br: r, gloss: 0.9 });
+      g.fillStyle = PAL.cherry[1]; g.beginPath(); g.arc(x, y - 16 * sc - 31 * sc, 5 * sc, 0, 7); g.fill();
+      const dm = new Path2D(); dm.moveTo(x - r * 0.9, y - 16 * sc); dm.bezierCurveTo(x - r * 0.9, y - 80 * sc, x + r * 0.9, y - 80 * sc, x + r * 0.9, y - 16 * sc); dm.closePath();
+      g.fillStyle = 'rgba(200,225,255,.18)'; g.fill(dm); g.strokeStyle = 'rgba(232,243,255,.7)'; g.lineWidth = 2; g.stroke(dm);
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(x - r * 0.4, y - 52 * sc, 4, 14 * sc, 0.4, 0, 7); g.fill();
+    } else if (k === 'bowls') {
+      [[0, PAL.mint], [-14, PAL.pink], [-26, PAL.berry]].forEach(([dy, ramp], q) => {
+        const w = (58 - q * 8) * sc;
+        const b = new Path2D(); b.moveTo(x - w / 2, y + dy - 26 * sc); b.quadraticCurveTo(x - w * 0.45, y + dy, x, y + dy); b.quadraticCurveTo(x + w * 0.45, y + dy, x + w / 2, y + dy - 26 * sc); b.closePath();
+        candy(g, b, { light: ramp[0], base: ramp[1], dark: ramp[2], rim: 'rgba(255,255,255,.3)', bx: x - 8, by: y + dy - 14, br: w, gloss: 0.9 });
+      });
+    } else if (k === 'pin') {
+      const yy = y - 10 * sc;
+      const r1 = rectPath(x - 44 * sc, yy - 10 * sc, 88 * sc, 20 * sc, 10);
+      candy(g, r1, { light: '#E8C89A', base: '#C98B4A', dark: '#8A5326', rim: 'rgba(255,240,200,.4)', bx: x - 10, by: yy - 4, br: 50, gloss: 0.9 });
+      [-1, 1].forEach((sgn) => { const h = rectPath(x + sgn * 44 * sc - (sgn > 0 ? 0 : 20 * sc), yy - 5 * sc, 20 * sc, 10 * sc, 5); g.fillStyle = '#A5571E'; g.fill(h); });
+    } else {
+      const h = 58 * sc; const w = 46 * sc;
+      const sk = new Path2D(); sk.moveTo(x - w / 2, y); sk.bezierCurveTo(x - w * 0.7, y - h * 0.5, x - w * 0.5, y - h, x - w * 0.2, y - h); sk.lineTo(x + w * 0.2, y - h); sk.bezierCurveTo(x + w * 0.5, y - h, x + w * 0.7, y - h * 0.5, x + w / 2, y); sk.closePath();
+      candy(g, sk, { light: '#FFFFFF', base: PAL.snow[0], dark: PAL.snow[2], rim: 'rgba(255,200,140,.3)', bx: x - 8, by: y - h * 0.5, br: 50, gloss: 0.5 });
+      g.fillStyle = PAL.cherry[1]; g.fillRect(x - w * 0.3, y - h * 0.62, w * 0.6, 7); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x - w * 0.3, y - h * 0.62, w * 0.6, 2);
+    }
+  }
 }
 
 function wall(g, W, H, top, bottom, o = {}) {
@@ -801,7 +862,7 @@ export function drawStudio(g, W, H, o = {}) {
   const shade = polyPath([[lx - 40, top * 0.36 + 30], [lx - 14, top * 0.36], [lx + 14, top * 0.36], [lx + 40, top * 0.36 + 30]]);
   candy(g, shade, { light: PAL.gold[0], base: PAL.gold[1], dark: PAL.gold[2], rim: 'rgba(255,255,255,.3)', bx: lx, by: top * 0.36, br: 44, gloss: 0.9 });
   glow(g, lx, top * 0.36 + 30, W * 0.34, '255,196,107', 0.5);
-  counter(g, W, H, top, { lampX: land ? W * 0.34 : W * 0.5, lamp: '#FFC46B', seed: 14 });
+  counter(g, W, H, top, { lampX: land ? W * 0.34 : W * 0.5, lamp: '#FFC46B', seed: 14, props: false });
   grain(g, W, H, 0.05);
   return { anchors: { counterTop: top, stool: { x: land ? W * 0.08 : W * 0.1, y: top + 4 } }, fx: { flakes: 90, glows: [], twinkle: [] } };
 }
@@ -814,7 +875,7 @@ export function drawBook(g, W, H, o = {}) {
   jarsOn(g, W * 0.06, top - 26, W * 0.4, rnd);
   jarsOn(g, W * 0.56, top - 26, W * 0.34, rnd);
   glow(g, W * 0.5, top, W * 0.5, '255,196,107', 0.25);
-  counter(g, W, H, top, { lampX: W * 0.5, lamp: '#FFC46B', seed: 22 });
+  counter(g, W, H, top, { lampX: W * 0.5, lamp: '#FFC46B', seed: 22, props: false });
   // a candle on the counter
   const cx = W * (land ? 0.93 : 0.9); const cy = top + (land ? 90 : 70);
   glow(g, cx, cy - 36, 90, '255,196,107', 0.5);

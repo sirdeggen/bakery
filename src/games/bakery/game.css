@@ -121,7 +121,7 @@
   line-height: 1.12;
   color: var(--snow-white);
   text-shadow: 0 1px 0 rgba(7, 13, 34, 0.5);
-  transition: opacity 200ms linear;
+  transition: opacity 120ms linear;
   overflow: hidden;
   display: flex;
   align-items: center;

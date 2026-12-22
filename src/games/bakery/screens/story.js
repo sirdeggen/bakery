@@ -15,7 +15,7 @@ export function storyCast(ch, a, L) {
   const { W, H } = L;
   const land = W >= H;
   const lip = H - 92 - L.ins.bottom;
-  const out = { audrey: { x: W * (land ? 0.28 : 0.3), y: lip + H * 0.075, h: H * (land ? 0.5 : 0.4), cutAt: lip } };
+  const out = { audrey: { x: W * (land ? 0.2 : 0.2), y: lip + H * 0.075, h: H * (land ? 0.5 : 0.4), cutAt: lip } };
   const ct = a.counterTop;
   if (ch === 1) {
     out.mommy = { x: a.mommy.x, y: a.mommy.y, h: a.mommy.h * 0.78, cutAt: a.hatch.y };
@@ -247,10 +247,9 @@ function portrait(id, size = 112) {
   c.style.width = c.style.height = `${size}px`;
   const g = c.getContext('2d');
   g.scale(dpr, dpr);
-  const H = size * 2.35 * (id === 'hugh' ? 0.94 : 1);
-  g.translate(size / 2, size * 0.98 + H * 0.0);
-  // frame the head: head centre is at about 0.76 H above the feet
-  g.translate(0, H * 0.74 * 1.0);
+  const H = size * 1.55 * (id === 'hugh' ? 0.94 : 1);
+  // frame the head: its centre is about 0.76 H above the feet
+  g.translate(size / 2, size * 0.5 + H * 0.76);
   const st = poseState('waiting', 0);
   drawFigure(g, id, st, H, { shadow: false });
   return c;
@@ -280,7 +279,8 @@ export async function openChoice(app, host, params) {
   ui.append(group);
   const clear = () => { group.innerHTML = ''; };
 
-  const centerY = land ? H * 0.52 : H * 0.6;
+  const centerY = base.scene.anchors.counterTop + (land ? 24 : 30);
+  const cx0 = land ? W * 0.6 : W * 0.62;
   function sequence(lines, then) {
     let t = 0;
     lines.forEach(([who, text]) => { later(() => app.say(text, who), t); t += readMs(text); });
@@ -293,9 +293,9 @@ export async function openChoice(app, host, params) {
     app.speech.prepare([S.prompt]);
     if (ch === 5) {
       const bw = Math.min(380, W - 40);
-      const a = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.a.label, icon: 'loaf', test: 'choose-a', at: { x: W / 2 - bw - 8, y: centerY, w: bw, h: 96 }, onPress: () => pick5('table') });
-      const b = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.b.label, icon: 'moon', test: 'choose-b', at: { x: W / 2 + 8, y: centerY, w: bw, h: 96 }, onPress: () => pick5('lane') });
-      if (W < 2 * bw + 40) { a.style.left = `${W / 2 - bw / 2}px`; a.style.top = `${centerY - 56}px`; b.style.left = `${W / 2 - bw / 2}px`; b.style.top = `${centerY + 56}px`; }
+      const a = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.a.label, icon: 'loaf', test: 'choose-a', at: { x: W / 2 - bw - 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('table') });
+      const b = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.b.label, icon: 'moon', test: 'choose-b', at: { x: W / 2 + 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('lane') });
+      if (W < 2 * bw + 40) { a.style.left = `${W / 2 - bw / 2}px`; a.style.top = `${centerY + 20}px`; b.style.left = `${W / 2 - bw / 2}px`; b.style.top = `${centerY + 130}px`; }
       group.append(a, b);
       return;
     }
@@ -313,8 +313,8 @@ export async function openChoice(app, host, params) {
     const b = mk('b', S.opts.b.who, 'choose-b');
     const gap = 40;
     const bw = 150;
-    place(a, { x: W / 2 - gap / 2 - bw, y: centerY, w: bw, h: 176 });
-    place(b, { x: W / 2 + gap / 2, y: centerY, w: bw, h: 176 });
+    place(a, { x: cx0 - gap / 2 - bw, y: centerY, w: bw, h: 176 });
+    place(b, { x: cx0 + gap / 2, y: centerY, w: bw, h: 176 });
     group.append(a, b);
   }
   function pickPerson(who) {
@@ -335,9 +335,9 @@ export async function openChoice(app, host, params) {
     setStory(app, { at: 'mend' });
     const name = CAST[other].name;
     const bw = Math.min(400, W - 40);
-    const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: `Bake one more for ${name}`, icon: 'loaf', test: 'mend-yes', at: { x: W / 2 - bw - 8, y: centerY + 20, w: bw, h: 96 }, onPress: () => mendIt(other) });
-    const no = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Not now', icon: 'moon', test: 'mend-no', at: { x: W / 2 + 8, y: centerY + 20, w: 220, h: 96 }, onPress: () => rest() });
-    if (W < bw + 240 + 40) { yes.style.left = `${W / 2 - bw / 2}px`; yes.style.top = `${centerY - 40}px`; no.style.left = `${W / 2 - 110}px`; no.style.top = `${centerY + 70}px`; }
+    const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: `Bake one more for ${name}`, icon: 'loaf', test: 'mend-yes', at: { x: cx0 - bw + 60, y: centerY + 20, w: bw, h: 96 }, onPress: () => mendIt(other) });
+    const no = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Not now', icon: 'moon', test: 'mend-no', at: { x: cx0 + 70, y: centerY + 20, w: 220, h: 96 }, onPress: () => rest() });
+    if (W < bw + 240 + 40) { yes.style.left = `${W / 2 - bw / 2}px`; yes.style.top = `${centerY}px`; no.style.left = `${W / 2 - 110}px`; no.style.top = `${centerY + 110}px`; }
     group.append(yes, no);
   }
   function mendIt(other) {
