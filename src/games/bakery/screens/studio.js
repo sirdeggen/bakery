@@ -15,27 +15,44 @@ function rects(L) {
   const { W, H, ins, mode } = L;
   const left = ins.left; const right = W - ins.right; const bottom = H - ins.bottom;
   const out = {};
+  const T = 84;
   if (mode === 'land') {
     out.cake = R(left + 24, 96, 650, bottom - 96 - 104);
-    const tx = left + 690;
-    out.tools = TOOLS.map((_, i) => R(tx + (i % 2) * 154, 98 + Math.floor(i / 2) * 92, 146, 84));
-    out.ctx = R(tx, 98 + 3 * 92 + 4, 312, 140);
-    out.swatches = ICING.map((_, i) => R(tx + (i % 3) * 80 + 36, 98 + 3 * 92 + 152 + Math.floor(i / 3) * 80, 72, 72));
+    const tx = left + 704;
+    // six tools in a 3 x 2 grid with room between them, then the extras, then the colours
+    out.tools = TOOLS.map((_, i) => R(tx + (i % 3) * (T + 14), 98 + Math.floor(i / 3) * (T + 12), T, T));
+    out.ctx = R(tx, 98 + 2 * (T + 12) + 4, 3 * T + 28, 72);
+    out.swatches = ICING.map((_, i) => R(tx + 6 + (i % 3) * (T + 14), 98 + 2 * (T + 12) + 88 + Math.floor(i / 3) * 80, 72, 72));
     out.undo = R(left + 24, bottom - 96, 72, 84);
     out.clear = R(left + 108, bottom - 96, 72, 84);
     out.keep = R(left + 196, bottom - 96, 196, 84);
     out.cakes = R(left + 404, bottom - 96, 190, 84);
-  } else {
-    out.cake = R(left + 12, 100, W - 24, H * 0.42);
-    const ty = 100 + H * 0.42 + 6;
-    const tw = (W - 24 - 5 * 8) / 6;
-    out.tools = TOOLS.map((_, i) => R(left + 12 + i * (tw + 8), ty, tw, 84));
-    out.swatches = ICING.map((_, i) => R(left + 12 + i * ((W - 24) / 6) + ((W - 24) / 6 - 72) / 2, ty + 92, 72, 72));
-    out.ctx = R(left + 12, ty + 172, W - 24, 72);
+  } else if (mode === 'port') {
+    out.cake = R(left + 12, 100, W - 24, H * 0.5);
+    const ty = 100 + H * 0.5 + 6;
+    const tw = Math.min(T, (W - 24 - 5 * 10) / 6);
+    const x0 = left + (W - (6 * tw + 5 * 10)) / 2;
+    out.tools = TOOLS.map((_, i) => R(x0 + i * (tw + 10), ty, tw, tw));
+    out.swatches = ICING.map((_, i) => R(x0 + i * (tw + 10) + (tw - 72) / 2, ty + tw + 10, 72, 72));
+    out.ctx = R(left + 12, ty + tw + 92, W - 24, 72);
     out.undo = R(left + 24, bottom - 96, 72, 84);
     out.clear = R(left + 108, bottom - 96, 72, 84);
     out.keep = R(right - 24 - 190 - 12 - 196, bottom - 96, 196, 84);
     out.cakes = R(right - 24 - 190, bottom - 96, 190, 84);
+  } else {
+    // phone: small cake, tools and colours in two tight rows, controls along the bottom
+    const top = L.ribbon.y + L.ribbon.h + 8;
+    out.cake = R(left + 6, top, W - 12, H * 0.36);
+    const ty = top + H * 0.36 + 4;
+    const tw = Math.floor((W - 12 - 5 * 4) / 6);
+    out.tools = TOOLS.map((_, i) => R(left + 6 + i * (tw + 4), ty, tw, tw));
+    const sw = Math.floor((W - 12 - 5 * 4) / 6);
+    out.swatches = ICING.map((_, i) => R(left + 6 + i * (sw + 4), ty + tw + 8, sw, sw));
+    out.ctx = R(left + 6, ty + tw + sw + 16, W - 12, 64);
+    out.undo = R(left + 8, bottom - 76, 64, 72);
+    out.clear = R(left + 80, bottom - 76, 64, 72);
+    out.keep = R(left + 152, bottom - 80, 112, 76);
+    out.cakes = R(left + 272, bottom - 80, W - 280 - ins.right, 76);
   }
   return out;
 }
@@ -62,6 +79,7 @@ export async function open(app, host, params = {}) {
   if (!cake && save.free.draft) { cake = JSON.parse(JSON.stringify(save.free.draft)); editing = cake.id || 0; }
   let step = cake ? 2 : 1;
   if (!cake) cake = { id: 0, base: 'round', sponge: 'vanilla', ops: [] };
+  const DEFAULT_GLAZE = { vanilla: 0, cocoa: 4, strawberry: 4 };
   let tool = 'glaze';
   let color = 0;
   let width = 1;
@@ -181,7 +199,7 @@ export async function open(app, host, params = {}) {
     }
     const h = s2.hit;
     if (!h) return;
-    if (tool === 'glaze') { if (h.s === 0) { commit({ t: 'glaze', c: color, s: 0, a: h.a, r: h.r }); app.score.glaze(); } }
+    if (tool === 'glaze') { commit({ t: 'glaze', c: color, s: 0, a: h.a, r: h.r }); app.score.glaze(); }
     else if (tool === 'rosette') { if (h.s === 0) { commit({ t: 'rosette', c: color, s: 0, a: h.a, r: h.r }); app.score.bead(); } }
     else if (tool === 'dot') { commit({ t: 'dot', c: color, s: h.s, a: h.a, r: h.r }); app.score.bead(); }
     else if (tool === 'topper') { commit({ t: 'topper', c: color, s: h.s, a: h.a, r: h.r, k: topperK }); app.score.accept(); }
@@ -197,7 +215,7 @@ export async function open(app, host, params = {}) {
   controls.className = 'studio-controls';
   ui.append(controls);
   TOOLS.forEach(([k, label, ic], i) => {
-    const b = gumdrop({ role: 'mint', shape: 'pill', label, icon: ic, test: `tool-${k}`, at: r.tools[i], size: 'small', onPress: () => { tool = k; paint(); app.bump(); } });
+    const b = gumdrop({ role: 'mint', shape: 'round', label, icon: ic, test: `tool-${k}`, at: r.tools[i], size: 'normal', onPress: () => { tool = k; paint(); app.bump(); } });
     controls.append(b);
     toolEls.push([k, b]);
   });
@@ -301,12 +319,12 @@ export async function open(app, host, params = {}) {
       bindPress(b, () => { cake.sponge = k; showPick(); });
       sRow.append(b);
     });
-    const go = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Decorate', icon: 'brush', test: 'startdeco', at: { x: w / 2 - 130, y: h - 100, w: 260, h: 84 }, onPress: () => { step = 2; p.remove(); pickEl = null; app.say(SYS.freeIntro[1], 'narrator'); redraw(); persist(); } });
+    const go = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Decorate', icon: 'brush', test: 'startdeco', at: { x: w / 2 - 130, y: h - 100, w: 260, h: 84 }, onPress: () => { step = 2; p.remove(); pickEl = null; if (!cake.ops.length) cake.ops.push({ t: 'glaze', c: DEFAULT_GLAZE[cake.sponge] ?? 0, s: 0, a: 0, r: 0 }); app.say(SYS.freeIntro[1], 'narrator'); redraw(); persist(); } });
     p.append(go);
     ui.append(p);
     app.bump();
   }
-  if (step === 1) showPick(); else { const first = !app.sitting.said.has('freeIntro'); app.sitting.said.add('freeIntro'); app.say(SYS.freeIntro[1], 'narrator', { silent: !first }); }
+  if (step === 1) { showPick(); app.say('Choose a cake', 'narrator', { silent: true }); } else { const first = !app.sitting.said.has('freeIntro'); app.sitting.said.add('freeIntro'); app.say(SYS.freeIntro[1], 'narrator', { silent: !first }); }
   paint();
   return {
     view: 'studio', L,
@@ -370,10 +388,10 @@ export async function openCakes(app, host, params = {}) {
   // tidy: choose a cake to throw away, with one question first
   let tidy = false;
   let ask = null;
-  const closeAsk = () => { ask?.remove(); ask = null; panel.querySelectorAll('.slot.pick').forEach((e) => e.classList.remove('pick')); };
+  const closeAsk = () => { ask?.remove(); ask = null; panel.querySelectorAll('.slot.chosen').forEach((e) => e.classList.remove('chosen')); };
   function askAway(i, c) {
     closeAsk();
-    panel.querySelector(`[data-test="slot-${i}"]`)?.classList.add('pick');
+    panel.querySelector(`[data-test="slot-${i}"]`)?.classList.add('chosen');
     ask = document.createElement('div');
     ask.className = 'glass ask-away';
     const w = Math.min(560, W - 24);
