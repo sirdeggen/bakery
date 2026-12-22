@@ -1187,7 +1187,7 @@ Build the art in this order, and after each round screenshot the scenes at 1024x
 
 **Version 2 payload** (the writer always emits exactly this shape):
 
-```json
+```jsonc
 {
   "v": 2,
   "story": { "started": true, "ch": 2, "at": "puzzle", "puzzle": "2.2", "ending": null },
