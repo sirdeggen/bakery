@@ -256,7 +256,7 @@ export async function open(app, host, params = {}) {
   if (!plain && save.story.ending === 'table' && !lit.includes('tristan') && (save.story.at === 'done' || save.story.at === 'rest' && ch >= 5)) {
     const carry = gumdrop({ role: 'gold', shape: 'pill', size: 'main', label: STORY[5].carryLabel, icon: 'loaf', test: 'carry', at: { x: W - L.ins.right - 24 - 380, y: land ? win.y - 100 : win.y - 96, w: 380, h: 84 }, onPress: () => {
       carry.remove();
-      const lines = [...STORY[5].go, ...STORY[5].goLate];
+      const lines = [...STORY[5].go, ...STORY[5].goLate, ...STORY[5].end];
       app.save.served[5] = ['tristan'];
       setStory(app, { ending: 'whole' });
       sequence(lines, () => app.go(params.plain ? 'window' : 'rest', { ...params, fresh: false }, { fade: false, from: app.cameFrom }));
@@ -269,6 +269,7 @@ export async function open(app, host, params = {}) {
     const S = STORY[params.ch];
     const line = params.ch === 5 ? (save.story.ending === 'whole' ? S.restB : S.restA) : S[`rest`];
     app.say(line, 'narrator');
+    if (params.ch === 5 && save.story.ending === 'whole') setTimeout(() => { if (app.alive && app.screenEl === host) app.say(STORY[5].end[0][1], STORY[5].end[0][0]); }, 4200);
     app.score.window();
     app.chapterDone();
     const first = !app.sitting.said.has(`page${params.ch}`);

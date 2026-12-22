@@ -350,6 +350,9 @@ export async function open(app, host, params) {
   app.speech.prepare([P[id].say, P[id].h1, P[id].done, P[id].fact].filter(Boolean));
   if (restored) app.say(P[id].say, 'narrator', { silent: true }); else app.say(P[id].say);
   if (isSolved(id, s)) { solved = false; onSolved(); }
+  // a second quiet line a few seconds after a first look, for puzzles that have one
+  const entryTip = { '3.3': () => TIPS.share.halve, '4.3': () => TIPS.coins.change, '4.2': () => P['4.2'].tip, '4.4': () => P['4.4'].tip }[id];
+  const tipTimer = entryTip && !restored ? setTimeout(() => { if (app.alive && app.screenEl === host && acts.length === 0 && !solved) app.sayOnce(`entry.${id}`, entryTip()); }, 6000) : null;
   syncButtons();
   app.chapterId = P0.ch;
 
@@ -358,6 +361,7 @@ export async function open(app, host, params) {
     L,
     destroy() {
       clearInterval(idle);
+      clearTimeout(tipTimer);
       board.destroy?.();
       scene.destroy();
       app.ribbon = null;

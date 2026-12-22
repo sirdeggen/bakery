@@ -361,6 +361,10 @@ export function mount(host, ctx) {
     tapEmpty(piece) {
       if (piece.kind === 'knife') ctx.tip('share', 'dots');
     },
+    dropEmpty(piece) {
+      if (piece.kind === 'knife') ctx.tip('share', 'knife');
+      return false;
+    },
   });
   function knifeHome() { /* the knife returns to its rest on every render */ }
 
@@ -393,6 +397,8 @@ export function mount(host, ctx) {
       drawBack(s);
       drawPieces(s);
       drawKnives(s);
+      const sm = sums(d, s);
+      if (s.pcs.some((p) => p.plate === -1) && sm.every((v) => v === sm[0]) && sm[0] > 0) ctx.tip('share', 'left');
       if (fx?.cut != null || fx?.side || fx?.halve) {
         // a few crumbs
         const it = geo.items[fx.cut ?? 0];
@@ -403,7 +409,7 @@ export function mount(host, ctx) {
         c.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 500 }).onfinish = () => c.remove();
       }
     },
-    refuse(r) { if (r.tip === 'nothing') ctx.tip('share', 'knife'); },
+    refuse(r) { if (r.tip === 'nothing') ctx.tip('share', 'dots'); },
     solvedMoment() {
       geo.plates.forEach((pl, k) => {
         const e = host.querySelector(`[data-test="plate-${k}"]`);

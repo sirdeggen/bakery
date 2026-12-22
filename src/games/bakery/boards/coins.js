@@ -117,6 +117,8 @@ export function mount(host, ctx) {
       return null;
     },
     keyTarget(piece, el) { return el.dataset.target === 'counter' ? { kind: 'counter' } : null; },
+    tapEmpty() { ctx.tip('coins', 'drop'); },
+    dropEmpty(piece) { if (!piece.placed) ctx.tip('coins', 'drop'); return false; },
     drop(piece, target) {
       if (target.kind === 'counter') {
         if (piece.placed) return true;

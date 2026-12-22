@@ -131,7 +131,11 @@ export function mount(host, ctx) {
     const cut = [...st.edges.values()].filter(([a, b]) => !ctx.state().cuts.includes(edgeKey(a, b)));
     if (!cut.length) { ctx.tip('tray', 'drag'); return; }
     const r = ctx.dispatch({ t: 'cuts', edges: cut });
-    if (r.ok) ctx.score.cut();
+    if (r.ok) {
+      ctx.score.cut();
+      const gs = groups(d, ctx.state());
+      if (gs.length > 1 && gs.some((g) => g.area !== gs[0].area)) ctx.tip('tray', 'sizes');
+    }
   };
   host.addEventListener('pointerup', (e) => end(e, false));
   host.addEventListener('pointercancel', (e) => end(e, true));
