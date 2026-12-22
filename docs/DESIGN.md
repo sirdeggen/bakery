@@ -96,7 +96,7 @@ The game counts chapters finished since the page opened (not saved). After the t
 
 ### 2.6 Final wording of all spoken and shown text
 
-Voice ids in the tables are the `who` values for `speak(text, who)`. Every line is at most 12 words (checked by `docs/reference/verify.mjs`). Lines containing "Tristan" and "Luke" are spoken as written. Each spoken line is also shown on the line ribbon; tapping the ribbon or its speaker icon repeats the most recent line.
+Voice ids in the tables are the `who` values for `speak(text, who)`. Every line is at most 12 words (checked by `docs/reference/verify.mjs`). Each spoken line is also shown on the line ribbon; tapping the ribbon or its speaker icon repeats the most recent line.
 
 #### Opening (four full-bleed panels, tap or "Next" to advance, "Skip" in the corner)
 
@@ -288,7 +288,6 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 | `sys.pause` | Narrator | Biscuit has curled up. Perhaps this is a good moment to rest. |
 | `sys.newPage` | Narrator | A new page was added to the recipe book. |
 | `sys.kept` | Narrator | Kept for the window shelf. |
-| `sys.hint1` | Narrator | Look here. |
 | `sys.hint3` | Narrator | Watch. |
 | `sys.freeIntro` | Narrator | Choose a cake, then glaze, pipe and sprinkle. |
 | `sys.windowIntro` | Narrator | The window shows everything you have made. |
@@ -371,11 +370,12 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 - **Pointer events only** (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`) with `setPointerCapture` and `touch-action: none` on boards. Mouse, pen and touch behave the same (the gate plays with `page.mouse`). Buttons use `bindPress` from `src/press.js` and `hushPointers(350)` is called when a screen opens, so the finger that opened a screen cannot press whatever appears under it.
 - **Pieces** (scoops, cards, bowls, rods, cutters, coins, slices) are at least 72 px on the short side, with an invisible 12 px extension on the hit area. Main buttons are 84 px, other buttons at least 64 px. Safe-area insets are respected (`env(safe-area-inset-*)` as CSS variables `--sa-t/r/b/l`).
 - **Drag and tap-tap both work.** Press on a piece: it lifts (scale 1.06, shadow grows, 90 ms). Dragging follows the finger exactly. Release over a valid target (the target rectangle grown by a **28 px snap radius**) places it. Release over nothing: the piece glides home on a soft spring (200 ms). A press that moves less than 12 px is a tap: the piece stays lifted and glows ("held"); a tap on a valid target places it; a tap on empty space sets it down. Only one piece is held at a time.
-- **Nothing is ever lost.** Every state change pushes an undo frame (unlimited). **Undo** takes back one change; **Again** returns the puzzle to its start (the progress of the story is untouched). Both stay visible bottom-left, 72 px.
+- **Nothing is ever lost.** Every state change pushes an undo frame (unlimited). **Undo** takes back one change; **Again** returns the puzzle to its start (the progress of the story is untouched). Both stay visible bottom-left, 72 px; **Another way?** (72 px) sits beside them when offered.
 - **Autosave** after every change (section 8): reloading restores the puzzle and its pieces exactly.
 - **On entering a puzzle** the `say` line is spoken once and shown on the line ribbon. On restoring a puzzle after reload the line is shown, not spoken. Tapping the ribbon or its speaker icon repeats the last line.
 - **Quiet help.** After 25 s with no pointer input Biscuit gives one soft wiggle (ears and tail, plus a single 1.2 s glow of the Hint paw). It repeats at most once more after a further 90 s of silence, then stops for that puzzle. He never speaks unprompted.
-- **Solved.** A 2.5 s "done" moment: the board warms (additive window-gold glow ramps 0 to 0.35 to 0 over 1.4 s), at most 20 gold sparkles drift up and fade, the product animates (flour becomes dough; a tray is baked; plates are carried off), the `done` line is spoken, then the `fact` line if there is one. Then a **Next** gumdrop button (84 px) appears at the right edge, and **Another way?** (small, 72 px) appears if the puzzle has more than one solution. The game never advances by itself. The solution she found is saved to the recipe book.
+- **Solved.** A 2.5 s "done" moment: the board warms (additive window-gold glow ramps 0 to 0.35 to 0 over 1.4 s), at most 20 gold sparkles drift up and fade, the product animates (flour becomes dough; a tray is baked; plates are carried off), the `done` line is spoken, then the `fact` line if there is one. Then a **Next** gumdrop button (84 px high, 200 wide) appears in the bottom bar just left of Hint, and **Another way?** (small, 72 px) appears if the puzzle has more than one solution. The game never advances by itself. The solution she found is saved to the recipe book.
+- **Accessibility.** Every control has an accessible name (its label); the ribbon is an `aria-live="polite"` region; every piece is a focusable element with an `aria-label` (for example "Scoop, holds three cups, level"); boards also work with the keyboard (Tab to a piece, Enter to lift, Tab to a target, Enter to place); state is never shown by colour alone (numerals, tilt, shape, wobble, icons). Every element with `role="button"` or `<button>` has a CSS box of at least 64 x 64 px (the art may be smaller inside it), because the gate measures boxes.
 - **Praise** is always about the effect ("Seven cups, in only three scoops."), never about her.
 
 ### 3.2 Control of error: what the material shows
@@ -416,7 +416,7 @@ One button, **Hint** (Biscuit's paw, bottom-right, 84 px). Presses within 20 s o
 
 Layout below is for the **board rectangle**, which is the working surface of the scene (a counter, a shelf wall, a lane stall) and not a card on a plain background: the surface is drawn as part of the scene art (section 6) and pieces sit on it with real contact shadows. All sizes are CSS px in the 1024x768 landscape reference; the layout scales uniformly by `s = min(W/refW, H/refH)` clamped to 0.5 to 1.35, and in other aspect ratios the scene art grows around the board. Safe-area insets shrink the board.
 
-**Board rectangles (reference px, inside insets).** Landscape 1024x768: top bar y 12 to 84; line ribbon y 92 to 168, centred, max 600 wide; board x 40 to 984, y 184 to 692; bottom bar y 700 to 756 (Undo, Again left; Hint, Next right). Portrait 768x1024: top bar y 12 to 84; ribbon y 92 to 196, x 24 to 744; board x 24 to 744, y 212 to 868; bottom bar y 884 to 1000. 390x844 phone portrait: top bar holds Home, Voice and Sound (three 64 px buttons); ribbon 2 lines at 20 px; board x 8 to 382; every piece keeps at least 64 px, so a board with more than 6 pieces in a row wraps into two rows.
+**Board rectangles (reference px, inside insets).** Landscape 1024x768: top bar y 12 to 84; line ribbon y 92 to 168, x 212 to 812 (Biscuit sits to its right, x 840 to 1000, y 92 to 172); board x 40 to 984, y 184 to 692; bottom bar y 700 to 756 (Undo, Again left; Hint, Next right). Portrait 768x1024: top bar y 12 to 84; ribbon y 92 to 196, x 24 to 628 (Biscuit sits at x 640 to 744, y 100 to 190); board x 24 to 744, y 212 to 868; bottom bar y 884 to 1000. 390x844 phone portrait: top bar holds Home, Voice and Sound (three 64 px buttons); ribbon 2 lines at 20 px; board x 8 to 382; every piece keeps at least 64 px, so a board with more than 6 pieces in a row wraps into two rows.
 
 **A. Scoops, bowl and barrel (jugs, puzzles 1.1 to 1.4).** Landscape: barrel left (x 3 to 30 percent of the board, bottom-anchored, 70 percent high), bowl centre (x 36 to 66 percent, y 38 to 92 percent), scoop rack right (x 72 to 98 percent). Portrait: barrel top-left (x 3 to 42 percent, y 2 to 38 percent), scoop rack top-right, bowl bottom-centre (x 20 to 80 percent, y 56 to 96 percent). The barrel is a glossy cocoa-staved barrel with a visible flour surface, a leveller bar and a lid leaning on it. The bowl is a mint ceramic bowl with a thin gold **recipe ring** inside at 70 percent of its height and a rim tab showing the ingredient icon and the target numeral. Each scoop is a glossy enamel scoop with a numeral plate on its handle and one rim notch per cup it holds, so capacity is countable. Scoop bowl diameter is 56 + 18 x capacity px (1 cup 74 px, 2 cups 92, 3 cups 110, 5 cups 146); enamel by capacity: 1 candy pink, 2 mint, 3 cherry, 5 cocoa. Flour is white-blue `#F3F8FF` with soft grain; sugar in 1.3 is coarser, glittering, `#FFFFFF` with pale-pink shade.
 Gestures: drag a scoop onto the barrel to fill it to the brim (a heap rises); in **1.1 only** she must swipe across the rim (a horizontal stroke of at least 36 px over the scoop) to level it, shown by a straight-edge blade icon on the rim; from 1.2 the barrel's leveller does it automatically as she lifts the scoop (250 ms). Drag a level scoop over the bowl: it tips and empties (0.5 s stream). Drag it over another scoop: it pours until the source is empty or the target is full; the exact amount is `min(source, free space)`. Drag a partly filled scoop onto the barrel: it tips back. **Tip out** (84 px, appears when the bowl holds flour) returns the bowl's flour to the barrel with a brush stroke. Overshoot is allowed and visible (heap above the ring) and mendable with Tip out. Sacks (5.1): three canvas sacks of capacity 8, 5, 3 (glossy cocoa, mint, cherry ties) each with a glass cutaway window showing flour level against a mark for every cup; drag one over another to pour; no barrel, no bowl; goal rings (gold) on the 4-cup mark of the big and middle sacks. Sacks are 150, 110 and 80 px wide.
@@ -714,6 +714,26 @@ Notation: share pieces (3.1, 3.3, 3.4, 3.5) are listed with the cut plan and, fo
 - **Replay and variation.** Replaying a puzzle from the recipe book uses the same data. When a puzzle has many solutions the game remembers the **last** one she found and offers **Another way?** after a solve.
 
 
+### 4.4 Facts taught, and how each was checked
+
+| Fact (as the game says or shows it) | Check |
+|---|---|
+| A level scoop is exact, a heaped one holds more | standard measuring practice (level with a straight edge) |
+| Yeast is a living, single-celled fungus; it eats sugar and makes gas bubbles that lift dough | standard food science; the line says "alive, and tiny" and "makes bubbles" |
+| Yeast wakes in warmth (the game's bread range is 25 to 38 degrees C), is slow in cold, and heat above about 50 to 55 degrees C stops it for good | baker's range for active dry yeast is roughly 25 to 35 degrees C; killed above about 55 degrees C; 52 degrees C over the stove is shown as "too hot" and moved away with a fresh pinch (mend) |
+| Kneading makes dough stretchy | gluten development |
+| A cool, slow rise gives richer flavour | slower fermentation develops more flavour compounds (common baking knowledge); stated only as "slow bread tastes richer" |
+| Butter pastry is kept cool because butter melts when warm | standard pastry practice (shown at 3 to 14 degrees C) |
+| Heat sets the crust and turns it golden | the loaf's colour change on baking; no temperatures are stated |
+| Two halves make one whole; four quarters make one whole; a half and a quarter make three quarters | arithmetic: 1/2 + 1/4 = 3/4 |
+| Equal parts are the same size, not always the same shape | area: shown by 117 different 4-square partitions of a 4 x 4 tray |
+| A circle cut through its centre by two perpendicular lines gives four equal sectors; a sideways cut halves each piece | geometry; 3 cuts give 8 equal pieces in the layered cake |
+| Count up from the price to give change | the shopkeeper's counting-on method: 7 to 10 is 3 |
+
+### 4.5 Where the system lines are used
+
+`sys.newGameAsk` on the confirm screen; `sys.pause` once per sitting (2.5); `sys.newPage` the first time a chapter's resting scene opens; `sys.kept` after Keep in the studio; `sys.freeFull` when the case is full; `sys.freeIntro`, `sys.windowIntro` and `sys.bookIntro` the first time that screen opens in a session; `sys.anotherWay` after solving a puzzle that has more than one solution (spoken once per session, then only the button remains); `sys.hint3` at hint rung 3.
+
 ---
 
 ## 5. What she builds, how it is kept and visited; free play
@@ -799,7 +819,7 @@ title --Grown-ups (corner or long-press)--> note    title --New game--> confirm 
 Home (every screen) --> onHome()
 ```
 
-The **puzzle strip** is a row of round gumdrops (72 px) along the top of the stage under the ribbon, one per puzzle of the chapter reached so far (solved: filled with its product icon; current: ringed in gold; not yet reached: not shown). She may open any solved puzzle or the next one. Chapters are entered only through the story, the book, or Continue.
+The **puzzle strip** is a row of round gumdrops (72 px, 12 px apart) centred in the top bar between Home and the toggles (at most five fit: 408 px in portrait, 400 px in landscape; not shown on a 390 px phone, where the Recipe book is the way back), one per puzzle of the chapter reached so far (solved: filled with its product icon; current: ringed in gold; not yet reached: not shown). She may open any solved puzzle or the next one. Chapters are entered only through the story, the book, or Continue.
 
 **Continue** shows where she was (for example "Chapter 2: Slow and Warm", or "Puzzle 2.2" if a puzzle is half-done) next to a small round glass thumbnail of the chapter's scene. A save with no story progress shows **Begin**. **New game** asks once, with a picture (a closing book beside sleeping Biscuit), voice `sys.newGameAsk` and two buttons *Start over* / *Keep my story*; starting over clears story, solutions, window and book but **keeps kept cakes**.
 
@@ -1014,7 +1034,7 @@ Secondary motion by springs (stiffness 40, damping 7): scarf tails, bobble and p
 
 **Costumes by person** (palette from 6.1): Audrey candy-pink apron with a cherry-piped hem over a mint sweater, snow-white paper hat (tilted), mint mittens outdoors. Mommy mint coat, cherry scarf, pink bobble hat. Daddy cocoa duffel coat, mint-and-pink striped scarf, a blue-berry beanie, shovel. Hugh pink stripe hat with a tassel, berry-blue coat, big mint mittens. Olivia mint earmuffs, a blueberry blanket as a cape, cherry boots. Bella cocoa coat, a long cherry scarf, a flat pink cap. Luke cocoa hooded coat (hood down), no mittens, bare red hands. Mia pink pom-pom hat, mint coat, inky fingertips (little blue dots) in chapter 4. Tristan berry-blue parka, no hat, a plain gold lantern in his hand in the final vignette.
 
-**Biscuit the cat** (size: 0.42 H in the window, 0.5 H on the flour sack). A cocoa-brown (`#6B3C25 / #A86A45`) round-bodied cat with a milk-chocolate patch over his left eye, pink nose and inner ears, a mint collar with a gold bell. States: `asleep` (curled into a loaf shape, "z" curls), `idle` (sitting, tail sway 0.3 Hz, slow blink), `glad` (stretch, then a small purr ring pulsing around him), `thinking` (head tilt, one ear forward), `point` (a paw lifted toward the target, ears forward), `wiggle` (ear twitch, tail flick, the paw lifts toward the Hint button). He sits at a fixed spot on every puzzle screen (bottom-left of the stage, 0.42 H, never covering the board); in the Window he is on the cushion; on the title he is on the step.
+**Biscuit the cat** (size: 0.42 H in the window, 0.5 H on the flour sack). A cocoa-brown (`#6B3C25 / #A86A45`) round-bodied cat with a milk-chocolate patch over his left eye, pink nose and inner ears, a mint collar with a gold bell. States: `asleep` (curled into a loaf shape, "z" curls), `idle` (sitting, tail sway 0.3 Hz, slow blink), `glad` (stretch, then a small purr ring pulsing around him), `thinking` (head tilt, one ear forward), `point` (a paw lifted toward the target, ears forward), `wiggle` (ear twitch, tail flick, the paw lifts toward the Hint button). On every puzzle screen he sits at a fixed spot at the right end of the ribbon row (see the board rectangles in 3.4; not shown on a 390 px phone, where the Hint paw stands in for him), never covering the board; in the Window he is on the cushion; on the title he is on the step.
 
 **Reactions** (the figures present in a scene react; none of this blocks input):
 

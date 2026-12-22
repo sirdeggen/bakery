@@ -11,7 +11,7 @@ export const SYS = {
   pause: ['narrator', 'Biscuit has curled up. Perhaps this is a good moment to rest.'],
   newPage: ['narrator', 'A new page was added to the recipe book.'],
   kept: ['narrator', 'Kept for the window shelf.'],
-  hint1: ['narrator', 'Look here.'], hint3: ['narrator', 'Watch.'],
+  hint3: ['narrator', 'Watch.'],
   freeIntro: ['narrator', 'Choose a cake, then glaze, pipe and sprinkle.'],
   windowIntro: ['narrator', 'The window shows everything you have made.'],
   bookIntro: ['narrator', 'The recipe book keeps every way you solved it.'],
