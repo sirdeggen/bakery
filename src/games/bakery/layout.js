@@ -20,7 +20,7 @@ const R = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w
  * Compute every rectangle for one screen size. `dock` is true when the puzzle has tool buttons;
  * the bottom 80 px of the board then belongs to the dock.
  */
-export function computeLayout(W, H, ins = {}, { dock = false, strip = true } = {}) {
+export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust = false } = {}) {
   const i = { top: ins.top || 0, right: ins.right || 0, bottom: ins.bottom || 0, left: ins.left || 0 };
   const mode = W < 600 ? 'phone' : W > H ? 'land' : 'port';
   const L = { W, H, mode, ins: i, scale: Math.max(0.5, Math.min(1.35, Math.min(W / (mode === 'land' ? 1024 : 768), H / (mode === 'land' ? 768 : 1024)))) };
@@ -35,7 +35,8 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true } = {
     L.voice = R(right - 12 - 72, y0 + 2, 72, 72);
     L.sound = R(L.voice.x - 10 - 72, y0 + 2, 72, 72);
     L.biscuit = R(L.sound.x - 10 - 80, y0, 80, 80);
-    L.ribbon = R(left + 176, y0, L.biscuit.x - 8 - (left + 176), 76);
+    if (bust) L.bust = R(L.biscuit.x - 6 - 80, y0, 80, 80);
+    L.ribbon = R(left + 176, y0, (L.bust || L.biscuit).x - 8 - (left + 176), 76);
     const rowY = bottom - 96;
     L.bottom = R(left + 24, rowY, right - left - 48, 84);
     L.undo = R(left + 24, rowY + 6, 72, 72);
@@ -54,7 +55,8 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true } = {
     L.strip = R(L.back.x + 72 + 14 + Math.max(0, (L.sound.x - 14 - (L.back.x + 86) - 352) / 2), y0 + 6, 5 * 64 + 4 * 8, 64);
     const y1 = y0 + 84;
     L.biscuit = R(right - 24 - 100, y1, 100, 96);
-    L.ribbon = R(left + 24, y1, L.biscuit.x - 12 - (left + 24), 92);
+    if (bust) L.bust = R(L.biscuit.x - 8 - 92, y1 + 2, 92, 92);
+    L.ribbon = R(left + 24, y1, (L.bust || L.biscuit).x - 12 - (left + 24), 92);
     const rowY = bottom - 96;
     L.bottom = R(left + 24, rowY, right - left - 48, 84);
     L.undo = R(left + 24, rowY + 6, 72, 72);

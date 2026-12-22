@@ -7,7 +7,7 @@ const VIEWS = [...IPAD_VIEWS, [1366, 1024, { top: 24, right: 0, bottom: 20, left
 test('every control and the board lie inside the safe area, at a usable size, without overlapping', () => {
   for (const [W, H, ins] of VIEWS) {
     for (const dock of [false, true]) {
-      const L = computeLayout(W, H, ins, { dock });
+      const L = computeLayout(W, H, ins, { dock, bust: true });
       const name = `${W}x${H} dock=${dock}`;
       const inside = (r, label) => {
         assert.ok(r.x >= ins.left - 1 && r.y >= ins.top - 1 && r.x + r.w <= W - ins.right + 1 && r.y + r.h <= H - ins.bottom + 1, `${name}: ${label} inside the insets ${JSON.stringify(r)}`);
@@ -22,6 +22,7 @@ test('every control and the board lie inside the safe area, at a usable size, wi
       inside(L.board, 'board');
       inside(L.ribbon, 'ribbon');
       if (L.biscuit) inside(L.biscuit, 'biscuit');
+      if (L.bust) { inside(L.bust, 'bust'); assert.ok(!overlaps(L.bust, L.ribbon) && !overlaps(L.bust, L.biscuit) && !overlaps(L.bust, L.board), `${name}: bust is clear`); Object.entries(ctl).forEach(([k, r]) => assert.ok(!overlaps(L.bust, r), `${name}: bust overlaps ${k}`)); }
       const names = Object.keys(ctl);
       for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) {
         assert.ok(!overlaps(ctl[names[i]], ctl[names[j]]), `${name}: ${names[i]} overlaps ${names[j]}`);

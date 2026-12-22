@@ -35,18 +35,39 @@ function peopleFor(ch, a, L) {
   }
 }
 
+/** Audrey as a round portrait in the ribbon row: head and shoulders in a glass ring, and she reacts. */
+function bustOf(scene, ui, r) {
+  const H = r.h * 1.5;
+  const act = new Actor({ kind: 'person', id: 'audrey', h: H, pose: 'idle', label: 'Audrey' });
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const headY = H * 0.725;
+  scene.cast.add('audrey', act, cx, cy + headY);
+  const rad = r.w / 2 - 3;
+  const ax = act.w / 2;
+  const ay = act.hh * 0.92 - headY;
+  act.el.style.clipPath = `circle(${rad}px at ${ax}px ${ay}px)`;
+  act.el.style.background = `radial-gradient(circle at ${ax}px ${ay - rad * 0.3}px, #6E8FD8 0%, #3E67AE ${rad * 0.8}px, #25407E ${rad * 1.3}px)`;
+  const ring = document.createElement('div');
+  ring.className = 'bust-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  place(ring, r);
+  ui.append(ring);
+}
+
 export async function open(app, host, params) {
   const id = params.id;
   const P0 = BY_ID[id];
   const dockNeeded = hasDock(P0);
-  const L = app.layout({ dock: dockNeeded });
+  const L = app.layout({ dock: dockNeeded, bust: true });
   const { W, H } = L;
   const scene = await mountScene(host, `c${P0.ch}`, W, H, {
     bakeOpts: { key: 'puzzle' },
     people: [],
   });
   const a = scene.anchors;
-  peopleFor(P0.ch, a, L).forEach((p) => {
+  // a board that covers the room leaves no one to see, so the neighbours stay out (Audrey's portrait is in the ribbon row)
+  (FULL.has(P0.type) ? [] : peopleFor(P0.ch, a, L)).forEach((p) => {
     const act = new Actor({ kind: 'person', id: p.id, h: p.h, pose: p.pose });
     scene.cast.add(p.key, act, p.at[0], p.at[1]);
     if (p.cutAt != null) act.el.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(p.at[1] + act.hh * 0.08 - p.cutAt))}px 0)`;
@@ -59,13 +80,15 @@ export async function open(app, host, params) {
   ui.append(ribbon.el);
   app.ribbon = ribbon;
 
-  // Biscuit sits at the right end of the ribbon row
+  // Biscuit sits at the right end of the ribbon row, with Audrey's portrait beside him
   if (L.biscuit) {
-    const bh = L.biscuit.h * 0.98;
+    const bh = L.biscuit.h * 0.84;
     const cat = new Actor({ kind: 'cat', id: 'biscuit', h: bh, pose: 'idle', label: 'Biscuit the cat' });
-    scene.cast.add('biscuit', cat, L.biscuit.x + L.biscuit.w / 2, L.biscuit.y + L.biscuit.h - 2);
+    scene.cast.add('biscuit', cat, L.biscuit.x + L.biscuit.w * 0.42, L.biscuit.y + L.biscuit.h - 4);
   }
+  if (L.bust) bustOf(scene, ui, L.bust);
   const biscuit = scene.cast.get('biscuit');
+  const audrey = scene.cast.get('audrey');
 
   // the board
   const area = FULL.has(P0.type) ? { ...L.board } : { x: L.board.x, y: Math.max(L.board.y, a.counterTop + 6), w: L.board.w, h: L.board.y + L.board.h - Math.max(L.board.y, a.counterTop + 6) };
@@ -150,7 +173,8 @@ export async function open(app, host, params) {
         }
         app.score.hm();
         biscuit?.setPose('thinking');
-        setTimeout(() => biscuit?.setPose('idle'), 1200);
+        audrey?.setPose('thinking');
+        setTimeout(() => { biscuit?.setPose('idle'); audrey?.setPose('idle'); }, 1200);
         app.bump();
         return r;
       }

@@ -8,21 +8,47 @@ const LANE = { shelf: ['Warm shelf', 'pink'], oven: ['Oven', 'gold'], bench: ['H
 const KIND = { shelf: 'rise', oven: 'bake', bench: 'glaze' };
 const COLOR = { shelf: 'pink', oven: 'gold', bench: 'mint' };
 
+// Doughs: a pillowy pale dough rises on the warm shelf, a golden loaf bakes in the oven, a pink glaze is brushed on by hand.
+const DOUGH = {
+  shelf: { id: 'rise', stops: ['#FFF3E0', '#F6D9B4', '#DDAE7C'], edge: '#B97E4C', ink: '#6A3A1E' },
+  oven: { id: 'bake', stops: ['#F7C474', '#DE9440', '#A5571E'], edge: '#7A3C12', ink: '#4A2008' },
+  bench: { id: 'glaze', stops: ['#FFD6E6', '#FF86B3', '#D44A82'], edge: '#9E2A5C', ink: '#5E1236' },
+};
 function rodSvg(w, h, lane, label, icon) {
-  const k = COLOR[lane];
-  let s = `<rect x="2" y="3" width="${w - 4}" height="${h - 8}" rx="${Math.min(22, h / 2.4)}" fill="${lin(k)}"/>`;
-  s += `<rect x="8" y="7" width="${w - 16}" height="${(h - 8) * 0.32}" rx="${h * 0.12}" fill="#fff" fill-opacity=".45"/>`;
-  // beat notches along the top
-  const beats = Math.round(w / (w / Math.max(1, Math.round(w / 60))));
+  const k = DOUGH[lane];
+  const top = 5;
+  const mid = h * 0.5;
+  const bot = h - 7;
+  const r = Math.min(16, h * 0.2);
+  const body = `M2 ${bot - r} L2 ${mid} C2 ${top + 4} ${w * 0.16} ${top} ${w * 0.5} ${top} C${w * 0.84} ${top} ${w - 2} ${top + 4} ${w - 2} ${mid} L${w - 2} ${bot - r} Q${w - 2} ${bot} ${w - 2 - r} ${bot} L${2 + r} ${bot} Q2 ${bot} 2 ${bot - r} Z`;
+  let s = `<defs><linearGradient id="d-${k.id}-${Math.round(w)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.stops[0]}"/><stop offset=".5" stop-color="${k.stops[1]}"/><stop offset="1" stop-color="${k.stops[2]}"/></linearGradient><clipPath id="c-${k.id}-${Math.round(w)}"><path d="${body}"/></clipPath></defs>`;
+  s += `<ellipse cx="${w / 2}" cy="${h - 3}" rx="${w / 2 - 4}" ry="4" fill="#000" fill-opacity=".35"/>`;
+  s += `<path d="${body}" fill="url(#d-${k.id}-${Math.round(w)})" stroke="${k.edge}" stroke-width="2"/>`;
+  s += `<g clip-path="url(#c-${k.id}-${Math.round(w)})">`;
+  if (lane === 'shelf') {
+    // flour dust and a cloth line
+    for (let i = 0; i < Math.max(4, w / 14); i++) s += `<circle cx="${6 + ((i * 37) % Math.max(10, w - 12))}" cy="${top + 8 + ((i * 53) % Math.max(6, h * 0.3))}" r="${1 + (i % 3) * 0.6}" fill="#fff" fill-opacity=".7"/>`;
+  } else if (lane === 'oven') {
+    for (let x = 16; x < w - 12; x += 26) s += `<path d="M${x} ${top + 8} q9 4 14 16" stroke="${k.edge}" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else {
+    // a pale drip edge over the glaze
+    let dr = `M2 ${top + 10}`;
+    for (let x = 2; x < w; x += 22) dr += ` q6 -5 11 0 q5 14 11 4`;
+    s += `<path d="${dr} V${top - 2} H2 Z" fill="#fff" fill-opacity=".55"/>`;
+  }
+  s += `<ellipse cx="${w * 0.5}" cy="${top + (h - 12) * 0.2}" rx="${Math.max(8, w * 0.4)}" ry="${(h - 12) * 0.11}" fill="#fff" fill-opacity=".5"/>`;
+  s += `<rect x="2" y="${bot - 7}" width="${w - 4}" height="9" fill="#000" fill-opacity=".1"/>`;
+  s += '</g>';
   s += icon;
-  s += `<text x="${w / 2 + 8}" y="${h * 0.64}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${Math.min(20, h * 0.3)}" fill="#fff" stroke="${PAL[k][3]}" stroke-width="2.4" paint-order="stroke">${label}</text>`;
+  s += `<text x="${w / 2 + 8}" y="${h * 0.62}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${Math.min(20, h * 0.3)}" fill="#fff" stroke="${k.ink}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${label}</text>`;
   return svg(w, h, s);
 }
 const iconFor = (lane, h) => {
   const c = h * 0.5;
-  if (lane === 'shelf') return `<path d="M12 ${c + 12} q10 -26 22 0 z" fill="#fff"/>`;
-  if (lane === 'oven') return `<path d="M22 ${c + 14} c-14 -4 -4 -14 0 -26 c4 8 14 14 0 26 z" fill="#fff"/>`;
-  return `<path d="M12 ${c - 8} h24 v6 c0 12 -6 14 -6 22 c0 -8 -12 -10 -12 -22 z" fill="#fff"/>`;
+  const ink = DOUGH[lane].ink;
+  if (lane === 'shelf') return `<path d="M13 ${c + 12} q10 -26 22 0 z" fill="#fff" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  if (lane === 'oven') return `<path d="M24 ${c + 14} c-14 -4 -4 -14 0 -26 c4 8 14 14 0 26 z" fill="#fff" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<path d="M13 ${c - 8} h24 v6 c0 12 -6 14 -6 22 c0 -8 -12 -10 -12 -22 z" fill="#fff" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
 };
 
 export function mount(host, ctx) {
@@ -58,7 +84,7 @@ export function mount(host, ctx) {
     return rowsOut.map((r) => r.list);
   })();
   const avail = H - headH - 18 - rackRows.length * 12;
-  const rowH = Math.max(64, Math.min(land ? 76 : 104, Math.floor(avail / (rows + rackRows.length))));
+  const rowH = Math.max(64, Math.min(land ? 104 : 124, Math.floor(avail / (rows + rackRows.length))));
   const gridH = headH + rows * rowH;
   const geo = { gx: 8 + labelW, gy: 4, laneRows: {}, rack: {} };
   let rcount = 0;
@@ -79,25 +105,73 @@ export function mount(host, ctx) {
   const gridRect = { x: geo.gx, y: geo.gy, w: d.T * bw, h: gridH };
   const gridHit = { x: 0, y: geo.gy, w: W, h: gridH + 20 };
 
-  function drawGrid(s) {
-    let g = `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="26" fill="rgba(20,10,6,.9)" stroke="rgba(232,243,255,.3)" stroke-width="3"/>`;
-    let svgS = '';
+  // The room: a wooden proofing shelf, a brick oven with a glowing floor, a marble bench, and a ribbon of beats.
+  function drawGrid() {
+    const gw = d.T * bw;
+    const rackTop = geo.gy + gridH + 8;
+    let g = `<defs>
+      <linearGradient id="rw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2236"/><stop offset="1" stop-color="#2B1224"/></linearGradient>
+      <linearGradient id="rw-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9753F"/><stop offset=".5" stop-color="#8A5028"/><stop offset="1" stop-color="#5E3419"/></linearGradient>
+      <linearGradient id="rw-wood-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2012"/><stop offset="1" stop-color="#5A3320"/></linearGradient>
+      <linearGradient id="rw-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C96A45"/><stop offset="1" stop-color="#8E3F2A"/></linearGradient>
+      <linearGradient id="rw-mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0A06"/><stop offset=".55" stop-color="#3B140A"/><stop offset="1" stop-color="#C2571C"/></linearGradient>
+      <radialGradient id="rw-fire" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#FFE3A8" stop-opacity=".95"/><stop offset=".45" stop-color="#FF9E3F" stop-opacity=".5"/><stop offset="1" stop-color="#FF9E3F" stop-opacity="0"/></radialGradient>
+      <linearGradient id="rw-marble" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6EA"/><stop offset="1" stop-color="#D9BFA8"/></linearGradient>
+      <linearGradient id="rw-slate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3048"/><stop offset="1" stop-color="#7A4660"/></linearGradient>
+      <linearGradient id="rw-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9791E"/><stop offset=".35" stop-color="#FFE3A8"/><stop offset=".6" stop-color="#FFC46B"/><stop offset="1" stop-color="#B9791E"/></linearGradient>
+    </defs>`;
+    g += `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="26" fill="url(#rw-wall)" stroke="rgba(232,243,255,.45)" stroke-width="3"/>`;
+    g += `<rect x="9" y="9" width="${W - 18}" height="${H - 18}" rx="20" fill="none" stroke="rgba(255,196,107,.25)" stroke-width="1.5"/>`;
+    // the ribbon of beats
+    const rbY = geo.gy + 6;
+    g += `<rect x="${geo.gx - 4}" y="${rbY}" width="${gw + 8}" height="${headH - 12}" rx="${(headH - 12) / 2}" fill="#E8F3FF" stroke="#7FA6DE" stroke-width="2"/>`;
+    for (let b = 0; b < d.T; b++) g += `<text x="${geo.gx + b * bw + bw / 2}" y="${rbY + (headH - 12) / 2 + 7}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="20" fill="#25407E">${b}</text>`;
+    g += `<text x="${8 + labelW / 2}" y="${rbY + (headH - 12) / 2 + 6}" text-anchor="middle" font-family="Lobster Two, Andika" font-weight="700" font-size="${land ? 20 : 17}" fill="#FFE3A8">Beats</text>`;
     lanes.forEach((l) => {
       const r = geo.laneRows[l];
-      svgS += `<rect x="8" y="${r.y + 2}" width="${labelW + d.T * bw}" height="${r.n * rowH - 4}" rx="16" fill="#22100A" fill-opacity=".6"/>`;
-      svgS += `<rect x="${geo.gx}" y="${r.y + 4}" width="${d.T * bw}" height="${r.n * rowH - 8}" rx="12" fill="#6B3C25" fill-opacity=".5"/>`;
-      for (let i = 1; i < r.n; i++) svgS += `<line x1="${geo.gx}" x2="${geo.gx + d.T * bw}" y1="${r.y + i * rowH}" y2="${r.y + i * rowH}" stroke="#E8F3FF" stroke-opacity=".18" stroke-dasharray="4 6"/>`;
-      svgS += `<text x="${8 + labelW / 2}" y="${r.y + (r.n * rowH) / 2 + 6}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${land ? 17 : 14}" fill="#E8F3FF">${l === 'bench' ? 'Hands' : LANE[l][0].split(' ').map((w2, i) => `<tspan x="${8 + labelW / 2}" dy="${i ? 18 : (LANE[l][0].includes(' ') ? -8 : 0)}">${w2}</tspan>`).join('')}</text>`;
+      const y = r.y + 2;
+      const h = r.n * rowH - 4;
+      if (l === 'shelf') {
+        g += `<rect x="8" y="${y}" width="${labelW + gw + 4}" height="${h}" rx="16" fill="url(#rw-wood)"/>`;
+        g += `<rect x="${geo.gx}" y="${y + 6}" width="${gw}" height="${h - 14}" rx="10" fill="url(#rw-wood-in)"/>`;
+        for (let i = 1; i < r.n; i++) g += `<rect x="${geo.gx - 4}" y="${r.y + i * rowH - 4}" width="${gw + 8}" height="8" rx="4" fill="url(#rw-wood)"/>`;
+        for (let i = 0; i < 6; i++) g += `<path d="M${14 + i * 30} ${y + 9} q${labelW / 2} 4 ${labelW - 4} 0" stroke="#5E3419" stroke-opacity=".5" fill="none" stroke-width="1.4"/>`;
+        g += `<rect x="${geo.gx - 4}" y="${y + h - 8}" width="${gw + 8}" height="8" rx="4" fill="#C98A52"/>`;
+      } else if (l === 'oven') {
+        g += `<rect x="8" y="${y}" width="${labelW + gw + 4}" height="${h}" rx="16" fill="url(#rw-brick)"/>`;
+        g += `<g stroke="#F0CDB0" stroke-opacity=".5" stroke-width="2">`;
+        for (let ry = y + 14; ry < y + h; ry += 16) g += `<line x1="10" x2="${labelW + gw + 10}" y1="${ry}" y2="${ry}"/>`;
+        for (let ry = 0, k2 = 0; y + ry < y + h; ry += 16, k2++) for (let bx = 10 + (k2 % 2) * 20; bx < labelW + gw + 10; bx += 40) g += `<line x1="${bx}" x2="${bx}" y1="${y + ry}" y2="${y + ry + 16}"/>`;
+        g += '</g>';
+        g += `<path d="M${geo.gx - 2} ${y + h - 6} V${y + 28} Q${geo.gx - 2} ${y + 4} ${geo.gx + 24} ${y + 4} H${geo.gx + gw - 24} Q${geo.gx + gw + 2} ${y + 4} ${geo.gx + gw + 2} ${y + 28} V${y + h - 6} Z" fill="url(#rw-mouth)" stroke="#5A2412" stroke-width="3"/>`;
+        g += `<rect x="${geo.gx - 2}" y="${y + h * 0.35}" width="${gw + 4}" height="${h * 0.62}" fill="url(#rw-fire)"/>`;
+      } else {
+        g += `<rect x="8" y="${y}" width="${labelW + gw + 4}" height="${h}" rx="16" fill="url(#rw-marble)"/>`;
+        g += `<rect x="${geo.gx}" y="${y + 6}" width="${gw}" height="${h - 12}" rx="10" fill="url(#rw-slate)"/>`;
+        g += `<path d="M30 ${y + h - 10} q40 -20 80 -4 M${geo.gx + gw * 0.5} ${y + 12} q50 14 90 4" stroke="#C9A58F" stroke-opacity=".6" fill="none" stroke-width="1.6"/>`;
+      }
+      // pearls on the beat lines, and the faint lines to aim at
+      for (let b = 0; b <= d.T; b++) {
+        const x = geo.gx + b * bw;
+        g += `<line x1="${x}" x2="${x}" y1="${y + 8}" y2="${y + h - 8}" stroke="#E8F3FF" stroke-opacity="${b === 0 || b === d.T ? 0 : 0.16}" stroke-width="2" stroke-dasharray="3 7"/>`;
+        g += `<circle cx="${x}" cy="${y + h - 5}" r="3" fill="#E8F3FF" fill-opacity=".9"/>`;
+      }
+      // a brass plaque names the place
+      const names = l === 'shelf' ? ['Warm', 'shelf'] : l === 'oven' ? ['Oven'] : ['Hands'];
+      const py = y + h / 2 - (names.length > 1 ? 25 : 18);
+      g += `<rect x="14" y="${py}" width="${labelW - 12}" height="${names.length > 1 ? 50 : 36}" rx="12" fill="url(#rw-brass)" stroke="#8A5A12" stroke-width="2"/>`;
+      names.forEach((n, i) => { g += `<text x="${14 + (labelW - 12) / 2}" y="${py + (names.length > 1 ? 21 : 24) + i * 20}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${land ? 16 : 14}" fill="#4A2008">${n}</text>`; });
     });
-    for (let b = 0; b <= d.T; b++) {
-      const x = geo.gx + b * bw;
-      svgS += `<line x1="${x}" x2="${x}" y1="${geo.gy + headH - 6}" y2="${geo.gy + gridH}" stroke="#E8F3FF" stroke-opacity="${b === d.T ? 0.0 : 0.22}" stroke-width="2"/>`;
-      if (b < d.T) svgS += `<text x="${x + bw / 2}" y="${geo.gy + headH - 12}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="20" fill="#E8F3FF">${b}</text>`;
+    // the brass bell on its bracket at the end of the last beat
+    const bx = geo.gx + gw + 2;
+    g += `<g transform="translate(${bx - 17} ${geo.gy - 1})"><path d="M17 -2 V6" stroke="#8A5A12" stroke-width="3"/><path d="M17 4 C5 6 3 20 0 30 H34 C31 20 29 6 17 4 Z" fill="url(#rw-brass)" stroke="#8A5A12" stroke-width="1.6"/><circle cx="17" cy="33" r="5" fill="#B9791E"/>${hi(10, 14, 3, 7, -10)}</g>`;
+    // the rack below: a floury board
+    const rackH = H - rackTop - 10;
+    if (rackH > 30) {
+      g += `<rect x="10" y="${rackTop}" width="${W - 20}" height="${rackH}" rx="18" fill="url(#rw-wood)" opacity=".95"/>`;
+      g += `<rect x="10" y="${rackTop}" width="${W - 20}" height="6" rx="3" fill="#E1A56B"/>`;
+      for (let i = 0; i < 26; i++) g += `<circle cx="${20 + ((i * 97) % (W - 40))}" cy="${rackTop + 12 + ((i * 41) % Math.max(10, rackH - 20))}" r="${1.1 + (i % 3) * 0.5}" fill="#fff" fill-opacity=".45"/>`;
     }
-    // the brass bell at the end
-    const bx = geo.gx + d.T * bw;
-    svgS += `<g transform="translate(${bx - 14} ${geo.gy + 2})"><path d="M14 2 C4 4 2 16 0 24 H28 C26 16 24 4 14 2 Z" fill="${fill('gold')}"/><circle cx="14" cy="27" r="4.4" fill="${PAL.gold[2]}"/>${hi(8, 10, 3, 6, -10)}</g>`;
-    g += svgS;
     return svg(W, H, g);
   }
   back.innerHTML = drawGrid();

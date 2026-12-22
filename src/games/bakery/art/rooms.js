@@ -84,7 +84,6 @@ export function counter(g, W, H, top, o = {}) {
     g.strokeStyle = 'rgba(255,200,215,.16)';
     g.lineWidth = 2;
     g.stroke(rectPath(px + 5, lip + 29, rw - 10, H - lip - 46, 10));
-    bead(g, px + rw / 2, lip + 24 + (H - lip - 36) * 0.5, 5, ['#FFE3A8', '#FFC46B', '#B9791E']);
   }
 }
 
