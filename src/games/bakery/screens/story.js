@@ -16,7 +16,7 @@ export function storyCast(ch, a, L) {
   const { W, H } = L;
   const land = W >= H;
   const lip = H - 92 - L.ins.bottom;
-  const out = { audrey: { x: W * (land ? 0.2 : 0.2), y: lip + H * 0.075, h: H * (land ? 0.5 : 0.4), cutAt: lip } };
+  const out = { audrey: { x: W * (land ? 0.27 : 0.22), y: lip + H * 0.075, h: H * (land ? 0.5 : 0.4), cutAt: lip } };
   const ct = a.counterTop;
   if (ch === 1) {
     out.mommy = { x: a.mommy.x, y: a.mommy.y, h: a.mommy.h * 0.78, cutAt: a.hatch.y };
@@ -97,9 +97,17 @@ function lineRunner(app, ui, L, lines, { onLine, done, skip = false, nextLabel =
   return { advance, stop() { clearTimeout(timer); }, get index() { return i; }, next, skipBtn };
 }
 
-function chapterCard(host, ch) {
+/** The chapter name is lettered in icing on the counter top, where no one stands, never over a face. */
+function chapterCard(host, ch, L, anchors) {
   const c = document.createElement('div');
   c.className = 'chapter-card';
+  const top = anchors.counterTop ?? L.H * 0.6;
+  const lip = L.H - 92 - L.ins.bottom;
+  const mid = top + (lip - top) * 0.6;
+  const land = L.W >= L.H;
+  const cx = L.W * (land ? 0.62 : 0.6);
+  const w = Math.min(L.W * (land ? 0.6 : 0.78), 640);
+  Object.assign(c.style, { left: `${cx - w / 2}px`, width: `${w}px`, right: 'auto', top: `${mid - 52}px`, fontSize: `${16 * Math.max(0.6, Math.min(1, w / 600))}px` });
   c.innerHTML = `<div class="cc-num">Chapter ${ch}</div><div class="cc-name">${CHAPTERS[ch].name}</div>`;
   host.append(c);
   c.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 3600, easing: 'linear' }).onfinish = () => c.remove();
@@ -193,7 +201,7 @@ export async function openBeats(app, host, params) {
   const lines = S.intro;
   app.speech.prepare(lines.map((l) => l[1]));
   setStory(app, { ch, at: 'intro', puzzle: null });
-  chapterCard(host, ch);
+  chapterCard(host, ch, L, base.scene.anchors);
   app.score.chapter();
   const runner = lineRunner(app, ui, L, lines, {
     skip: true,

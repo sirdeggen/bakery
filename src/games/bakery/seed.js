@@ -28,6 +28,15 @@ export function seedSave(where) {
     if (ch === 5) save.choices[5] = 'table';
     return save;
   }
+  const sc = /^(beat|bake|choice)(\d)$/.exec(where);
+  if (sc) {
+    const ch = +sc[2];
+    const upTo = ids.findIndex((id) => id.startsWith(`${sc[1] === 'beat' ? ch : ch + 1}.`));
+    solveUpTo(upTo < 0 ? ids.length : upTo);
+    save.story = { started: true, ch, at: sc[1] === 'beat' ? 'intro' : sc[1], puzzle: null, ending: null };
+    for (let c = 1; c < ch; c++) { save.choices[c] = CHOICE_PAIRS[c][0]; save.served[c] = [CHOICE_PAIRS[c][0]]; }
+    return save;
+  }
   if (where === 'window' || where === 'book' || where === 'studio' || where === 'cakes') {
     solveUpTo(ids.length);
     save.story = { started: true, ch: 5, at: 'done', puzzle: null, ending: 'whole' };

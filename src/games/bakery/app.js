@@ -211,6 +211,8 @@ export function createApp(root, api = {}) {
       app.speech.setMuted(true);
       const m = /^rest\d$/.test(jump);
       if (m) return open('rest', { ch: app.save.story.ch });
+      const sc = /^(beat|bake|choice)(\d)$/.exec(jump);
+      if (sc) return open(sc[1], { ch: +sc[2] });
       if (jump === 'window') return open('window', { plain: true });
       if (jump === 'book') return open('book', {});
       if (jump === 'studio') return open('studio', {});

@@ -11,15 +11,15 @@ const HAIR_RAMP = (c) => [lighten(c, 0.28), c, darken(c, 0.38)];
 
 /** Costume per person (DESIGN 6.5). Ramps are from the palette. */
 const LOOK = {
-  audrey: { coat: PAL.mint, apron: PAL.pink, hat: 'paper', hatRamp: PAL.snow, boots: PAL.cherry, mitt: PAL.mint },
-  mommy: { coat: PAL.mint, scarf: PAL.cherry, hat: 'bobble', hatRamp: PAL.pink, boots: PAL.cocoa, mitt: PAL.cherry },
-  daddy: { coat: PAL.cocoa, scarf: PAL.mint, scarf2: PAL.pink, hat: 'beanie', hatRamp: PAL.berry, boots: PAL.cocoa, mitt: PAL.cocoa },
-  hugh: { coat: PAL.berry, hat: 'tassel', hatRamp: PAL.pink, stripe: PAL.snow, boots: PAL.cocoa, mitt: PAL.mint, bigMitt: true },
-  olivia: { coat: PAL.pink, cape: PAL.berry, hat: 'muffs', hatRamp: PAL.mint, boots: PAL.cherry, mitt: PAL.snow },
-  bella: { coat: PAL.cocoa, scarf: PAL.cherry, longScarf: true, hat: 'flatcap', hatRamp: PAL.pink, boots: PAL.cocoa, mitt: PAL.cocoa },
-  luke: { coat: PAL.cocoa, hat: 'none', hood: true, boots: PAL.cocoa, bare: true },
-  mia: { coat: PAL.mint, hat: 'pompom', hatRamp: PAL.pink, boots: PAL.cherry, mitt: PAL.pink, ink: true },
-  tristan: { coat: PAL.berry, hat: 'none', boots: PAL.cocoa, mitt: PAL.snow },
+  audrey: { coat: PAL.mint, apron: PAL.pink, hat: 'paper', hatRamp: PAL.snow, boots: PAL.cherry, mitt: PAL.mint, hand: 'mitten' },
+  mommy: { coat: PAL.mint, scarf: PAL.cherry, hat: 'bobble', hatRamp: PAL.pink, boots: PAL.cocoa, mitt: PAL.cherry, hand: 'glove' },
+  daddy: { coat: PAL.cocoa, scarf: PAL.mint, scarf2: PAL.pink, hat: 'beanie', hatRamp: PAL.berry, boots: PAL.cocoa, mitt: PAL.cocoa, hand: 'mitten', bigHands: true },
+  hugh: { coat: PAL.berry, hat: 'tassel', hatRamp: PAL.pink, stripe: PAL.snow, boots: PAL.cocoa, mitt: PAL.mint, bigMitt: true, hand: 'mitten' },
+  olivia: { coat: PAL.pink, cape: PAL.berry, hat: 'muffs', hatRamp: PAL.mint, boots: PAL.cherry, mitt: PAL.snow, hand: 'glove' },
+  bella: { coat: PAL.cocoa, scarf: PAL.cherry, longScarf: true, hat: 'flatcap', hatRamp: PAL.pink, boots: PAL.cocoa, hand: 'bare' },
+  luke: { coat: PAL.cocoa, hat: 'none', hood: true, boots: PAL.cocoa, bare: true, hand: 'bare' },
+  mia: { coat: PAL.mint, hat: 'pompom', hatRamp: PAL.pink, boots: PAL.cherry, mitt: PAL.pink, ink: true, hand: 'mitten' },
+  tristan: { coat: PAL.berry, hat: 'none', boots: PAL.cocoa, mitt: PAL.snow, hand: 'glove' },
 };
 
 /** Poses are hand targets (in H units from the feet) plus the face. */
@@ -34,6 +34,19 @@ export const POSES = {
   wave: { lh: [-0.2, -0.3], rh: [0.29, -0.86], head: 0.06, lean: 0, mouth: 'open', eyes: 'happy' },
 };
 
+/** Face geometry per person: eye spacing and size, brow slant and weight, nose, lashes, freckles, head width. */
+const FACE = {
+  audrey: { es: 0.066, er: 1.08, bw: 0.010, tilt: 0.0, arch: 1.0, nose: 'dot', lash: true, mouth: 1.0, hw: 1.0 },
+  mommy: { es: 0.07, er: 0.95, bw: 0.010, tilt: 0.05, arch: 1.35, nose: 'button', lash: true, mouth: 1.1, hw: 0.95 },
+  daddy: { es: 0.078, er: 0.88, bw: 0.019, tilt: -0.14, arch: 0.7, nose: 'big', stubble: true, mouth: 1.2, hw: 1.08 },
+  hugh: { es: 0.062, er: 1.2, bw: 0.009, tilt: 0.08, arch: 1.1, nose: 'dot', freckles: true, mouth: 0.9, hw: 1.0 },
+  olivia: { es: 0.067, er: 1.0, bw: 0.008, tilt: 0.1, arch: 1.0, nose: 'dot', lash: true, mouth: 0.85, hw: 0.98 },
+  bella: { es: 0.073, er: 0.9, bw: 0.012, tilt: -0.03, arch: 0.8, nose: 'button', lash: true, mouth: 1.0, hw: 1.02 },
+  luke: { es: 0.075, er: 1.0, bw: 0.017, tilt: -0.08, arch: 0.8, nose: 'long', mouth: 1.05, hw: 1.04 },
+  mia: { es: 0.07, er: 1.0, bw: 0.010, tilt: 0.0, arch: 1.5, nose: 'dot', lash: true, mouth: 1.25, hw: 0.99 },
+  tristan: { es: 0.074, er: 0.95, bw: 0.013, tilt: -0.05, arch: 0.9, nose: 'big', mouth: 0.95, hw: 1.0 },
+};
+
 const L1 = 0.155;
 const L2 = 0.155;
 const SHOULDER_Y = -0.535;
@@ -46,6 +59,94 @@ function capsule(x0, y0, x1, y1, w) {
   p.arc(x1, y1, w / 2, a - Math.PI / 2, a + Math.PI / 2);
   p.closePath();
   return p;
+}
+
+/** A limb that narrows from width w0 at (x0,y0) to w1 at (x1,y1). */
+function taper(x0, y0, x1, y1, w0, w1) {
+  const p = new Path2D();
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const nx = -Math.sin(a);
+  const ny = Math.cos(a);
+  p.moveTo(x0 + (nx * w0) / 2, y0 + (ny * w0) / 2);
+  p.lineTo(x1 + (nx * w1) / 2, y1 + (ny * w1) / 2);
+  p.arc(x1, y1, w1 / 2, a + Math.PI / 2, a - Math.PI / 2, true);
+  p.lineTo(x0 - (nx * w0) / 2, y0 - (ny * w0) / 2);
+  p.arc(x0, y0, w0 / 2, a - Math.PI / 2, a + Math.PI / 2, true);
+  p.closePath();
+  return p;
+}
+
+/** One smooth sleeve from shoulder S through elbow E to wrist T, narrowing from w0 to w1 (no joint line). */
+function sleeve(sx, sy, ex, ey, tx, ty, w0, w1) {
+  const cx = 2 * ex - (sx + tx) / 2;
+  const cy = 2 * ey - (sy + ty) / 2;
+  const N = 16;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const x = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * cx + t * t * tx;
+    const y = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * cy + t * t * ty;
+    const dx = 2 * (1 - t) * (cx - sx) + 2 * t * (tx - cx);
+    const dy = 2 * (1 - t) * (cy - sy) + 2 * t * (ty - cy);
+    const d = Math.hypot(dx, dy) || 1;
+    pts.push({ x, y, nx: -dy / d, ny: dx / d, w: (w0 + (w1 - w0) * t) / 2 });
+  }
+  const p = new Path2D();
+  pts.forEach((q, i) => (i ? p.lineTo(q.x + q.nx * q.w, q.y + q.ny * q.w) : p.moveTo(q.x + q.nx * q.w, q.y + q.ny * q.w)));
+  const e = pts[N];
+  const a1 = Math.atan2(e.ny, e.nx);
+  p.arc(e.x, e.y, e.w, a1, a1 - Math.PI, true);
+  for (let i = N; i >= 0; i--) { const q = pts[i]; p.lineTo(q.x - q.nx * q.w, q.y - q.ny * q.w); }
+  const b = pts[0];
+  const a0 = Math.atan2(-b.ny, -b.nx);
+  p.arc(b.x, b.y, b.w, a0, a0 - Math.PI, true);
+  p.closePath();
+  return p;
+}
+
+const BARE = ['#FFD0C0', '#F4A090', '#D9786A'];
+/**
+ * A hand at the wrist (hx,hy), pointing along `ang`: a mitten (one lobe and a thumb), a glove (palm, three
+ * fingers and a thumb) or a bare hand. Sizes are in H units.
+ */
+function drawHand(g, H, hx, hy, ang, s, look, kind) {
+  const big = look.bigMitt ? 1.25 : look.bigHands ? 1.12 : 1;
+  const ramp = kind === 'bare' ? BARE : look.mitt || PAL.snow;
+  const ts = Math.sin(ang) * s >= 0 ? 1 : -1;
+  g.save();
+  g.translate(hx * H, hy * H);
+  g.rotate(ang);
+  const u = H * big;
+  const fill = (path, gl = 0.9) => glossy(g, path, ramp, 0.03 * u, 0, 0.1 * u, gl, 'rgba(255,255,255,.18)');
+  if (kind === 'mitten') {
+    const thumb = capsule(0.035 * u, ts * 0.03 * u, 0.062 * u, ts * 0.07 * u, 0.03 * u);
+    fill(thumb, 0.7);
+    const lobe = new Path2D();
+    lobe.ellipse(0.058 * u, 0, 0.066 * u, 0.047 * u, 0, 0, Math.PI * 2);
+    fill(lobe, 1);
+    // a stitched cuff line
+    g.strokeStyle = rgba(ramp[2], 0.55);
+    g.lineWidth = 0.007 * u;
+    g.beginPath();
+    g.moveTo(0.1 * u, -0.026 * u);
+    g.lineTo(0.12 * u, 0.0);
+    g.lineTo(0.1 * u, 0.026 * u);
+    g.stroke();
+    spec(g, 0.05 * u, -0.02 * u, 0.02 * u, 0.01 * u, -0.5);
+  } else {
+    const fingers = [[-0.3, 0.05], [0, 0.057], [0.3, 0.05]];
+    fingers.forEach(([da, len]) => {
+      const c = capsule(0.07 * u, da * 0.055 * u, 0.07 * u + Math.cos(da) * len * u, da * 0.055 * u + Math.sin(da) * len * u, 0.026 * u);
+      fill(c, 0.7);
+    });
+    const thumb = capsule(0.03 * u, ts * 0.03 * u, 0.055 * u, ts * 0.075 * u, 0.03 * u);
+    fill(thumb, 0.7);
+    const palm = new Path2D();
+    palm.ellipse(0.04 * u, 0, 0.05 * u, 0.047 * u, 0, 0, Math.PI * 2);
+    fill(palm, 1);
+    spec(g, 0.03 * u, -0.022 * u, 0.02 * u, 0.01 * u, -0.5);
+  }
+  g.restore();
 }
 
 /** Two-bone arm: shoulder S to hand T, elbow bends downward and outward. */
@@ -269,29 +370,24 @@ export function drawFigure(g, id, st, H, opts = {}) {
     const sx = s * SHOULDER_X;
     const sy = SHOULDER_Y;
     const { ex, ey, hx, hy } = elbowOf(sx, sy, tgt[0], tgt[1], s);
-    const w = (look.bigMitt ? 0.07 : 0.075) * H;
-    const up = capsule(sx * H, sy * H, ex * H, ey * H, w);
-    glossy(g, up, look.coat, sx * H, sy * H, 0.18 * H, 0.9);
-    const fo = capsule(ex * H, ey * H, hx * H, hy * H, w * 0.96);
-    glossy(g, fo, look.coat, ex * H, ey * H, 0.18 * H, 0.9);
-    // cuff
-    const mx = ex + (hx - ex) * 0.86;
-    const my = ey + (hy - ey) * 0.86;
-    g.save();
-    g.fillStyle = rgba(darken(look.coat[1], 0.3), 0.4);
-    g.beginPath(); g.arc(mx * H, my * H, w * 0.5, 0, 7); g.fill();
-    g.restore();
-    // hand
-    const hr = (look.bigMitt ? 0.1 : 0.085) * H;
-    const hand = ellipsePath(hx * H, hy * H, hr * 0.62, hr * 0.56);
-    if (look.bare) {
-      glossy(g, hand, PAL.skin.slice(0, 3).map((c, i) => (i === 2 ? '#E4806F' : i === 1 ? '#F08C7C' : '#FFC1B3')), hx * H, hy * H, hr, 1, 'rgba(255,255,255,.2)');
-    } else {
-      glossy(g, hand, look.mitt || PAL.snow, hx * H, hy * H, hr, 1);
-      const thumb = ellipsePath((hx + s * 0.028) * H, (hy - 0.016) * H, hr * 0.2, hr * 0.28, s * 0.5);
-      glossy(g, thumb, look.mitt || PAL.snow, hx * H, hy * H, hr * 0.8, 0.8, 'rgba(0,0,0,0)');
-    }
-    spec(g, (hx - 0.012) * H, (hy - 0.016) * H, hr * 0.14, hr * 0.08, -0.5);
+    const w = (look.bigMitt ? 0.088 : 0.082) * H;
+    // one sleeve, narrowing from shoulder to wrist, a touch deeper than the coat so it reads in front of it
+    const arm = sleeve(sx * H, sy * H, ex * H, ey * H, hx * H, hy * H, w * 1.1, w * 0.7);
+    const sr = [look.coat[0], mix(look.coat[1], look.coat[2], 0.18), look.coat[2]];
+    glossy(g, arm, sr, ex * H - s * 0.01 * H, ey * H - 0.02 * H, 0.075 * H, 0.6, rgba(look.coat[0], 0.3));
+    // a soft elbow crease
+    g.strokeStyle = rgba(darken(look.coat[1], 0.35), 0.3);
+    g.lineWidth = 0.007 * H;
+    g.beginPath(); g.arc(ex * H, ey * H, w * 0.3, 0.2, 2.6); g.stroke();
+    // fluffy cuff at the wrist
+    const ang = Math.atan2(hy - ey, hx - ex);
+    const cw = w * 0.86;
+    const cx = (hx - Math.cos(ang) * 0.012) * H;
+    const cy = (hy - Math.sin(ang) * 0.012) * H;
+    const cuff = new Path2D();
+    cuff.ellipse(cx, cy, cw * 0.36, cw * 0.58, ang, 0, Math.PI * 2);
+    glossy(g, cuff, PAL.cream, cx, cy, cw, 1.2, 'rgba(255,255,255,.3)');
+    drawHand(g, H, hx, hy, ang, s, look, look.hand || 'mitten');
     return { hx, hy };
   };
   // the arm farther from the viewer first is not needed in a flat figurine
@@ -305,7 +401,8 @@ export function drawFigure(g, id, st, H, opts = {}) {
   // head, a little oversized like a figurine, pivoting at the neck
   g.save();
   g.translate(0, -0.6 * H);
-  g.scale(1.1, 1.1);
+  const fc = FACE[id] || FACE.audrey;
+  g.scale(0.94 * fc.hw, 0.94);
   g.rotate((st.head || 0) + (st.lean || 0) * 0.2);
   g.translate(0, 0.6 * H);
   // neck
@@ -352,69 +449,106 @@ export function drawFigure(g, id, st, H, opts = {}) {
 }
 
 function drawFace(g, id, st, H, hy, hairRamp) {
+  const f = FACE[id] || FACE.audrey;
   const eyes = st.eyes || 'open';
   const blink = st.blink || 0;
   const lx = (st.look?.[0] || 0) * 0.003 * H;
   const ly = (st.look?.[1] || 0) * 0.003 * H;
   [-1, 1].forEach((s) => {
-    const ex = s * 0.07 * H;
+    const ex = s * f.es * H;
     const ey = hy + 0.012 * H;
     if (eyes === 'happy' || (blink > 0.6 && eyes !== 'happy')) {
       g.strokeStyle = '#3B1D14';
       g.lineWidth = 0.014 * H;
       g.lineCap = 'round';
       g.beginPath();
-      if (eyes === 'happy') g.arc(ex, ey + 0.012 * H, 0.025 * H, Math.PI * 1.1, Math.PI * 1.9);
+      if (eyes === 'happy') g.arc(ex, ey + 0.012 * H, 0.025 * H * f.er, Math.PI * 1.1, Math.PI * 1.9);
       else { g.moveTo(ex - 0.024 * H, ey + 0.004 * H); g.lineTo(ex + 0.024 * H, ey + 0.004 * H); }
       g.stroke();
     } else {
       const up = eyes === 'up' ? -0.012 * H : 0;
-      const e = ellipsePath(ex + lx * 0.5 + (eyes === 'up' ? -0.006 * H : 0), ey + ly * 0.5 + up, 0.022 * H, 0.031 * H);
+      const e = ellipsePath(ex + lx * 0.5 + (eyes === 'up' ? -0.006 * H : 0), ey + ly * 0.5 + up, 0.022 * H * f.er, 0.031 * H * f.er);
       g.fillStyle = '#3B1D14';
       g.fill(e);
       g.fillStyle = '#fff';
-      g.beginPath(); g.arc(ex + lx + (eyes === 'up' ? -0.006 * H : 0) - 0.007 * H, ey + ly + up - 0.011 * H, 0.0095 * H, 0, 7); g.fill();
+      g.beginPath(); g.arc(ex + lx + (eyes === 'up' ? -0.006 * H : 0) - 0.007 * H, ey + ly + up - 0.011 * H, 0.0095 * H * f.er, 0, 7); g.fill();
       g.beginPath(); g.arc(ex + lx + (eyes === 'up' ? -0.006 * H : 0) + 0.008 * H, ey + ly + up + 0.011 * H, 0.0048 * H, 0, 7); g.fill();
     }
-    // brows
+    if (f.lash && eyes !== 'happy') {
+      g.strokeStyle = '#3B1D14';
+      g.lineWidth = 0.009 * H;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(ex + s * 0.02 * H, ey - 0.02 * H); g.lineTo(ex + s * 0.036 * H, ey - 0.034 * H);
+      g.moveTo(ex + s * 0.026 * H, ey - 0.008 * H); g.lineTo(ex + s * 0.044 * H, ey - 0.012 * H);
+      g.stroke();
+    }
+    // brows: weight, slant (inner end lower when tilt is negative) and arch differ per person
     g.strokeStyle = hairRamp[2];
-    g.lineWidth = 0.011 * H;
+    g.lineWidth = f.bw * H;
     g.lineCap = 'round';
-    g.beginPath();
     const by = ey - 0.052 * H - (eyes === 'happy' ? 0.006 * H : 0) - (st.mouth === 'o' ? 0.008 * H : 0);
-    g.arc(ex, by + 0.025 * H, 0.03 * H, Math.PI * 1.2, Math.PI * 1.8);
+    g.save();
+    g.translate(ex, by + 0.025 * H);
+    g.rotate(-s * f.tilt);
+    g.beginPath();
+    g.arc(0, 0, 0.03 * H, Math.PI * (1.5 - 0.3 * f.arch), Math.PI * (1.5 + 0.3 * f.arch));
     g.stroke();
+    g.restore();
     // blush
     g.fillStyle = 'rgba(255,110,140,.42)';
-    g.beginPath(); g.ellipse(s * 0.118 * H, hy + 0.06 * H, 0.03 * H, 0.019 * H, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(s * (f.es + 0.05) * H, hy + 0.06 * H, 0.03 * H, 0.019 * H, 0, 0, 7); g.fill();
+    if (f.freckles) {
+      g.fillStyle = 'rgba(150,80,50,.55)';
+      [[0.03, 0.045], [0.052, 0.058], [0.07, 0.044]].forEach(([dx, dy]) => { g.beginPath(); g.arc(s * (f.es + dx - 0.01) * H, hy + dy * H, 0.0058 * H, 0, 7); g.fill(); });
+    }
   });
   // mouth
   const my = hy + 0.085 * H;
   g.lineCap = 'round';
   const m = st.mouth || 'smile';
+  const mw = f.mouth;
   if (m === 'smile') {
     g.strokeStyle = '#8E1033';
     g.lineWidth = 0.013 * H;
-    g.beginPath(); g.arc(0, my - 0.02 * H, 0.032 * H, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
+    g.beginPath(); g.arc(0, my - 0.02 * H, 0.032 * H * mw, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
   } else if (m === 'open') {
     const mo = new Path2D();
-    mo.moveTo(-0.042 * H, my - 0.014 * H);
-    mo.quadraticCurveTo(0, my + 0.05 * H, 0.042 * H, my - 0.014 * H);
-    mo.quadraticCurveTo(0, my - 0.004 * H, -0.042 * H, my - 0.014 * H);
+    mo.moveTo(-0.042 * H * mw, my - 0.014 * H);
+    mo.quadraticCurveTo(0, my + 0.05 * H, 0.042 * H * mw, my - 0.014 * H);
+    mo.quadraticCurveTo(0, my - 0.004 * H, -0.042 * H * mw, my - 0.014 * H);
     g.fillStyle = '#8E1033'; g.fill(mo);
     g.save(); g.clip(mo); g.fillStyle = '#FF7A92';
     g.beginPath(); g.ellipse(0, my + 0.028 * H, 0.022 * H, 0.016 * H, 0, 0, 7); g.fill(); g.restore();
   } else if (m === 'o') {
     g.fillStyle = '#8E1033';
-    g.beginPath(); g.ellipse(0, my + 0.004 * H, 0.016 * H, 0.02 * H, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(0, my + 0.004 * H, 0.016 * H * mw, 0.02 * H, 0, 0, 7); g.fill();
   } else {
     g.strokeStyle = '#8E1033';
     g.lineWidth = 0.013 * H;
-    g.beginPath(); g.moveTo(-0.022 * H, my); g.lineTo(0.022 * H, my); g.stroke();
+    g.beginPath(); g.moveTo(-0.022 * H * mw, my); g.lineTo(0.022 * H * mw, my); g.stroke();
   }
-  // nose dot
-  g.fillStyle = 'rgba(190,120,90,.5)';
-  g.beginPath(); g.arc(0, hy + 0.05 * H, 0.008 * H, 0, 7); g.fill();
+  if (f.stubble) {
+    g.fillStyle = 'rgba(90,60,40,.35)';
+    for (let i = 0; i < 16; i++) { const a = 0.4 + (i / 15) * 2.3; g.beginPath(); g.arc(Math.cos(a) * 0.1 * H, hy + 0.1 * H + Math.sin(a) * 0.03 * H + 0.03 * H, 0.0042 * H, 0, 7); g.fill(); }
+  }
+  // nose
+  const ny = hy + 0.05 * H;
+  if (f.nose === 'dot') {
+    g.fillStyle = 'rgba(190,120,90,.5)';
+    g.beginPath(); g.arc(0, ny, 0.008 * H, 0, 7); g.fill();
+  } else if (f.nose === 'button') {
+    g.fillStyle = 'rgba(205,125,100,.55)';
+    g.beginPath(); g.ellipse(0, ny + 0.004 * H, 0.014 * H, 0.011 * H, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(-0.004 * H, ny, 0.0035 * H, 0, 7); g.fill();
+  } else if (f.nose === 'big') {
+    g.fillStyle = 'rgba(200,120,90,.6)';
+    g.beginPath(); g.ellipse(0, ny + 0.006 * H, 0.021 * H, 0.016 * H, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(-0.007 * H, ny, 0.0045 * H, 0, 7); g.fill();
+  } else if (f.nose === 'long') {
+    g.strokeStyle = 'rgba(180,105,80,.6)'; g.lineWidth = 0.011 * H; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0.004 * H, ny - 0.02 * H); g.quadraticCurveTo(0.018 * H, ny + 0.012 * H, -0.004 * H, ny + 0.018 * H); g.stroke();
+  }
 }
 
 function drawHat(g, id, look, H, hy, st, hairRamp) {

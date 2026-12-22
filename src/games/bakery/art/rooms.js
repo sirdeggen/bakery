@@ -54,14 +54,38 @@ export function counter(g, W, H, top, o = {}) {
   g.fillRect(0, top, W, 2);
   g.fillStyle = 'rgba(20,10,6,.55)';
   g.fillRect(0, top + 2, W, 5);
-  // front lip and the dark foreground
-  const front = rectPath(0, lip, W, H - lip + 4, 0);
-  g.fillStyle = vgrad(g, lip, H, [[0, o.lipTop || '#2B3F86'], [0.12, '#1B2D66'], [1, '#0C1633']]);
+  // the front of the counter: a cream marble lip over a berry-cocoa cabinet with raised panels and gold studs
+  const fh = H - lip + 4;
+  const front = rectPath(0, lip, W, fh, 0);
+  g.fillStyle = vgrad(g, lip, H, [[0, '#6A2D45'], [0.3, '#4B1E34'], [1, '#2A0F20']]);
   g.fill(front);
-  g.fillStyle = 'rgba(255,196,107,.5)';
-  g.fillRect(0, lip, W, 2.5);
-  g.fillStyle = 'rgba(255,255,255,.12)';
-  g.fillRect(0, lip + 3, W, 2);
+  // marble lip with a soft shadow it throws up the cabinet
+  const drop = g.createLinearGradient(0, lip + 12, 0, lip + 34);
+  drop.addColorStop(0, 'rgba(10,4,12,.55)');
+  drop.addColorStop(1, 'rgba(10,4,12,0)');
+  g.fillStyle = drop;
+  g.fillRect(0, lip + 12, W, 22);
+  g.fillStyle = vgrad(g, lip - 1, lip + 13, [[0, '#FFF6EA'], [0.55, '#F2DCCB'], [1, '#C9A58F']]);
+  g.fillRect(0, lip - 1, W, 14);
+  g.fillStyle = 'rgba(255,255,255,.7)';
+  g.fillRect(0, lip - 1, W, 2);
+  const mr = rng(41);
+  g.strokeStyle = 'rgba(160,110,90,.3)';
+  g.lineWidth = 1;
+  for (let i = 0; i < 9; i++) { const mx = mr() * W; g.beginPath(); g.moveTo(mx, lip + 1); g.bezierCurveTo(mx + 30, lip + 4, mx + 60, lip + 8, mx + 90 + mr() * 40, lip + 11); g.stroke(); }
+  // raised panels
+  const pw = Math.max(150, Math.min(240, W / 5));
+  const pad = 18;
+  for (let px = pad; px < W - pw / 2; px += pw + pad) {
+    const rw = Math.min(pw, W - px - pad / 2);
+    const panel = rectPath(px, lip + 24, rw, H - lip - 36, 14);
+    g.fillStyle = vgrad(g, lip + 24, H, [[0, 'rgba(0,0,0,.2)'], [1, 'rgba(0,0,0,.03)']]);
+    g.fill(panel);
+    g.strokeStyle = 'rgba(255,200,215,.16)';
+    g.lineWidth = 2;
+    g.stroke(rectPath(px + 5, lip + 29, rw - 10, H - lip - 46, 10));
+    bead(g, px + rw / 2, lip + 24 + (H - lip - 36) * 0.5, 5, ['#FFE3A8', '#FFC46B', '#B9791E']);
+  }
 }
 
 /** A window onto the weather with a frame and frosty corners. Returns its rectangle. */
