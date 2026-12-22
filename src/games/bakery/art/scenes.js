@@ -104,7 +104,7 @@ export function drawTitle(g, W, H, o = {}) {
   const rnd = rng(7);
   const kit = KITS.title;
   const u = Math.min(W / 1024, H / 768);
-  const horizon = land ? H * 0.5 : H * 0.36;
+  const horizon = land ? H * 0.5 : H * 0.3;
   skyFill(g, W, horizon + 40, kit.sky);
   [[0.12, 0.22, 0.55, 0.05], [0.62, 0.3, 0.5, 0.045]].forEach(([cx, cy, cw, a]) => {
     const gr = g.createRadialGradient(W * cx, H * cy, 0, W * cx, H * cy, W * cw);
@@ -121,12 +121,12 @@ export function drawTitle(g, W, H, o = {}) {
     g.restore();
   });
   const starPts = stars(g, W, H, rnd, land ? 150 : 120, horizon * 0.9);
-  const moonPos = land ? { x: W * 0.14, y: H * 0.15, r: 66 * u } : { x: W * 0.2, y: H * 0.1, r: 62 * u };
+  const moonPos = land ? { x: W * 0.14, y: H * 0.15, r: 66 * u } : { x: W * 0.2, y: H * 0.1, r: 58 * u };
   moon(g, moonPos.x, moonPos.y, moonPos.r);
   hills(g, W, rnd, horizon + 10, HILL_LAYERS(), H);
 
   // Tristan's hill, far left and dark
-  const hillX = land ? W * 0.17 : W * 0.78;
+  const hillX = land ? W * 0.17 : W * 0.8;
   const hillY = land ? horizon - 26 * u : horizon - 14 * u;
   const hillW = W * (land ? 0.3 : 0.5);
   const hp = new Path2D();
@@ -138,7 +138,7 @@ export function drawTitle(g, W, H, o = {}) {
   const tris = { x: hillX + hillW * 0.05, base: hillY - 30 * u, w: 40 * u, h: 30 * u };
   laneHouse(g, rnd, tris.x - tris.w / 2, tris.base, tris.w, tris.h, { lit: false, windows: 1, spill: 0, chimneyAt: 0.7 });
 
-  const ground = land ? H * 0.545 : H * 0.4;
+  const ground = land ? H * 0.545 : H * 0.335;
   snowGround(g, W, H, rnd, ground, { amp: 6, wl: 200, shadow: '#1E3C8C', glints: 320, colors: ['#9DB8E8', '#5E86C8', '#2E4F96'] });
 
   // the lane and its houses
@@ -153,33 +153,46 @@ export function drawTitle(g, W, H, o = {}) {
         { t: 0.1, side: -1, lit: true, w: 170, h: 130 }, { t: 0.38, side: -1, lit: true, w: 150, h: 116 }, { t: 0.64, side: -1, lit: false, w: 130, h: 104 },
         { t: 0.24, side: 1, lit: true, w: 160, h: 124 }, { t: 0.5, side: 1, lit: [true, false], w: 140, h: 108 }, { t: 0.76, side: 1, lit: true, w: 120, h: 96 },
       ];
-  const laneInfo = laneWithHouses(g, rnd, {
-    W, H, horizon: ground + 2, y0: land ? H * 0.725 : H * 0.62, x0: land ? W * 0.335 : W * 0.5, x1: hillX + hillW * 0.05, laneW: (land ? 230 : 210) * u, u,
-    houses: spec2.map((h) => ({ ...h })), sway: 0.015,
-  });
+  let laneInfo;
+  if (land) {
+    laneInfo = laneWithHouses(g, rnd, {
+      W, H, horizon: ground + 2, y0: H * 0.725, x0: W * 0.335, x1: hillX + hillW * 0.05, laneW: 230 * u, u,
+      houses: spec2.map((h) => ({ ...h })), sway: 0.015,
+    });
+  } else {
+    // a row of houses along the far lane, above the bakery's sign
+    const row = [[0.08, 120, 92, true], [0.22, 100, 80, [true, false]], [0.36, 126, 98, true], [0.5, 96, 76, false], [0.62, 118, 92, true], [0.93, 104, 84, true]];
+    laneInfo = { houses: [] };
+    const baseY = ground + 6 * u;
+    row.forEach(([fx, w, h, lit], i) => {
+      const bw2 = w * u * (i % 2 ? 0.92 : 1);
+      laneHouse(g, rnd, W * fx - bw2 / 2, baseY + (i % 2) * 8 * u, bw2, h * u * (i % 2 ? 0.92 : 1), { lit, windows: 2, spill: 0.36, chimneyAt: i % 2 ? 0.2 : 0.72 });
+    });
+  }
   // pines at the lane's edge
   if (land) {
     pine(g, rnd, W * 0.03, H * 0.72, 200 * u, { lights: true });
     pine(g, rnd, W * 0.44, H * 0.585, 100 * u);
   } else {
-    pine(g, rnd, W * 0.055, H * 0.58, 150 * u, { lights: true });
-    pine(g, rnd, W * 0.955, H * 0.55, 130 * u);
+    pine(g, rnd, W * 0.035, H * 0.37, 120 * u, { lights: true });
+    pine(g, rnd, W * 0.7, H * 0.355, 90 * u);
   }
 
   // the bakery
-  const bw = land ? W * 0.47 : W * 0.86;
-  const bx = land ? W * 0.495 : W * 0.07;
-  const base = land ? H * 0.725 : H * 0.665;
+  const bw = land ? W * 0.47 : W * 0.88;
+  const bx = land ? W * 0.495 : W * 0.06;
+  const base = land ? H * 0.725 : H * 0.7;
   const anchors = bakeryFront(g, rnd, bx, base, bw, {
-    wallH: land ? bw * 0.64 : bw * 0.52,
-    roofH: bw * 0.13,
-    signH: bw * 0.21,
-    marqueeW: bw * 1.06,
+    wallH: land ? bw * 0.64 : bw * 0.36,
+    roofH: land ? bw * 0.16 : bw * 0.08,
+    signH: land ? bw * 0.21 : bw * 0.15,
+    marqueeW: bw * 0.97,
+    signShift: 0.0,
   });
 
   // lamp post with a cold lantern on its hook, left of the bakery
-  const lampX = land ? bx - 30 * u : W * 0.065;
-  const lampH = land ? 250 * u : 210 * u;
+  const lampX = land ? bx - 30 * u : W * 0.035;
+  const lampH = land ? 250 * u : 190 * u;
   lampPost(g, lampX, base + 14, lampH, { hook: true, glowR: 0.7 });
   // Tristan's unlit lantern waits on the hook
   const lx = lampX + lampH * 0.15;
@@ -250,10 +263,11 @@ export function drawTitle(g, W, H, o = {}) {
   grain(g, W, H, 0.055);
   return {
     anchors: {
-      audrey: { x: anchors.door.x + 10 * u, y: base + 20, h: land ? 250 * u : Math.min(260 * u, H * 0.2) },
+      audrey: { x: anchors.door.x - 6 * u, y: base + 20, h: land ? 232 * u : Math.min(250 * u, H * 0.2) },
       biscuit: { x: anchors.door.x - bw * 0.16, y: base + 26, s: land ? 110 * u : 100 * u },
       moon: moonPos,
       door: anchors.door,
+      sign: anchors.sign,
       houses: laneInfo.houses,
     },
     fx: {

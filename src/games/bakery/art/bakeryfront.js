@@ -50,7 +50,7 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
   windowSpill(g, doorX, doorY + doorH * 0.2, doorW, doorH * 0.8, w * 0.3, '255,170,80', 0.5);
 
   // roof (pitched, berry tiles) mostly buried under thick glossy snow
-  const roofPts = [[x - w * 0.045, top + 4], [x + w * 0.1, top - roofH], [x + w * 0.9, top - roofH], [x + w * 1.045, top + 4]];
+  const roofPts = [[x - w * 0.045, top + 4], [x + w * 0.08, top - roofH], [x + w * 0.92, top - roofH], [x + w * 1.045, top + 4]];
   const roof = polyPath(roofPts);
   candy(g, roof, { light: '#6B7FC4', base: '#3A5FB0', dark: '#223A7A', rim: 'rgba(255,190,120,.3)', bx: cx, by: top - roofH * 0.4, br: w * 0.6, gloss: 0.35 });
   const snowRoof = polyPath([[x - w * 0.05, top + 6], [x + w * 0.085, top - roofH - 3], [x + w * 0.915, top - roofH - 3], [x + w * 1.05, top + 6], [x + w * 0.9, top - roofH * 0.34], [x + w * 0.1, top - roofH * 0.34]]);
@@ -61,10 +61,10 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
   for (let bx2 = x + 10; bx2 < x + w - 6; bx2 += 17) bead(g, bx2, top + w * 0.062, 5.2);
 
   // chimney
-  const chx = x + w * 0.8;
-  const chimney = rectPath(chx, top - roofH - w * 0.12, w * 0.085, w * 0.17, 3);
+  const chx = x + w * 0.9;
+  const chimney = rectPath(chx, top - roofH - w * 0.2, w * 0.085, w * 0.25, 3);
   candy(g, chimney, { light: '#F4B866', base: '#A5571E', dark: '#5A2B10', rim: 'rgba(255,190,120,.3)', bx: chx, by: top - roofH, br: w * 0.1, gloss: 0.3 });
-  dripCap(g, chx - 3, top - roofH - w * 0.12, chx + w * 0.085 + 3, top - roofH - w * 0.12, 6, rnd, PAL.snow, { up: 4, dripW: 9 });
+  dripCap(g, chx - 3, top - roofH - w * 0.2, chx + w * 0.085 + 3, top - roofH - w * 0.2, 6, rnd, PAL.snow, { up: 4, dripW: 9 });
 
   // the wall
   const wall = rectPath(x, top, w, wallH, 6);
@@ -210,7 +210,7 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
   // marquee sign on posts above the roof
   const mw = Math.min(w * 1.08, o.marqueeW ?? w * 1.08);
   const mh = signH;
-  const mx = cx - mw / 2;
+  const mx = x + w * (o.signShift ?? 0) - w * 0.02;
   const my = top - roofH - mh * 0.55 - w * 0.04;
   [mx + mw * 0.2, mx + mw * 0.8].forEach((px) => {
     const post = rectPath(px - 5, my + mh * 0.8, 10, mh * 0.5, 2);
@@ -256,7 +256,7 @@ export function bakeryFront(g, rnd, x, base, w, o = {}) {
   return {
     door: { x: doorX + doorW / 2, y: base, w: doorW, h: doorH },
     win: { x: winX, y: winY, w: winW, h: winH },
-    chimney: { x: chx + w * 0.04, y: top - roofH - w * 0.12 },
+    chimney: { x: chx + w * 0.04, y: top - roofH - w * 0.21 },
     sign: { x: mx, y: my, w: mw, h: mh },
     top: my,
     glowPts: [

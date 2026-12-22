@@ -1,11 +1,12 @@
 import './game.css';
-import { mountGame } from './play.js';
+import { createApp } from './app.js';
 
 export function mount(root, api) {
   let dev = null;
   if (import.meta.env.DEV) {
     const params = new URLSearchParams(location.search);
-    dev = params.get('bakery') || params.get('bake');
+    dev = params.get('bake') || params.get('bakery');
   }
-  return mountGame(root, { ...api, dev });
+  const app = createApp(root, { ...api, dev });
+  return { destroy: () => app.destroy() };
 }

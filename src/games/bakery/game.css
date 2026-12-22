@@ -1,0 +1,159 @@
+/* Layout, typography and hit boxes. Colours come from the variables in src/style.css. */
+.bk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink-deep);
+  font-family: Andika, "Trebuchet MS", system-ui, sans-serif;
+  color: var(--snow-white);
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.screen canvas.bg,
+.screen canvas.fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.screen .actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.ui {
+  position: absolute;
+  inset: 0;
+}
+.ui > * { position: absolute; }
+
+/* ---- gumdrop buttons ---- */
+.gd {
+  --l: var(--pink-light); --b: var(--pink); --d: var(--pink-deep); --s: var(--pink-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 999px;
+  color: var(--snow-white);
+  background: radial-gradient(130% 150% at 28% 12%, var(--l) 0%, var(--b) 42%, var(--d) 100%);
+  box-shadow:
+    inset 0 -6px 9px rgba(0, 0, 0, 0.2),
+    inset 0 3px 5px rgba(255, 255, 255, 0.5),
+    0 6px 8px rgba(8, 16, 40, 0.45);
+  font-family: "Lobster Two", cursive;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease);
+  text-shadow: 0 2px 0 var(--s);
+}
+.gd::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 6%;
+  height: 28%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.06));
+  pointer-events: none;
+}
+.gd:active, .gd.pressed {
+  transform: translateY(3px) scale(0.96);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(8, 16, 40, 0.4);
+}
+.gd-mint { --l: var(--mint-light); --b: var(--mint); --d: var(--mint-deep); --s: var(--mint-shadow); }
+.gd-berry { --l: var(--berry-light); --b: var(--berry); --d: var(--berry-deep); --s: var(--berry-shadow); }
+.gd-cherry { --l: var(--cherry-light); --b: var(--cherry); --d: var(--cherry-deep); --s: #4A0A1C; }
+.gd-cocoa { --l: var(--cocoa-light); --b: var(--cocoa); --d: var(--cocoa-deep); --s: #22100A; }
+.gd-gold { --l: var(--gold-light); --b: var(--gold); --d: var(--gold-deep); --s: var(--gold-shadow); }
+.gd-ink { --l: #3C5CAA; --b: #25407E; --d: #14244F; --s: #070D22; }
+.gd-ico { display: grid; place-items: center; flex: none; }
+.gd-lab { font-size: 28px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.gd-lab small { font-family: Andika, sans-serif; font-size: 15px; font-weight: 700; text-shadow: 0 1px 0 var(--s); opacity: 0.95; }
+.gd-main .gd-lab { font-size: 34px; }
+.gd-round { flex-direction: column; gap: 0; }
+.gd-round .gd-lab { font-family: Andika, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; margin-top: -1px; }
+.gd-round.gd-main .gd-lab { font-size: 17px; }
+.gd-round .gd-ico { margin-top: 1px; }
+.gd-round::before { left: 18%; right: 18%; top: 7%; height: 24%; }
+.gd-small .gd-lab { font-size: 24px; }
+
+/* ---- line ribbon: frosted glass with a scalloped bead edge ---- */
+.ribbon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 18px 0 4px;
+  border-radius: 30px;
+  background-color: var(--glass);
+  border: 2.5px solid var(--glass-edge);
+  box-shadow: 0 6px 10px rgba(8, 16, 40, 0.35);
+}
+.ribbon::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: -9px;
+  height: 11px;
+  background: radial-gradient(circle at 50% 3px, #FFFFFF 0 3.5px, #FFF3DC 4px 6px, rgba(226, 196, 140, 0) 6.5px) 0 0 / 16px 11px repeat-x;
+  pointer-events: none;
+}
+.rib-speak { flex: none; width: 64px; height: 64px; display: grid; place-items: center; color: var(--gold-light); }
+.rib-text {
+  flex: 1;
+  font-family: Andika, sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.12;
+  color: var(--snow-white);
+  text-shadow: 0 1px 0 rgba(7, 13, 34, 0.5);
+  transition: opacity 200ms linear;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.rib-text[data-len='long'] { font-size: 22px; }
+.rib-text.swap { opacity: 0; }
+
+.glass {
+  background-color: var(--glass);
+  border: 2.5px solid var(--glass-edge);
+  border-radius: 28px;
+  box-shadow: 0 10px 18px rgba(8, 16, 40, 0.4);
+}
+
+.frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(232, 243, 255, 0.35) 0%, rgba(170, 205, 245, 0.75) 70%, rgba(210, 230, 255, 0.95) 100%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.18) 0 2deg, rgba(255, 255, 255, 0) 2deg 9deg);
+}
+
+/* ---- title overlays ---- */
+.veil { inset: 0; background: rgba(7, 13, 34, 0.55); }
+.note { padding: 26px 34px; overflow: hidden; font-size: 17px; line-height: 1.4; }
+.note h2 { margin: 0 0 8px; font-family: "Lobster Two", cursive; font-size: 34px; color: var(--pink-light); font-weight: 700; }
+.note p { margin: 0 0 9px; }
+.note b { color: var(--gold-light); }
+.ask { display: flex; flex-direction: column; align-items: center; padding: 16px 22px 0; gap: 10px; }
+.ask-pic { width: 240px; height: 120px; border-radius: 16px; }
+.ask-line { font-size: 24px; font-weight: 700; text-align: center; line-height: 1.2; }
+.sign-hit { pointer-events: auto; }
+.gd-tiny .gd-lab { font-size: 12px; letter-spacing: 0; }
+.gd-tiny { box-shadow: inset 0 -4px 6px rgba(0,0,0,.2), inset 0 2px 3px rgba(255,255,255,.4), 0 4px 6px rgba(8,16,40,.4); }

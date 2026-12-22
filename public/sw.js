@@ -14,7 +14,9 @@ const KEEP = [VOICE_CACHE, CLIP_CACHE];
 const REQUIRED = [
   '/',
   '/index.html',
-  '/fonts/fredoka-700.woff2',
+  '/fonts/lobster-two-latin-700-normal.woff2',
+  '/fonts/andika-latin-400-normal.woff2',
+  '/fonts/andika-latin-700-normal.woff2',
   /* ASSETS */
 ];
 

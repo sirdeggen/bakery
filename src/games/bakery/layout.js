@@ -1,0 +1,101 @@
+// Screen rows (DESIGN 3.4): every control and the board get a rectangle that fits each iPad shape.
+// Rectangles are { x, y, w, h } in CSS px; insets are subtracted from every edge.
+
+export const MIN_TAP = 64;
+export const MAIN_TAP = 84;
+export const IPAD_VIEWS = [
+  [1024, 768, { top: 0, right: 0, bottom: 0, left: 0 }],
+  [768, 1024, { top: 0, right: 0, bottom: 0, left: 0 }],
+  [1024, 768, { top: 24, right: 0, bottom: 21, left: 0 }],
+  [768, 1024, { top: 47, right: 0, bottom: 34, left: 0 }],
+  [744, 1133, { top: 24, right: 0, bottom: 20, left: 0 }],
+  [1133, 744, { top: 24, right: 0, bottom: 20, left: 0 }],
+  [1366, 1024, { top: 24, right: 0, bottom: 20, left: 0 }],
+  [1024, 1366, { top: 24, right: 0, bottom: 20, left: 0 }],
+];
+
+const R = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+
+/**
+ * Compute every rectangle for one screen size. `dock` is true when the puzzle has tool buttons;
+ * the bottom 80 px of the board then belongs to the dock.
+ */
+export function computeLayout(W, H, ins = {}, { dock = false, strip = true } = {}) {
+  const i = { top: ins.top || 0, right: ins.right || 0, bottom: ins.bottom || 0, left: ins.left || 0 };
+  const mode = W < 600 ? 'phone' : W > H ? 'land' : 'port';
+  const L = { W, H, mode, ins: i, scale: Math.max(0.5, Math.min(1.35, Math.min(W / (mode === 'land' ? 1024 : 768), H / (mode === 'land' ? 768 : 1024)))) };
+  const left = i.left;
+  const right = W - i.right;
+  const top = i.top;
+  const bottom = H - i.bottom;
+  if (mode === 'land') {
+    const y0 = top + 10;
+    L.home = R(left + 14, y0 + 2, 72, 72);
+    L.back = R(left + 94, y0 + 2, 72, 72);
+    L.voice = R(right - 12 - 72, y0 + 2, 72, 72);
+    L.sound = R(L.voice.x - 10 - 72, y0 + 2, 72, 72);
+    L.biscuit = R(L.sound.x - 10 - 80, y0, 80, 80);
+    L.ribbon = R(left + 176, y0, L.biscuit.x - 8 - (left + 176), 76);
+    const rowY = bottom - 96;
+    L.bottom = R(left + 24, rowY, right - left - 48, 84);
+    L.undo = R(left + 24, rowY + 6, 72, 72);
+    L.again = R(left + 108, rowY + 6, 72, 72);
+    L.hint = R(right - 24 - 84, rowY, 84, 84);
+    L.next = R(L.hint.x - 34 - 160, rowY, 160, 84);
+    L.another = R(L.next.x - 12 - 150, rowY + 6, 150, 72);
+    L.strip = R(left + 196, rowY + 10, 5 * 64 + 4 * 8, 64);
+    L.board = R(left + 24, y0 + 90, right - left - 48, rowY - 12 - (y0 + 90));
+  } else if (mode === 'port') {
+    const y0 = top + 10;
+    L.home = R(left + 24, y0 + 2, 72, 72);
+    L.back = R(left + 104, y0 + 2, 72, 72);
+    L.voice = R(right - 24 - 72, y0 + 2, 72, 72);
+    L.sound = R(L.voice.x - 10 - 72, y0 + 2, 72, 72);
+    L.strip = R(L.back.x + 72 + 14 + Math.max(0, (L.sound.x - 14 - (L.back.x + 86) - 352) / 2), y0 + 6, 5 * 64 + 4 * 8, 64);
+    const y1 = y0 + 84;
+    L.biscuit = R(right - 24 - 100, y1, 100, 96);
+    L.ribbon = R(left + 24, y1, L.biscuit.x - 12 - (left + 24), 92);
+    const rowY = bottom - 96;
+    L.bottom = R(left + 24, rowY, right - left - 48, 84);
+    L.undo = R(left + 24, rowY + 6, 72, 72);
+    L.again = R(left + 108, rowY + 6, 72, 72);
+    L.hint = R(right - 24 - 84, rowY, 84, 84);
+    L.next = R(L.hint.x - 34 - 160, rowY, 160, 84);
+    L.another = R(L.next.x - 12 - 150, rowY + 6, 150, 72);
+    L.board = R(left + 24, y1 + 102, right - left - 48, rowY - 12 - (y1 + 102));
+  } else {
+    // phone: four 64 px buttons on top, the ribbon, the board, a bottom row of four
+    const y0 = top + 8;
+    const gap = 8;
+    L.home = R(left + 8, y0, 64, 64);
+    L.back = R(left + 8 + 72, y0, 64, 64);
+    L.voice = R(right - 8 - 64, y0, 64, 64);
+    L.sound = R(L.voice.x - gap - 64, y0, 64, 64);
+    L.strip = null;
+    L.biscuit = null;
+    L.ribbon = R(left + 8, y0 + 72, right - left - 16, 68);
+    const rowY = bottom - 76;
+    L.bottom = R(left + 8, rowY, right - left - 16, 72);
+    L.undo = R(left + 8, rowY + 4, 64, 64);
+    L.again = R(left + 80, rowY + 4, 64, 64);
+    L.hint = R(right - 8 - 72, rowY, 72, 72);
+    L.next = R(L.hint.x - 8 - 120, rowY + 4, 120, 64);
+    L.another = R(left + 8, rowY - 72, 150, 64);
+    L.board = R(left + 8, y0 + 148, right - left - 16, rowY - 8 - (y0 + 148));
+  }
+  L.dock = dock ? R(L.board.x, L.board.y + L.board.h - 80, L.board.w, 80) : null;
+  L.area = dock ? R(L.board.x, L.board.y, L.board.w, L.board.h - 84) : L.board;
+  return L;
+}
+
+/** Every control rectangle that must exist on a puzzle screen (for the layout test). */
+export function puzzleControls(L) {
+  const list = { home: L.home, back: L.back, sound: L.sound, voice: L.voice, undo: L.undo, again: L.again, next: L.next, hint: L.hint };
+  if (L.mode !== 'phone') list.another = L.another;
+  if (L.strip) list.strip = L.strip;
+  return list;
+}
+
+export function overlaps(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
