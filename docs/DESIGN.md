@@ -783,7 +783,7 @@ Available from the first second (title button **Decorate**, and from the resting
 | Sprinkles | Sprinkles | drag scatters 4 to 6 sprinkles per 40 px of travel in five colours at random angles |
 | Toppers | Toppers | choose from a shelf of eight (cherry, star, candle with a flickering flame, mint leaf, sugar snowflake, heart, bell, little pine tree), tap to place, drag a placed topper to move it, drag it off the cake to remove it |
 
-Icing colours (six swatches, 72 px): candy pink, mint, cherry, cocoa, **cream** (the only place cream is used as a colour), blueberry `#5E8FE0`. Dragging the turntable's rim (the ring around the cake plate) turns the cake in either direction with inertia; decorations live in cake space (angle, radius or height, surface = top or side) so they turn with it. **Undo** is unlimited; **Clear** is one undoable step. **Keep** saves the cake to **My cakes** (the pastry display case, a screen of 24 slots, newest first; tapping a cake reopens it for editing; Keep then updates it). At 24 the new cake asks "Which cake does this replace?" by showing the case with the line `sys.freeFull` ("The case is full. Pick one to replace."); the replaced cake is not deleted until she picks. The newest four kept cakes are shown in the window.
+Icing colours (six swatches, 72 px): candy pink, mint, cherry, cocoa, **cream** (cream is the colour of icing and whipped cream wherever they are drawn, never of a panel, page or button), blueberry `#5E8FE0`. Dragging the turntable's rim (the ring around the cake plate) turns the cake in either direction with inertia; decorations live in cake space (angle, radius or height, surface = top or side) so they turn with it. **Undo** is unlimited; **Clear** is one undoable step. **Keep** saves the cake to **My cakes** (the pastry display case, a screen of 24 slots, newest first; tapping a cake reopens it for editing; Keep then updates it). At 24 the new cake asks "Which cake does this replace?" by showing the case with the line `sys.freeFull` ("The case is full. Pick one to replace."); the replaced cake is not deleted until she picks. The newest four kept cakes are shown in the window.
 
 Persistence: each kept cake is a compact list of operations (section 8) and a thumbnail is regenerated from it on load. The draft in progress is saved after every operation, so a reload restores the unfinished cake. No tool has a limit except the sanity clamps in the save sanitiser (at most 160 operations per cake, 80 points per stroke).
 
@@ -802,3 +802,192 @@ Home (every screen) --> onHome()
 The **puzzle strip** is a row of round gumdrops (72 px) along the top of the stage under the ribbon, one per puzzle of the chapter reached so far (solved: filled with its product icon; current: ringed in gold; not yet reached: not shown). She may open any solved puzzle or the next one. Chapters are entered only through the story, the book, or Continue.
 
 **Continue** shows where she was (for example "Chapter 2: Slow and Warm", or "Puzzle 2.2" if a puzzle is half-done) next to a small round glass thumbnail of the chapter's scene. A save with no story progress shows **Begin**. **New game** asks once, with a picture (a closing book beside sleeping Biscuit), voice `sys.newGameAsk` and two buttons *Start over* / *Keep my story*; starting over clears story, solutions, window and book but **keeps kept cakes**.
+
+---
+
+## 6. Art spec
+
+**The look in one sentence.** Glossy confectionery under blue snow: every object is a piece of sugar-glazed, jelly-bright candy with a soft volume, a crisp white highlight and a warm bounce light, standing in a deep-blue winter night or dawn that is lit by amber windows, lamps, fire and lanterns.
+
+Five rules that keep it this game and not another: (1) **Gloss**: every solid shape has a gradient body, an inner shadow, a soft specular and one crisp specular; nothing is flat. (2) **Cold ground, warm light**: snow and sky are blue and violet; warmth comes only from windows, fire, lamps and lanterns, and it spills on the snow as an orange glow. (3) **Cream is for cream**: cream (`#FFF3DC`) is the colour of icing, whipped cream and piping and nothing else; panels, pages, buttons and backgrounds are never cream, beige or wood; whites are cool snow-white `#E8F3FF`. (4) **No outlines**: shapes are defined by value and light, never by a dark stroke (the single exception: the lettering of the sign has a cherry-dark edge). (5) **Frames are icing**: borders are piped icing scallops and beads, ribbons are frosted glass.
+
+### 6.1 Palette (exact hexes; use these and nothing else)
+
+| Role | Name | Light | Base | Deep | Shadow |
+|---|---|---|---|---|---|
+| Night and snow | ink / midnight | `#25407E` | `#14244F` | `#0C1633` | `#070D22` |
+| Snow | blue snow | `#E8F3FF` (snow-white) | `#BFD9F5` | `#7FA6DE` | `#3E67AE` |
+| Warm light | window gold | `#FFE3A8` | `#FFC46B` | `#FF9E3F` | `#F27A2A` |
+| Candy pink | pink | `#FFD0E2` | `#FF86B3` | `#E5508A` | `#9E2A5C` |
+| Mint | mint | `#BFF5E0` | `#7BE0BC` | `#2FB38F` | `#17705D` |
+| Cherry | cherry | `#FF7A92` | `#D81E4B` | `#8E1033` | `#4A0A1C` |
+| Cocoa | cocoa | `#A86A45` | `#6B3C25` | `#3E2014` | `#22100A` |
+| Cream (icing only) | cream | `#FFFFFF` | `#FFF3DC` | `#F2D9A8` | `#D9B677` |
+| Bread | wheat / crust | `#F4B866` (crust light), `#F4D9A3` (crumb) | `#D98F3B` | `#A5571E` | `#8A4417` |
+| Blueberry glaze | berry | `#9CB8F0` | `#5E8FE0` | `#3A5FB0` | `#223A7A` |
+| Flour | flour | `#FFFFFF` | `#F3F8FF` | `#C8D8EE` | `#9CB8E0` |
+
+Per-scene sky and light kits:
+
+| Scene | Sky (top, mid, horizon) | Key light | Shadow colour | Snow tint | Falling snow |
+|---|---|---|---|---|---|
+| Title, Window, Studio | `#0C1633`, `#1E3470`, `#4A74B8` | window gold `#FFC46B` from the shop | `#0A1230` | `#7FA6DE` | 110 flakes |
+| Ch 1 kitchen, dusk | `#2B3F86`, `#6C7DC4`, `#F2A27C` | lamp `#FFB35C` (interior), low peach sky | `#2A2F6B` | `#8FB0E6` | 60 flakes, slow |
+| Ch 2 oven room, night | `#0C1633`, `#14244F`, `#25407E` | fire `#FF7A2A` flickering | `#070D22` | `#5E86C8` | 160 flakes, large |
+| Ch 3 shop front, dawn | `#3E67AE`, `#9DB6E8`, `#FFB3A8` | low sun `#FFC9A0` from the right | long blue `#3B5CA8` | `#BFD9F5` | none; steam and frost glints |
+| Ch 4 lane stall, afternoon | `#6E8FD8`, `#C9A6E6`, `#FFC2A0` | low sun `#FFB070` from the left | long violet `#5B49A3` | `#C9D4F5` | 30 flakes, sparkle |
+| Ch 5 lane, night supper | `#070D22`, `#14244F`, `#1F2F6B` | lanterns pink/mint/gold | `#0C1633` | `#7FA6DE` | 70 flakes, gentle |
+
+**Light model.** Each scene has one key direction. Every solid object gets: a body gradient lit from the key (`light` at 30 percent across, 25 percent down for a key from the upper left), an inner shadow on the far side, a **bounce** crescent along the lower edge in the snow colour for outdoor scenes (`rgba(127,166,222,.35)`) or the key's warm colour for interior scenes, and a contact shadow in the scene's shadow colour (never black) offset away from the key, with blur proportional to the object's height above its surface.
+
+### 6.2 Fonts
+
+Two families, Latin subset only, bundled OFL, same-origin, fetched with `npm pack` in a temporary folder (never added as a dependency):
+
+| Use | Family | Package | Files to copy to `public/fonts/` |
+|---|---|---|---|
+| Display: title, chapter names, big labels (28 px and up), gumdrop buttons | **Lobster Two** 700 | `@fontsource/lobster-two` 5.3.1 | `lobster-two-latin-700-normal.woff2` (47 592 bytes) |
+| Body: ribbon lines, captions, hints, numerals on pieces, the grown-ups note | **Andika** 400 and 700 | `@fontsource/andika` 5.3.1 | `andika-latin-400-normal.woff2` (19 208 bytes), `andika-latin-700-normal.woff2` (19 472 bytes) |
+
+Licence texts: copy each package's `LICENSE` to `public/fonts/OFL-Lobster-Two.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt` (the Fredoka licence). In `public/sw.js` replace the single REQUIRED entry `'/fonts/fredoka-700.woff2'` with the three new paths; replace the `@font-face` in `src/style.css` with three (`font-display: swap`, family names `"Lobster Two"` and `Andika`). After `npm run build`, every REQUIRED path must exist in `dist/` (the gate's offline check fails silently otherwise). Canvas text must wait for `document.fonts.load('700 30px "Lobster Two"')` and `document.fonts.load('700 20px Andika')` before drawing labels. Fractions are never typed as unicode (the Latin subset has no eighths): draw `n` over `d` as a stacked pair in Andika 700.
+
+| Style | Font | Size (reference px) | Colour |
+|---|---|---|---|
+| Title sign | Lobster Two 700 | 96 landscape, 84 portrait | candy pink `#FFB3CF` fill, cherry `#8E1033` 6 px edge, soft cream drop highlight |
+| Chapter card | Lobster Two 700 | 72 | piped cream `#FFF3DC` (it is icing) with pink shadow |
+| Gumdrop button label | Lobster Two 700 | 34 (84 px button), 28 (72 px) | `#FFF3DC` is not used: use snow-white `#E8F3FF` with a 2 px tinted shadow of the button's deep colour |
+| Ribbon line | Andika 700 | 28 landscape, 26 portrait, 20 phone | `#E8F3FF` on frosted glass |
+| Captions and tips | Andika 400 | 22 | `#E8F3FF` |
+| Numerals on pieces | Andika 700 | 30 to 44 | `#FFFFFF` with a deep-colour shadow |
+| Grown-ups note | Andika 400 | 22, line height 1.45 | `#E8F3FF` on a frosted panel |
+
+### 6.3 Rendering technique (concrete recipes)
+
+**Architecture.** Each full-bleed scene is built from **three canvases and the DOM**, stacked in a `div.scene` that fills the viewport:
+1. `bg` canvas: the **baked static background** (sky, hills, houses, building, snow, glow). Drawn once on entering the scene, at device pixel ratio capped at 2 and at most 2.4 megapixels (`scale = min(2, dpr, sqrt(2.4e6/(W*H)))`); redrawn on resize and orientation change (debounced 150 ms). Budget: under 250 ms on an iPad Air 2020 (draw layers at most 12 and avoid per-pixel loops over the whole canvas). Keep the last two baked scenes in memory (keyed `scene|W|H|dpr`).
+2. `fx` canvas: the **animated overlay** (falling snow, window flicker, fire flicker, steam, drifting gold sparkles), cleared and redrawn each frame with at most 250 particles. 60 fps requestAnimationFrame via `loop()` from `src/kit/motion.js` (already caps a frame at 1/30 s). It pauses when `document.hidden`; with `prefers-reduced-motion: reduce` it draws one static frame of snow dots and no flicker.
+3. `fg` canvas (optional per scene): foreground snow bank and any foreground prop that must overlap pieces.
+4. The **DOM** layer: pieces and buttons. Pieces are `<canvas>` or inline `<svg>` sprites (canvas sprites baked once per size) moved with `transform: translate3d()` only. **No CSS `filter`, `backdrop-filter`, `box-shadow` blur larger than 12 px, or SVG filters on live elements** (they stall iPad Safari). The only blurs are baked into canvases at draw time.
+
+**The candy primitive (reference implementation, verified in WebKit and Chrome).** Everything glossy in the game is made with this one function and its helpers; copy it into `src/games/bakery/art/candy.js`:
+
+```js
+// Inner shadow: darkens the inside of `path` along the side away from the light.
+export function innerShadow(g, path, color, blur, ox, oy) {
+  g.save(); g.clip(path);
+  g.shadowColor = color; g.shadowBlur = blur; g.shadowOffsetX = ox; g.shadowOffsetY = oy;
+  const big = new Path2D(); big.rect(-4000, -4000, 9000, 9000); big.addPath(path);
+  g.fillStyle = '#000'; g.fill(big, 'evenodd'); g.restore();
+}
+// A glossy solid. bx,by = centre of the lit gradient, br = radius of the object.
+export function candy(g, path, { light, base, dark, rim = 'rgba(255,200,140,.45)', bx, by, br, gloss = 1 }) {
+  g.save();
+  const rg = g.createRadialGradient(bx - br * 0.3, by - br * 0.4, br * 0.1, bx, by, br * 1.2);
+  rg.addColorStop(0, light); rg.addColorStop(0.45, base); rg.addColorStop(1, dark);
+  g.fillStyle = rg; g.fill(path);
+  innerShadow(g, path, dark, br * 0.35, br * 0.08, br * 0.14);          // far-side depth
+  g.save(); g.clip(path); g.strokeStyle = rim; g.lineWidth = br * 0.12;  // bounce crescent
+  g.translate(0, -br * 0.05); g.stroke(path); g.restore();
+  g.save(); g.clip(path);                                                // soft specular
+  const sg = g.createRadialGradient(bx - br * 0.35, by - br * 0.45, 0, bx - br * 0.35, by - br * 0.45, br * 0.55);
+  sg.addColorStop(0, `rgba(255,255,255,${0.75 * gloss})`); sg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sg; g.fillRect(bx - br * 2, by - br * 2, br * 4, br * 4); g.restore();
+  g.restore();
+}
+// The crisp highlight: call once or twice per object, after candy().
+export function spec(g, x, y, w, h, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = 'rgba(255,255,255,.92)';
+  g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 7); g.fill(); g.restore();
+}
+```
+
+Recipes built on it (all colours from 6.1):
+- **Gumdrop button**: pill (`roundRect(x,y,w,h,h/2)`), contact shadow `rgba(8,16,40,.4)` offset (3, 0.12h), `candy` with the role colours, a gloss bar (`roundRect(x+0.35h, y+0.1h, w-0.7h, 0.2h)` filled `rgba(255,255,255,.5)`), label in Lobster Two 700 at `0.4h` with a 2 px tinted shadow. Roles: primary pink (`#FFD0E2/#FF86B3/#E5508A` deep `#9E2A5C` shadow), secondary mint, tertiary berry, home/utility cherry. Round icon buttons (72 px) are the same recipe with `h = w` and a white pictogram.
+- **Glaze with drips** (cake tops, buns, cookies): a cap path from the left edge over the top to the right edge, then a lower border made of 4 to 7 rounded drips of random length 0.1 to 0.5 radius (`bezierCurveTo` pairs) with 2 to 4 px of random jitter; `candy` with the glaze colours; two `spec` highlights and a faint inner reflection stripe following the dome.
+- **Bread**: `candy` with `#F4B866/#D98F3B/#8A4417`; add speckle (60 to 120 dots of `rgba(138,68,23,.35)`, 0.6 to 1.4 px, random inside the clip) for crust; scoring cuts are three short curves of `#F4D9A3` at 0.6 alpha with an inner shadow.
+- **Warm window glow (never `lighter` on snow, it washes out to white)**: draw a radial gradient with `source-over`: stops `rgba(255,160,70,.55)` at 0, `rgba(255,160,70,0)` at radius 0.35 W for the spill on snow; around each lit window draw a second radial at radius 2.6 x the window width with `rgba(255,174,75,.5)` to 0. Only a tiny core directly behind the glass may use `globalCompositeOperation = 'lighter'`, with `rgba(120,52,10,.6)`.
+- **Snow ground**: three vertical bands of linear gradient (`#BFD9F5` near the horizon, `#7FA6DE` mid, `#3E67AE` near the viewer), clipped to a path with a soft wavy top edge (sum of two sines plus random wobble); add 8 to 14 long blue shadow shapes (ellipses 0.25 to 0.6 W wide, 0.03 W tall, `rgba(30,60,140,.35)`, with a 12 px blur drawn by two-pass scaled copies, below) and 200 to 300 one-pixel glints (`rgba(255,255,255,0.2..0.9)`, 1.4 px). Footprints are pairs of small ellipses with an inner shadow.
+- **Frosted glass** (line ribbon, panels, the grown-ups note, book margins): copy the background region under the panel to a canvas at 1/10 size, then to a canvas at 1/20, draw it back up with `imageSmoothingQuality = 'high'` (this is a cheap blur that works in Safari, which lacks reliable `ctx.filter`), fill `rgba(20,36,79,.5)`, overlay a 64 x 64 tile of monochrome noise (`alpha 16/255`) as a repeating pattern, and stroke the border `rgba(232,243,255,.7)` 2.5 px. The panel is baked once per size and cached.
+- **Piped icing frame**: beads of cream (`candy` with `#FFFFFF/#FFF3DC/#E2C48C`, `rim` transparent, `gloss .9`) of radius 15 spaced 34 px along a path; scallops are arcs of beads. Used for the title sign, the chapter card, the book, and the Window's glass edge.
+- **Snow-fall particles**: two layers (far: radius 0.8 to 1.6, alpha 0.35 to 0.6, speed 14 to 26 px/s; near: radius 1.8 to 3.4, alpha 0.6 to 0.95, speed 40 to 75 px/s), horizontal drift `sin(t*0.4 + phase) * 14 px/s` and a wind term that changes every 8 to 14 s; wrap at the edges. Counts per scene in 6.1.
+- **Fire flicker**: a radial glow whose radius and alpha follow `0.9 + 0.1 * noise(t * 7)` where `noise` is the sum of three sines at incommensurate frequencies, plus 6 to 12 ember particles rising 30 to 60 px with a slight sideways wobble. Window flicker is the same at 0.35 amplitude of 0.04 and a frequency below 0.7 Hz.
+- **Steam and warm breath**: 3 to 5 translucent ribbons (white `rgba(255,255,255,.22)`, width 18 px) that rise 80 to 120 px along a sine path while widening and fading over 2.4 s.
+- **Gold sparkles** (solve moment): up to 20 four-point stars (two thin rhombi), `#FFE3A8`, 6 to 14 px, rising 60 to 110 px over 2 s with a 0.4 s fade in and a 1.2 s fade out.
+- **Grain**: a single 64 x 64 noise tile, used at alpha 4 to 6 percent over every baked scene (so large gradients do not band on the iPad) and at 16/255 inside frosted glass.
+
+### 6.4 Composition of every scene (landscape 1024 x 768 and portrait 768 x 1024)
+
+Legend: `~` snow, `*` falling snow, `[ ]` the board (the working surface of the scene, drawn as part of it), `(M)` moon, `#` building, `{}` lit window, `@` character, `<>` UI. Layers back to front: sky, far hills, lane and houses, main building or interior, mid-ground props, characters, board and pieces, foreground snow or counter lip, fx canvas, UI. Characters and the moon are never covered by UI.
+
+**Title** (landscape). Moon top-left, the bakery large right of centre, a long lane of small lit houses climbing to the dark hill at the far top-left; Audrey (glad, waving) and Biscuit at the lit door; the buttons stand on the calm snow at the bottom left.
+```
+(M)  . *  .  *   .   *   .  *   . *
+ . house   .  _hill (Tristan, dark)    ___ chimney smoke
+   {}{}  {}   ___    . ~~~          |  [ Audrey's Bakery ] sign, lit
+  ~~~~~~~~ lane ~~~~~~~~~~~     |#######|
+<Begin / Continue>  ~~~~~~~~~~   {big arched window}  #door{@ Audrey, Biscuit}
+<Decorate> <Window>  ~~~ footprints lead to door ~~~~~~~~~~
+<New game> <Book>   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ [?] Grown-ups (corner, 64px)
+```
+Portrait: sky and moon top-left (y 0 to 22 percent), the lane's far houses (22 to 34), the bakery centred and wide (34 to 66 percent, sign at 36 to 44, big window 46 to 58, Audrey and Biscuit on the step), foreground snow (66 to 100 percent) with Begin/Continue as a 240 x 84 button at y 74 percent and a row of three 84 px round-ish gumdrops (Decorate, The window, Recipe book) at y 88 percent; New game is a small 64 px text-and-icon button at the bottom-left, the Grown-ups note a 64 px button at the top-right under Sound.
+
+**Opening panels** (4). Each is a full-bleed illustration with the line on the ribbon at the bottom (landscape) or top (portrait). (1) the whole lane under falling snow, every window dark but the bakery's; (2) close up of a drift pressed against a door, a tiny plough far away with a headlight; (3) inside the bakery, Audrey lighting the brick oven, fire glow on her face (thinking-then-glad), flour barrel behind; (4) Biscuit asleep on the flour sack, Audrey tying her apron, window frosted. Panel transitions are the breath-on-glass wipe (6.8).
+
+**Chapter 1: kitchen at dusk** (board A: scoops).
+```
+ window: dusk sky peach to violet, snow*falling, lamp post {} outside   Mommy+Hugh at the hatch (right, glad/waiting)
+ shelf of jars, hanging whisks (mid), Biscuit on the sack (left)
+ [ barrel ]     [ bowl ]            [ scoop rack ]       <- board = long counter top, glossy cocoa, lamp pool on it
+ counter lip foreground, blue-dark; <Undo><Again>                 <Hint>
+```
+Portrait: window and hatch with Mommy and Hugh in the top 30 percent, shelf and Biscuit 30 to 40, board 42 to 90, controls at the bottom.
+
+**Chapter 2: oven room at night** (boards B cards, C shelves, D rods).
+```
+ big brick oven left (fire glow, orange spill on floor)    window right: heavy snow, frost on the panes
+ Daddy at the door with the sled (waiting/tired)    hanging copper pans, flour sacks
+ [ strip of sockets / kitchen wall with six spots / lanes and beat columns ]   board over a long floury table lit by fire
+ stone floor with warm spill; <Undo><Again>   <Hint>
+```
+Portrait: oven top-left filling the upper third, window top-right, Daddy/Olivia at the door, board 40 to 88 percent.
+
+**Chapter 3: shop front at dawn** (boards E share, F tray).
+```
+ big shop window left with the queue outside beyond the glass: Bella, Luke, Mia, Olivia, Hugh small figures in line in pink dawn light, long blue shadows
+ [ chopping board with items ]            [ plates in a row on balance pans ]   <- counter, glossy, warm lamp + pink dawn from window
+ bread baskets on the counter's front; <Undo><Again> <Sideways (3.5)>   <Hint>
+```
+Portrait: the window with the queue across the top 28 percent; items on the board at y 34 to 58 percent; plates in a row of 4 (two rows of 4 for eight) at 60 to 88 percent.
+
+**Chapter 4: lane stall, late afternoon** (boards G cutters, F tray, H coins).
+```
+ violet-pink sky, low sun left, long violet shadows across the snow; lane with houses, Mia's lantern table far right, lamp post with the hanging jar
+ striped canopy over the stall (pink and mint stripes, glaze-shiny) ; Hugh/Luke/Mia/Olivia at the counter edge
+ [ stall counter = board ]  coin purse bottom-left, till drawer right
+ foreground snow bank; <Undo><Again>   <Hint>
+```
+Portrait: sky and lane top 35 percent, canopy 28 to 40, board 42 to 90.
+
+**Chapter 5: the lane at night, supper** (boards A sacks, D rods, F tray).
+```
+ star-filled sky, big moon right, strings of lanterns (pink, mint, gold) across the lane, long supper table in the snow far side with the lane's people (Mommy, Daddy, Mia, Olivia, Bella, Hugh, Luke) seated in glad poses
+ Tristan's hill, window dark, at the far top-left
+ [ the baking table in the foreground, warm lanterns, the bakery oven door open glowing right ]
+ <Undo><Again>   <Hint>
+```
+Portrait: sky and Tristan's hill top 20 percent, the supper table and lanterns 20 to 45, the board 47 to 90.
+
+**The Window (resting scene).**
+```
+ deep night sky, stars, (M); the lane runs away behind the shop between 8 houses (4 each side, receding), lit/dark windows, gold glow on the snow below each lit one
+ foreground: the bakery's big window from the street: arched glass frame piped in icing; display shelves (3) with her products and gifts, Biscuit on a cushion bottom-right
+ lamp post with the supper lantern hook at the right edge; bunting across the top; waiting neighbour at the left edge
+ <Stay and look><Next chapter><Decorate> along the bottom, 3 equal gumdrops
+```
+Portrait: sky and lane top 38 percent (houses smaller, a longer lane), window 36 to 78 percent, buttons in a row at 86 percent.
+
+**Recipe book.** An open book on the counter (cocoa-glossy counter, lamp pool, a candle, Biscuit's tail at the edge, a window with falling snow behind at the top). Pages are cool snow-white paper `#E8F3FF` with a faint blue grain, ruled with fine `#BFD9F5` lines, headings in cherry `#8E1033` Lobster Two, text in cocoa-deep Andika `#3E2014` (the only place cocoa text is used), edges of the pages are a visible stack. A piped-icing page-turn arrow on each outer edge. Portrait: the spread becomes a single page at a time (left and right pages stack vertically as page 1 and page 2 with an arrow between).
+
+**Decorating studio.** The pastry counter at night; the turntable (cake plate, 360 px wide in landscape) centred-left; a hanging lamp with a warm pool; the tool belt as a vertical strip of 84 px gumdrops on the right (landscape) or a bottom row (portrait); icing swatches above it; toppers shelf drawn as a small glass shelf; Biscuit on a stool upper-left; snow outside the window upper-right. **My cakes**: a glass pastry display case (3 shelves, 8 slots per shelf), cakes at 100 px.
+
+**Overlays.** New-game confirm: the title scene dims (`rgba(7,13,34,.55)`), a frosted panel with a piped icing border, 560 x 340: the book closing beside sleeping Biscuit (picture), the spoken line, and two 84 px buttons. Grown-ups note: a frosted panel 640 x 560 over the title with a close button (72 px) top-right of the panel. Chapter card: the new scene fades in and the chapter number and name are piped in cream icing (stroke-draw animation 1.4 s) at the vertical third, then fade after 2.4 s; reduced motion: simple fade.
