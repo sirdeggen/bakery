@@ -59,3 +59,13 @@ test('hint lines are short, plain and mention the right thing', () => {
 test('when nothing can be completed the hint says to undo', () => {
   assert.equal(hintLine('rods', { t: 'take' }, BY_ID['2.3'].data, {}), 'Try undoing one step.');
 });
+
+test('hint words read as whole sentences for shelves, rods and scoops', () => {
+  const shelves = BY_ID['2.2'].data;
+  assert.equal(hintLine('shelves', { t: 'put', bowl: 'slow', slot: 'table' }, shelves, {}), 'Try the slow-rise dough on the table.');
+  assert.equal(hintLine('shelves', { t: 'put', bowl: 'buns', slot: 'middle' }, shelves, {}), 'Try the bun dough on the middle shelf.');
+  const rods = BY_ID['2.3'].data;
+  assert.equal(hintLine('rods', { t: 'place', tray: 'loaf', k: 0, start: 0 }, rods, {}), 'Start the loaf rising at beat 0.');
+  const jugs = BY_ID['1.3'].data;
+  assert.equal(hintLine('jugs', { t: 'pour', i: 1, j: 0 }, jugs, {}), 'Pour the three-cup scoop into the two-cup one.');
+});
