@@ -855,7 +855,7 @@ Licence texts: copy each package's `LICENSE` to `public/fonts/OFL-Lobster-Two.tx
 |---|---|---|---|
 | Title sign | Lobster Two 700 | 96 landscape, 84 portrait | candy pink `#FFB3CF` fill, cherry `#8E1033` 6 px edge, soft cream drop highlight |
 | Chapter card | Lobster Two 700 | 72 | piped cream `#FFF3DC` (it is icing) with pink shadow |
-| Gumdrop button label | Lobster Two 700 | 34 (84 px button), 28 (72 px) | `#FFF3DC` is not used: use snow-white `#E8F3FF` with a 2 px tinted shadow of the button's deep colour |
+| Gumdrop button label | Lobster Two 700 | 34 (84 px button), 28 (72 px) | snow-white `#E8F3FF` with a 2 px shadow in the button's deep colour (never cream) |
 | Ribbon line | Andika 700 | 28 landscape, 26 portrait, 20 phone | `#E8F3FF` on frosted glass |
 | Captions and tips | Andika 400 | 22 | `#E8F3FF` |
 | Numerals on pieces | Andika 700 | 30 to 44 | `#FFFFFF` with a deep-colour shadow |
@@ -991,3 +991,127 @@ Portrait: sky and lane top 38 percent (houses smaller, a longer lane), window 36
 **Decorating studio.** The pastry counter at night; the turntable (cake plate, 360 px wide in landscape) centred-left; a hanging lamp with a warm pool; the tool belt as a vertical strip of 84 px gumdrops on the right (landscape) or a bottom row (portrait); icing swatches above it; toppers shelf drawn as a small glass shelf; Biscuit on a stool upper-left; snow outside the window upper-right. **My cakes**: a glass pastry display case (3 shelves, 8 slots per shelf), cakes at 100 px.
 
 **Overlays.** New-game confirm: the title scene dims (`rgba(7,13,34,.55)`), a frosted panel with a piped icing border, 560 x 340: the book closing beside sleeping Biscuit (picture), the spoken line, and two 84 px buttons. Grown-ups note: a frosted panel 640 x 560 over the title with a close button (72 px) top-right of the panel. Chapter card: the new scene fades in and the chapter number and name are piped in cream icing (stroke-draw animation 1.4 s) at the vertical third, then fade after 2.4 s; reduced motion: simple fade.
+
+### 6.5 Characters (glossy fondant figurines)
+
+Every person is a **fondant figurine**: a bell-shaped coat, a big glossy head, stubby capsule arms with real hands, small boots, drawn with `candy()` in code (no peg dolls, no outlines). Proportions for a figure of height `H`: head diameter `0.36H` (slightly wider than tall), coat `0.40H` (a bell narrowing to the shoulders), boots and trousers `0.16H`, arms `0.30H` long and `0.075H` thick, hands `0.085H` (mittens as rounded ovals with a thumb; Luke's bare hands as small skin-coloured candy mitts with four fingertip bumps in the `waiting` pose). Heights: Audrey and the children `H = 1.0` (about 190 px in puzzle scenes, 300 px on the title and in vignettes), Hugh 0.86, Olivia 0.92, Luke and Mia 1.05, Bella 1.02, Tristan 1.0, grown-ups (Mommy, Daddy) 1.38. **Skin** is `SKIN` from `src/cast.js` (`#F2D0B1`) with `candy` ramp `#FFE6CF / #F2D0B1 / #C9946F`. **Hair** colours come from `CAST[id].hair`, each drawn with `candy` (light = hair lightened 25 percent, dark = hair darkened 35 percent), `gloss 1.2`, and shaped by `CAST[id].style`: ponytail (Audrey: a swinging tail on her right side with a mint ribbon), long (Mommy, Mia, Bella: past the shoulders, parted, with a lit streak), bun (Olivia: a glossy knot on top), short (Daddy, Hugh, Tristan: a cap of hair with a cowlick), swept (Luke: a quiff).
+
+**Face.** Eyes are tall glossy ovals (`0.06H x 0.08H`, `#3B1D14`) each with a large and a small white highlight; happy eyes are upturned arcs; blink every 3 to 6 s (random) for 110 ms; pupils follow the pointer within 3 px. Brows are thin arcs in the hair colour. Cheeks are `rgba(255,110,140,.45)` blush ellipses. Mouths: small smile, open smile (glad), small "o" (thinking, surprise), flat (waiting), tiny frown never (nobody is ever shown unhappy, only patient, cold or thoughtful).
+
+**Poses (all characters; one skeleton with per-pose angles, interpolated over 280 ms):**
+
+| Pose | Description | Motion while held |
+|---|---|---|
+| `idle` | arms down, weight on both feet, calm smile | body scale 1 +/- 0.012 at 0.25 Hz (breath), sway 1.5 px |
+| `glad` | arms lifted forward-up, open smile, happy-arc eyes | two small hops of 8 px, then settle |
+| `thinking` | one hand to the chin, head tilted 8 degrees, eyes up-left, small "o" | slow head tilt oscillation 0.15 Hz |
+| `waiting` | hands folded or hugging own arms, small flat smile, feet shuffle | Hugh and Luke (cold) shiver 1 px at 9 Hz; others patient breathing |
+| `carry` | both arms forward holding a loaf, tray or lantern | walking bob of 6 px when moving |
+| `point` | one arm extended toward a target, other on hip | arm settles with a 6 degree overshoot |
+| `work` (Audrey only) | leaning forward, both hands on the board, tongue-tip concentration | none |
+
+Secondary motion by springs (stiffness 40, damping 7): scarf tails, bobble and pom-pom, ponytail, bell on Biscuit's collar, the hem of coats. Reduced motion turns springs off (poses still switch).
+
+**Costumes by person** (palette from 6.1): Audrey candy-pink apron with a cherry-piped hem over a mint sweater, snow-white paper hat (tilted), mint mittens outdoors. Mommy mint coat, cherry scarf, pink bobble hat. Daddy cocoa duffel coat, mint-and-pink striped scarf, a blue-berry beanie, shovel. Hugh pink stripe hat with a tassel, berry-blue coat, big mint mittens. Olivia mint earmuffs, a blueberry blanket as a cape, cherry boots. Bella cocoa coat, a long cherry scarf, a flat pink cap. Luke cocoa hooded coat (hood down), no mittens, bare red hands. Mia pink pom-pom hat, mint coat, inky fingertips (little blue dots) in chapter 4. Tristan berry-blue parka, no hat, a plain cream... a plain gold lantern in his hand in the final vignette.
+
+**Biscuit the cat** (size: 0.42 H in the window, 0.5 H on the flour sack). A cocoa-brown (`#6B3C25 / #A86A45`) round-bodied cat with a milk-chocolate patch over his left eye, pink nose and inner ears, a mint collar with a gold bell. States: `asleep` (curled into a loaf shape, "z" curls), `idle` (sitting, tail sway 0.3 Hz, slow blink), `glad` (stretch, then a small purr ring pulsing around him), `thinking` (head tilt, one ear forward), `point` (a paw lifted toward the target, ears forward), `wiggle` (ear twitch, tail flick, the paw lifts toward the Hint button). He sits at a fixed spot on every puzzle screen (bottom-left of the stage, 0.42 H, never covering the board); in the Window he is on the cushion; on the title he is on the step.
+
+**Reactions** (the figures present in a scene react; none of this blocks input):
+
+| Event | Reaction |
+|---|---|
+| piece placed correctly or a step accepted | Biscuit `glad` nod (200 ms); the neighbours in the scene `idle` look at the board |
+| piece refused | Audrey `thinking` for 1.2 s; Biscuit tilts |
+| hint rung 1 | Biscuit looks toward the glow; rung 2: Biscuit `point`; rung 3: the mint paw acts |
+| puzzle solved | all figures `glad` with two hops; Biscuit purr ring |
+| choice made | the chosen figure `glad`, the other `waiting` |
+| mend | both `glad` |
+| idle 25 s | Biscuit `wiggle` |
+
+### 6.6 Props and materials (art details)
+
+- **Flour barrel**: cocoa-glossy staves (vertical stripes `#6B3C25` and `#5A3320`, rim hoops of `#E5508A` pink enamel), flour surface a soft heap in `#F3F8FF` with grain; lid leaning on it; a level bar of mint enamel across the top.
+- **Scoops**: enamel cups with a rolled rim, a looped handle, a numeral plate; colours by capacity (1 pink, 2 mint, 3 cherry, 5 cocoa); flour in a scoop is a flat disc surface (level) or a mound (heaped). Sugar (1.3) is `#FFFFFF` crystals with `#FFD0E2` glints.
+- **Bowl**: mint ceramic (`#BFF5E0/#7BE0BC/#2FB38F`), cream-coloured piped bead along the rim (icing), a gold recipe ring inside, a rim tab with an icon and the target numeral in Andika 700.
+- **Dough states** (steps and shelves): bare bowl; yeast foam (a pale tan liquid with white bubbles); shaggy dough; smooth dough (a soft dome with a sheen); risen dome (1.6 x the size, tiny pore bubbles); shaped loaf (oval with a seam); baked loaf (crust gradient with scoring). Rising animation: scale y 1 to 1.6 over 2.4 s, bubble sprites pop at random.
+- **Warm shelves**: dark cocoa planks with a warm spill; thermometers are glass tubes with `#D81E4B` mercury and a numeral; the stove has a visible fire (fire flicker recipe) and a shimmer (two sine-displaced soft white strips above it); frost on the window spots (white crystalline fans drawn with 5 to 9 line segments each, alpha 0.5).
+- **Time rods**: glossy rods like jelly bars: rise `#FF86B3/#E5508A`, bake `#FFC46B/#F27A2A`, glaze `#7BE0BC/#2FB38F`, each with a small picture at the left end (a rising dome, a flame, a glaze drip) and beat notches along the top. The lanes are grooves with a lighter inner floor and numbered beat columns in `#E8F3FF`. The bell is a brass-gold `candy` bell at column T.
+- **Recipe cards**: enamel tiles `#E8F3FF` face (white enamel, not cream) with a pink border, a pictogram at 60 px and the label in Andika 700 20 px, cocoa text `#3E2014`.
+- **Share items**: loaf (oval, crust, three scoring slashes), roll (small domed bun with a seam), pie (round, glossy cherry filling, a crimped crust edge made of 24 small `candy` beads, a lattice of three cream strips), cake (two sponge layers with a white-cream filling band and a pink glaze top with drips and a cherry in the middle). Creases show as 2 px lines of `rgba(255,255,255,.35)` through the centre. Cut faces show the inner crumb colour (`#F4D9A3` for bread, sponge colour for cakes, red filling for pie). Plates: white enamel `#E8F3FF` with a mint rim, 120 px, on a brass-gold balance pan with a needle gauge below (a half-moon dial with a gold sweet-spot arc).
+- **Shortbread and tart trays**: shortbread tiles are `#F4B866/#D98F3B` squares with sugar crystals (6 white dots) and inner bevels; the tart tray is a cocoa-glossy tin with a pink-glazed surface; grooves are `#8A4417` channels with a lighter lip; cherries are `candy` red with a crisp spec and a tiny green stalk.
+- **Cutters**: steel (`#E8F3FF/#9CB8E0/#3E67AE`) outlines 8 px thick with a soft specular along the top edge, a mint handle loop; dough squares are `#F4D9A3/#E9C57F` with soft bevels; baked cookies are glazed `#FFD0E2` or `#7BE0BC` per piece.
+- **Coins**: discs with a raised rim, a star in the centre, a numeral at 44 px; 1 pink-copper (`#FFB3CF/#E5508A`), 2 mint (`#BFF5E0/#2FB38F`), 5 cherry-gold (`#FFE3A8/#D81E4B`).
+- **Stall, jar and lamp post**: striped canopy (pink and mint, `candy` glossy fabric), a glass jar on a hook with a lid and a handful of coins visible (only a prop; never counted).
+
+### 6.7 Buttons and frames
+
+Defined by the gumdrop and icing recipes in 6.3. Sizes: main actions 84 px high (Begin, Continue, Next, the three resting-scene buttons, Hint), others 72 px (Undo, Again, Home, Sound, Voice, Tip out, Turn, Flip, Sideways, Keep, tools). Targets that are smaller visually (the grown-ups corner button, the ribbon handle) have a 64 px hit area. Press state: scale 0.96, translateY 3 px, highlight dims, 90 ms; release springs back with a 4 percent overshoot. Focus: a 3 px gold ring `#FFC46B` with a 2 px gap (keyboard and switch control). Roles by colour: **primary** pink (Begin, Continue, Next, Keep, the chosen route), **secondary** mint (Decorate, Undo, Again), **tertiary** berry (The window, Recipe book, Turn, Flip, Sideways), **utility** cherry (Home) and cocoa (Sound, Voice, Grown-ups), **hint** is a round gold button `#FFE3A8/#FFC46B/#F27A2A` with Biscuit's paw print. Buttons are DOM `<button>` elements with a baked `<canvas>` as the background (cached by role, size and dpr), a text span for the label (real text, for accessibility and font loading) and an inline SVG pictogram (white `#E8F3FF` strokes 4 px with round caps). No button is ever disabled-looking: a control that cannot act is not shown.
+
+The **line ribbon** is a frosted-glass ribbon (6.3) with a scalloped lower edge of icing beads, a speaker icon at its left (the repeat target, 64 px hit area) and the line in Andika 700; two lines maximum. Pieces have a baked contact shadow sprite shared per size.
+
+### 6.8 Motion list and transitions
+
+All motion is slow and physical; durations are for the reference; reduced motion halves durations and removes springs, particle flows, flicker and the breath wipe.
+
+| Motion | Duration and easing | Notes |
+|---|---|---|
+| piece lift | 90 ms, ease-out | scale 1.06, shadow grows |
+| piece drop and settle | 160 ms, spring (overshoot 4 percent) | tiny squash `scaleY .96` on contact |
+| piece return home | 200 ms spring | |
+| scoop dip and rise | 420 ms | flour heap grows 0 to 18 percent over the rim |
+| tilt and pour | 500 ms tilt to 70 degrees, 500 ms stream, 300 ms back | flour is 18 to 30 falling particles |
+| level swipe | 250 ms | the heap falls back as 8 to 12 particles |
+| dough rise | 2.4 s, ease-in-out | on solve and in 2.1 as cards land |
+| balance needle | 450 ms spring | pan moves 10 px per 1/16 unit of difference, max 30 px |
+| knife cut | 320 ms stroke; the halves part by 10 px over 300 ms | crumbs: 6 particles |
+| groove cut | 120 ms per segment | |
+| cutter press | 300 ms down, 250 ms up | cookies bake in 800 ms to glazed colour |
+| rods run | 3 s total sweep | |
+| solve moment | 2.5 s (3.1) | sparkles at most 20 |
+| scene transition | 700 ms **breath-on-glass**: the outgoing scene is downsampled to a frosted version and fades while the new scene fades in from frost with a faint condensation vignette (edge frost crystals that melt) | reduced motion: 150 ms cross-fade |
+| chapter card | 1.4 s stroke-draw of piped cream letters, hold 1 s, 0.6 s fade | |
+| window light-up | 1.2 s fade plus snow glow | |
+| button press | 90 ms | |
+| Biscuit wiggle | 1.2 s | |
+| ribbon line change | 200 ms cross-fade | |
+
+### 6.9 Icon, favicon, tile, manifest
+
+Draw the icon family from one drawing: night-blue rounded square, a window-gold glow behind, two snow-roofed houses with lit windows, a snow bank, and a large glossy pink-glazed bun with sprinkles and a cherry in front. The hub tile (`meta.js` `icon`, viewBox `0 0 160 150`) is exactly this SVG (gradient ids are prefixed `bk-` so they cannot clash in the hub); `public/favicon.svg` is the same markup with `viewBox="0 -5 160 160"`:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150" aria-hidden="true">
+  <defs>
+    <linearGradient id="bk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1633"/><stop offset="0.6" stop-color="#25407E"/><stop offset="1" stop-color="#4A74B8"/></linearGradient>
+    <radialGradient id="bk-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFC46B" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FF9E3F" stop-opacity="0.4"/><stop offset="1" stop-color="#FF9E3F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bk-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD9F5"/><stop offset="1" stop-color="#5E86C8"/></linearGradient>
+    <radialGradient id="bk-bun" cx="0.34" cy="0.28" r="0.85"><stop offset="0" stop-color="#F4B866"/><stop offset="0.5" stop-color="#D98F3B"/><stop offset="1" stop-color="#8A4417"/></radialGradient>
+    <radialGradient id="bk-glaze" cx="0.34" cy="0.25" r="0.9"><stop offset="0" stop-color="#FFD0E2"/><stop offset="0.5" stop-color="#FF86B3"/><stop offset="1" stop-color="#C23A78"/></radialGradient>
+    <radialGradient id="bk-cherry" cx="0.33" cy="0.3" r="0.8"><stop offset="0" stop-color="#FF7A92"/><stop offset="0.5" stop-color="#D81E4B"/><stop offset="1" stop-color="#6E0B26"/></radialGradient>
+    <radialGradient id="bk-gloss" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="3" y="3" width="154" height="144" rx="26" fill="url(#bk-sky)"/>
+  <circle cx="122" cy="30" r="9" fill="#E8F3FF"/><circle cx="126" cy="27" r="8" fill="#1F3A78"/>
+  <g fill="#E8F3FF"><circle cx="24" cy="26" r="1.6"/><circle cx="52" cy="18" r="1.2"/><circle cx="92" cy="22" r="1.4"/><circle cx="140" cy="58" r="1.4"/><circle cx="16" cy="60" r="1.2"/></g>
+  <circle cx="80" cy="92" r="64" fill="url(#bk-glow)"/>
+  <path d="M3 104 Q40 84 80 98 T157 92 V121 a26 26 0 0 1 -26 26 H29 a26 26 0 0 1 -26 -26 Z" fill="url(#bk-snow)"/>
+  <g><rect x="16" y="78" width="34" height="26" fill="#18295A"/><path d="M12 80 L33 62 L54 80 Z" fill="#BFD9F5"/><rect x="22" y="86" width="9" height="9" fill="#FFC46B"/><rect x="36" y="86" width="9" height="9" fill="#FFAE4B"/></g>
+  <g><rect x="112" y="76" width="34" height="28" fill="#18295A"/><path d="M108 78 L129 59 L150 78 Z" fill="#BFD9F5"/><rect x="118" y="85" width="9" height="9" fill="#FFC46B"/><rect x="132" y="85" width="9" height="9" fill="#FFAE4B"/></g>
+  <ellipse cx="84" cy="131" rx="44" ry="7" fill="#1B2D66" opacity="0.45"/>
+  <ellipse cx="80" cy="108" rx="44" ry="31" fill="url(#bk-bun)"/>
+  <path d="M37 104 C38 80 122 80 123 104 C121 109 117 108 115 113 C113 117 110 116 109 107 C103 112 96 106 93 110 C91 123 84 123 82 111 C75 108 70 112 66 107 C63 117 58 117 56 108 C52 111 44 110 37 104 Z" fill="url(#bk-glaze)"/>
+  <ellipse cx="62" cy="92" rx="14" ry="6" fill="url(#bk-gloss)" transform="rotate(-18 62 92)"/>
+  <ellipse cx="55" cy="96" rx="6" ry="2.6" fill="#fff" opacity="0.9" transform="rotate(-24 55 96)"/>
+  <g fill="#7BE0BC"><rect x="76" y="93" width="7" height="2.6" rx="1.3" transform="rotate(30 79 94)"/><rect x="94" y="98" width="7" height="2.6" rx="1.3" transform="rotate(-20 97 99)"/></g>
+  <g fill="#FFD58A"><rect x="66" y="100" width="7" height="2.6" rx="1.3" transform="rotate(-40 69 101)"/><rect x="104" y="94" width="7" height="2.6" rx="1.3" transform="rotate(50 107 95)"/></g>
+  <circle cx="82" cy="76" r="12" fill="url(#bk-cherry)"/>
+  <ellipse cx="78" cy="71" rx="4" ry="2.2" fill="#fff" opacity="0.9" transform="rotate(-30 78 71)"/>
+  <path d="M82 65 Q88 53 98 55" fill="none" stroke="#3E7A4A" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+```
+
+(Rendered and checked in Chrome and WebKit at 64, 160 and 480 px.) **PNG icons:** `scripts/make-icons.mjs` keeps its dependency-free PNG writer and `blend()` and replaces every draw call (it draws the old wooden basket in beige and sage today) with the same composition rendered by anti-aliased distance functions: a vertical gradient fill (`#0C1633` to `#4A74B8`), radial gradients for the glow, ellipse and rounded-rect coverage by signed distance with 1 px smoothing, the bun as an ellipse with a radial light at (0.34, 0.28), the glaze as the union of an ellipse cap and 6 drip circles, the cherry as a radial-shaded circle, and the highlights as filled ellipses. Output `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the maskable has the full-bleed night gradient and the bun and houses inside the central 80 percent safe zone) and `apple-touch-icon.png` (180, opaque). Manifest: `name` "Audrey's Bakery", `short_name` "Bakery", `description` "Measure, bake and share in a snowed-in lane: a calm game for one child.", `background_color` `#0C1633`, `theme_color` `#14244F`. `index.html`: `<meta name="theme-color" content="#14244F">`, `html, body { background: #0C1633 }`, `<title>Audrey's Bakery</title>`, the same description, `apple-mobile-web-app-title` "Bakery". README: new description, features, the three commands, the QA gate command and a link to this document.
+
+### 6.10 Look-and-improve process (required)
+
+Build the art in this order, and after each round screenshot the scenes at 1024x768 and 768x1024 in Chrome and WebKit and look hard before moving on: (1) palette, `candy()` and the title scene; (2) the five chapter scenes and the Window; (3) characters in all poses and the materials; (4) buttons, ribbon, frames, motion and the breath wipe; then fix what the looking showed (banding, muddy gloss, text overlapping art, empty areas, clipped pieces). At least four rounds; each commit message says what changed in the look. Checklist for every screenshot: nothing covers a face or the moon; no two labels touch; nothing is cut by an edge; no large empty area; no cream or beige surface; every solid thing has a highlight and a contact shadow.
