@@ -162,11 +162,11 @@ export function mount(host, ctx) {
     back.innerHTML = '';
     const sums_ = sums(d, s);
     // the chopping board
-    let b = `<rect x="${board.x}" y="${board.y}" width="${board.w}" height="${board.h}" rx="30" fill="#2A1710" fill-opacity=".8"/>`;
-    b += `<rect x="${board.x + 8}" y="${board.y + 8}" width="${board.w - 16}" height="${board.h - 16}" rx="24" fill="${lin('cocoa')}" fill-opacity=".85"/>`;
+    let b = `<rect x="${board.x}" y="${board.y}" width="${board.w}" height="${board.h}" rx="30" fill="#2A1710"/>`;
+    b += `<rect x="${board.x + 8}" y="${board.y + 8}" width="${board.w - 16}" height="${board.h - 16}" rx="24" fill="${lin('cocoa')}"/>`;
     for (let i = 1; i < 14; i++) b += `<path d="M${board.x + 16} ${board.y + i * (board.h / 14)} q${board.w * 0.25} 5 ${board.w * 0.5} 0 t${board.w * 0.46} 0" stroke="#22100A" stroke-opacity=".22" fill="none" stroke-width="2"/>`;
     // the plates region
-    b += `<rect x="${plateReg.x}" y="${plateReg.y}" width="${plateReg.w}" height="${plateReg.h}" rx="30" fill="#14244F" fill-opacity=".62" stroke="#E8F3FF" stroke-opacity=".35" stroke-width="3"/>`;
+    b += `<rect x="${plateReg.x}" y="${plateReg.y}" width="${plateReg.w}" height="${plateReg.h}" rx="30" fill="#33193A" fill-opacity=".96" stroke="#FFD0E2" stroke-opacity=".38" stroke-width="3"/>`;
     // creases and rim dots on round items that are still whole enough to cut
     geo.items.forEach((it, i) => {
       if (!round[i]) return;

@@ -345,3 +345,11 @@
 [data-mode='phone'] .gd-round .gd-lab, [data-mode='phone'] .gd-round.gd-main .gd-lab { font-size: 12.5px; margin-top: -3px; }
 [data-mode='phone'] .gd-round .gd-ico svg { width: 28px; height: 28px; }
 [data-mode='phone'] .gd-round.gd-main .gd-ico svg { width: 30px; height: 30px; }
+/* things on the display shelves sit on a doily plate */
+.win-item .wi-art { position: relative; }
+.win-item.on-shelf .wi-art::before {
+  content: ''; position: absolute; left: -8%; right: -8%; bottom: -4px; height: 26%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 28%, #fff 0 52%, #E8F3FF 53% 78%, #B9D2F0 100%);
+  border: 2px dashed rgba(229, 80, 138, 0.55); box-shadow: 0 3px 5px rgba(60, 20, 10, 0.4);
+}
+.win-item .wi-art > svg { position: relative; z-index: 1; }

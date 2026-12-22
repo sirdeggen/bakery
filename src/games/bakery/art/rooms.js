@@ -741,16 +741,25 @@ export function windowGeometry(W, H, ins = {}) {
 export function drawWindow(g, W, H, o = {}) {
   const land = W >= H;
   const rnd = rng(41);
-  const kit = KITS.window;
+  const ch = o.ch >= 1 && o.ch <= 5 ? o.ch : 0;
+  const kit = ch ? KITS[`c${ch}`] : KITS.window;
   const lit = new Set(o.lit || []);
   const win = windowGeometry(W, H, o.ins || {});
   const horizon = win.wallTop - H * 0.07;
   skyFill(g, W, horizon + 40, kit.sky);
-  stars(g, W, H, rnd, 150, horizon);
+  // the sky follows the hour of the chapter: dusk, deep night, dawn, a low violet afternoon, night again
+  if (ch !== 3 && ch !== 4) stars(g, W, H, rnd, ch === 1 ? 50 : 150, horizon);
   const mp = land ? { x: W * 0.74, y: H * 0.17, r: 46 } : { x: W * 0.82, y: H * 0.235, r: 44 };
-  moon(g, mp.x, mp.y, mp.r);
+  if (ch === 3 || ch === 4) {
+    // a low sun: pink-gold at dawn, violet-rose in the afternoon
+    const sx = ch === 3 ? W * (land ? 0.2 : 0.22) : W * (land ? 0.8 : 0.78);
+    const sy = horizon - 4;
+    glow(g, sx, sy, W * 0.5, ch === 3 ? '255,190,160' : '255,170,190', 0.7);
+    const disc = ellipsePath(sx, sy - 6, 40, 40);
+    candy(g, disc, { light: '#FFF1D0', base: ch === 3 ? '#FFC9A0' : '#FFB89E', dark: ch === 3 ? '#FF9E7A' : '#F28AA6', rim: 'rgba(255,255,255,.3)', bx: sx, by: sy - 10, br: 46, gloss: 0.5 });
+  } else moon(g, mp.x, mp.y, mp.r);
   hills(g, W, rnd, horizon + 8, [
-    { top: '#3E67AE', bot: '#25407E', amp: 12, wl: 190, lift: 22, mist: '#7FA6DE' },
+    { top: '#3E67AE', bot: '#25407E', amp: 12, wl: 190, lift: 22, mist: ch === 3 ? '#FFC9A0' : ch === 4 ? '#E3A8D8' : '#7FA6DE' },
     { top: '#2B4A92', bot: '#1B3170', amp: 14, wl: 150, lift: 8, mist: '#3E67AE' },
   ], H);
   // Tristan's hill, far left
@@ -818,7 +827,8 @@ export function drawWindow(g, W, H, o = {}) {
   g.fillStyle = vgrad(g, win.y, win.y + win.h, [[0, '#FFD58A'], [0.5, '#FFB257'], [1, '#E8782A']]);
   g.fillRect(win.x, win.y, win.w, win.h);
   glow(g, win.x + win.w / 2, win.y + win.h * 0.75, win.w * 0.7, '255,244,210', 0.85);
-  // back wall pattern and a hanging lamp
+  // back wall: faint candy stripes and dots, and a hanging lamp
+  for (let sx2 = win.x; sx2 < win.x + win.w; sx2 += 44) { g.fillStyle = 'rgba(229,80,138,.10)'; g.fillRect(sx2, win.y, 22, win.h); }
   g.fillStyle = 'rgba(255,255,255,.07)';
   for (let yy = win.y + 14; yy < win.y + win.h; yy += 34) for (let xx = win.x + ((yy / 34) % 2) * 17; xx < win.x + win.w; xx += 34) { g.beginPath(); g.arc(xx, yy, 3, 0, 7); g.fill(); }
   [0.25, 0.75].forEach((t) => { const lx = win.x + win.w * t; g.strokeStyle = 'rgba(62,32,20,.6)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(lx, win.y); g.lineTo(lx, win.y + win.h * 0.1); g.stroke(); glow(g, lx, win.y + win.h * 0.13, 50, '255,250,225', 0.9); g.fillStyle = '#FFF6D6'; g.beginPath(); g.arc(lx, win.y + win.h * 0.13, 7, 0, 7); g.fill(); });
@@ -828,6 +838,11 @@ export function drawWindow(g, W, H, o = {}) {
     const sh = rectPath(win.x - 2, sy, win.w + 4, 12, 3);
     candy(g, sh, { light: PAL.cocoa[0], base: PAL.cocoa[1], dark: PAL.cocoa[2], rim: 'rgba(255,200,150,.3)', bx: win.x + win.w / 2, by: sy, br: win.w * 0.5, gloss: 0.5 });
     g.fillStyle = 'rgba(40,16,6,.3)'; g.fillRect(win.x, sy + 12, win.w, 8);
+    // a pink lace edge hanging from the shelf
+    g.fillStyle = '#FFD0E2';
+    for (let lx2 = win.x + 6; lx2 < win.x + win.w - 6; lx2 += 18) { g.beginPath(); g.arc(lx2 + 9, sy + 12, 8, 0, Math.PI); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    for (let lx2 = win.x + 6; lx2 < win.x + win.w - 6; lx2 += 18) { g.beginPath(); g.arc(lx2 + 9, sy + 15, 2, 0, 7); g.fill(); }
   });
   const cush = rectPath(win.x + win.w * 0.8, shelves[2] - 22, win.w * 0.14, 26, 13);
   candy(g, cush, { light: PAL.pink[0], base: PAL.pink[1], dark: PAL.pink[2], rim: 'rgba(255,255,255,.3)', bx: win.x + win.w * 0.86, by: shelves[2] - 16, br: win.w * 0.1, gloss: 0.9 });

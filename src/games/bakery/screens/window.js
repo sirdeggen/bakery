@@ -24,20 +24,21 @@ export function litNames(save) {
 export function windowItems(save) {
   const items = [];
   const done = (n) => chapterDone(save, n);
-  if (done(1)) items.push({ k: 'loaf', shelf: 0, fx: 0.1, cap: 'loaf' });
-  if (done(2)) items.push({ k: 'rolls', shelf: 0, fx: 0.28, cap: 'rolls' });
-  if (done(3)) items.push({ k: 'buns', shelf: 0, fx: 0.46, cap: 'buns' });
-  if (done(4)) items.push({ k: 'cookies', shelf: 1, fx: 0.1, cap: 'cookies' });
-  if (done(5)) items.push({ k: 'tart', shelf: 1, fx: 0.28, cap: 'tart' });
-  const cakes = save.free.cakes.slice(-4).reverse();
-  cakes.forEach((c, i) => items.push({ k: 'cake', shelf: 2, fx: 0.08 + i * 0.13, cap: 'cake', cake: c }));
-  if (save.legacy.loaves > 0) items.push({ k: 'oldLoaves', shelf: 2, fx: 0.66, cap: 'oldLoaves' });
+  // slots: five to a shelf, each about a fifth of the glass wide, so the things she made fill it
+  if (done(1)) items.push({ k: 'loaf', shelf: 0, fx: 0.03, cap: 'loaf' });
+  if (done(2)) items.push({ k: 'rolls', shelf: 0, fx: 0.23, cap: 'rolls' });
+  if (done(3)) items.push({ k: 'buns', shelf: 0, fx: 0.43, cap: 'buns' });
+  if (done(4)) items.push({ k: 'cookies', shelf: 1, fx: 0.03, cap: 'cookies' });
+  if (done(5)) items.push({ k: 'tart', shelf: 1, fx: 0.23, cap: 'tart' });
+  const cakes = save.free.cakes.slice(-3).reverse();
+  cakes.forEach((c, i) => items.push({ k: 'cake', shelf: 2, fx: 0.03 + i * 0.2, cap: 'cake', cake: c }));
+  if (save.legacy.loaves > 0) items.push({ k: 'oldLoaves', shelf: 2, fx: 0.63, cap: 'oldLoaves' });
   const s = (n, who) => (save.served[n] || []).includes(who);
   if (s(1, 'mommy')) items.push({ k: 'bunting', fixed: 'bunting', cap: 'bunting' });
   if (s(1, 'hugh')) items.push({ k: 'drawing', fixed: 'drawing', cap: 'drawing' });
   if (s(2, 'daddy')) items.push({ k: 'wreath', fixed: 'wreath', cap: 'wreath' });
   if (s(2, 'olivia')) items.push({ k: 'snowflakes', fixed: 'snowflakes', cap: 'snowflakes' });
-  if (s(3, 'bella')) items.push({ k: 'sugar-stars', shelf: 1, fx: 0.46, cap: 'sugar-stars' });
+  if (s(3, 'bella')) items.push({ k: 'sugar-stars', shelf: 1, fx: 0.43, cap: 'sugar-stars' });
   if (s(3, 'luke')) items.push({ k: 'sled', fixed: 'sled', cap: 'sled' });
   if (s(4, 'mia')) items.push({ k: 'lantern', fixed: 'lantern', cap: 'lantern' });
   if (s(4, 'olivia')) items.push({ k: 'jar-candle', fixed: 'candle', cap: 'jar-candle' });
@@ -86,7 +87,7 @@ export async function open(app, host, params = {}) {
   const save = app.save;
   const plain = !!params.plain;
   const lit = litNames(save);
-  const scene = await mountScene(host, 'window', W, H, { bakeOpts: { key: `w|${lit.join(',')}|${L.ins.bottom}`, lit, ins: L.ins } });
+  const scene = await mountScene(host, 'window', W, H, { bakeOpts: { key: `w|${lit.join(',')}|${L.ins.bottom}|${save.story.ch}`, lit, ins: L.ins, ch: save.story.ch } });
   const a = scene.anchors;
   const win = a.win;
   const ui = document.createElement('div');
@@ -127,13 +128,14 @@ export async function open(app, host, params = {}) {
     layer.append(b);
     return b;
   };
-  const iw = 92 * sc;
+  const shelfGap = (a.shelves[1] - a.shelves[0]) || 120;
+  const iw = Math.min(win.w * 0.18, 168);
+  const ih = Math.min(iw * 0.78, shelfGap - 14);
   items.forEach((it) => {
-    const svgw = it.k === 'cake' ? 80 : it.k === 'oldLoaves' ? 90 : 90;
     if (it.shelf != null) {
       const sy = a.shelves[it.shelf];
-      const ih = 66 * sc;
-      addItem(it, win.x + win.w * it.fx, sy - ih + 4, iw, ih, itemSvg(it.k).replace(/width="\d+" height="\d+"/, `width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"`));
+      const b = addItem(it, win.x + win.w * it.fx + 4, sy - ih + 2, iw, ih, itemSvg(it.k).replace(/width="\d+" height="\d+"/, `width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"`));
+      b.classList.add('on-shelf');
       return;
     }
     const art = (w, h) => itemSvg(it.k).replace(/width="\d+" height="\d+"/, `width="${w}" height="${h}"`);
