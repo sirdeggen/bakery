@@ -71,7 +71,7 @@ export class Actor {
       if (name === 'glad') this.purr = 1.6;
       if (name === 'wiggle') { this.wiggleT = 1.2; }
       this.dirty = true;
-      if (this.reduced) { this.cat.paw = this.catTgt.paw; this.cat.tilt = this.catTgt.tilt; }
+      if (this.reduced) { this.cat.paw = this.catTgt.paw; this.cat.tilt = this.catTgt.tilt; this.draw(); }
       return;
     }
     if (!POSES[name]) name = 'idle';
@@ -84,7 +84,7 @@ export class Actor {
     if (name === 'glad') this.hopT = 0;
     if (name === 'waiting' && (this.id === 'hugh' || this.id === 'luke')) this.shiver = true; else this.shiver = false;
     if (opts.prop !== undefined) this.prop = opts.prop;
-    if (this.reduced) { this.cur.hands = { l: p.lh.slice(), r: p.rh.slice() }; this.cur.head = p.head; this.cur.lean = p.lean; }
+    if (this.reduced) { this.cur.hands = { l: p.lh.slice(), r: p.rh.slice() }; this.cur.head = p.head; this.cur.lean = p.lean; this.draw(); }
     this.dirty = true;
   }
 
