@@ -272,7 +272,7 @@ export function mount(host, ctx) {
         const wp = wedgePath(it.R, p.mask);
         el.classList.add('wedge');
         Object.assign(el.style, { left: `${g.x}px`, top: `${g.y}px`, width: `${S}px`, height: `${S}px`, transform: `scale(${g.s})`, transformOrigin: 'center', pointerEvents: 'none', zIndex: p.plate >= 0 ? '12' : '8' });
-        el.innerHTML = svg(S, S, `<defs><clipPath id="${cid}"><path d="${wp}"/></clipPath></defs><g clip-path="url(#${cid})">${art.s}</g><path d="${wp}" fill="none" stroke="${d.items[p.item] === 'pie' ? '#FFD0E2' : '#FFF3DC'}" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round"/><path d="${wp}" fill="#000" fill-opacity="0" style="pointer-events:all"/>`);
+        el.innerHTML = svg(S, S, `<defs><clipPath id="${cid}"><path d="${wp}"/></clipPath></defs><g clip-path="url(#${cid})">${art.s}</g><path d="${wp}" fill="none" stroke="${d.items[p.item] === 'pie' ? '#FFD0E2' : '#E8F3FF'}" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round"/><path d="${wp}" fill="#000" fill-opacity="0" style="pointer-events:all"/>`);
         el.firstChild.style.pointerEvents = 'none';
         el.querySelector('path[style]').style.pointerEvents = 'all';
         el.firstChild.style.overflow = 'visible';

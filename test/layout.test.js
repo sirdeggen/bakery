@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { computeLayout, IPAD_VIEWS, puzzleControls, overlaps } from '../src/games/bakery/layout.js';
+
+const VIEWS = [...IPAD_VIEWS, [1366, 1024, { top: 24, right: 0, bottom: 20, left: 0 }], [744, 1133, { top: 24, right: 0, bottom: 20, left: 0 }], [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }]];
+
+test('every control and the board lie inside the safe area, at a usable size, without overlapping', () => {
+  for (const [W, H, ins] of VIEWS) {
+    for (const dock of [false, true]) {
+      const L = computeLayout(W, H, ins, { dock });
+      const name = `${W}x${H} dock=${dock}`;
+      const inside = (r, label) => {
+        assert.ok(r.x >= ins.left - 1 && r.y >= ins.top - 1 && r.x + r.w <= W - ins.right + 1 && r.y + r.h <= H - ins.bottom + 1, `${name}: ${label} inside the insets ${JSON.stringify(r)}`);
+      };
+      const ctl = puzzleControls(L);
+      Object.entries(ctl).forEach(([k, r]) => {
+        inside(r, k);
+        if (k === 'strip') assert.ok(r.h >= 64, `${name}: strip`);
+        else assert.ok(r.w >= 64 && r.h >= 64, `${name}: ${k} is at least 64`);
+      });
+      ['hint', 'next'].forEach((k) => assert.ok(ctl[k].h >= (L.mode === 'phone' ? 64 : 84), `${name}: ${k} is a main action`));
+      inside(L.board, 'board');
+      inside(L.ribbon, 'ribbon');
+      if (L.biscuit) inside(L.biscuit, 'biscuit');
+      const names = Object.keys(ctl);
+      for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) {
+        assert.ok(!overlaps(ctl[names[i]], ctl[names[j]]), `${name}: ${names[i]} overlaps ${names[j]}`);
+      }
+      names.forEach((n) => assert.ok(!overlaps(ctl[n], L.board), `${name}: ${n} overlaps the board`));
+      names.forEach((n) => assert.ok(!overlaps(ctl[n], L.ribbon) || n === 'biscuit', `${name}: ${n} overlaps the ribbon`));
+      assert.ok(!overlaps(L.ribbon, L.board), `${name}: the ribbon and the board overlap`);
+      if (L.biscuit) { assert.ok(!overlaps(L.biscuit, L.ribbon), `${name}: biscuit over ribbon`); assert.ok(!overlaps(L.biscuit, L.board), `${name}: biscuit over board`); }
+      if (dock) { assert.ok(L.dock.y >= L.board.y && L.dock.y + L.dock.h <= L.board.y + L.board.h + 1, `${name}: the dock is inside the board`); assert.ok(L.area.h > 200, `${name}: some board left over`); }
+    }
+  }
+});
+
+test('the board gets most of the screen', () => {
+  const L = computeLayout(1024, 768, {});
+  assert.ok(L.board.w * L.board.h > 1024 * 768 * 0.5);
+});

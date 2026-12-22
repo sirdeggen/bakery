@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Bakery",
+  "name": "Audrey's Bakery",
   "short_name": "Bakery",
-  "description": "Bakery — standalone iPad web game.",
+  "description": "Measure, bake and share in a snowed-in lane: a calm game for one child.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#0C1633",
+  "theme_color": "#14244F",
   "lang": "en",
   "icons": [
     {

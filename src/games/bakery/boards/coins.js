@@ -67,7 +67,7 @@ export function mount(host, ctx) {
     const bx = counter.x + counter.w * 0.5; const by = counter.y + counter.h - 38;
     const wrapped = exact ? total === d.price : d.price + total === d.paid;
     g += `<ellipse cx="${bx}" cy="${by + 6}" rx="52" ry="14" fill="#E8F3FF"/><ellipse cx="${bx}" cy="${by - 8}" rx="38" ry="22" fill="${fill('bread')}"/>${hi(bx - 14, by - 18, 10, 4, -20)}`;
-    if (wrapped) g += `<path d="M${bx - 40} ${by - 6} Q${bx} ${by + 22} ${bx + 40} ${by - 6} L${bx + 34} ${by - 30} Q${bx} ${by - 44} ${bx - 34} ${by - 30} Z" fill="#FFF3DC" fill-opacity=".9" stroke="${PAL.pink[1]}" stroke-width="3"/>`;
+    if (wrapped) g += `<path d="M${bx - 40} ${by - 6} Q${bx} ${by + 22} ${bx + 40} ${by - 6} L${bx + 34} ${by - 30} Q${bx} ${by - 44} ${bx - 34} ${by - 30} Z" fill="#E8F3FF" fill-opacity=".9" stroke="${PAL.pink[1]}" stroke-width="3"/>`;
     // the purse
     if (land) {
       g += `<path d="M${purse.x + 30} ${purse.y + 8} Q${purse.x + purse.w / 2} ${purse.y - 12} ${purse.x + purse.w - 30} ${purse.y + 8} L${purse.x + purse.w - 6} ${purse.y + purse.h - 12} Q${purse.x + purse.w / 2} ${purse.y + purse.h + 6} ${purse.x + 6} ${purse.y + purse.h - 12} Z" fill="${lin('cocoa')}" fill-opacity=".9"/>`;
