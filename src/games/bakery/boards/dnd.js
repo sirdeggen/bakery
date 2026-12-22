@@ -64,7 +64,7 @@ export function createDnd(host, cfg) {
       d.el.style.transform = '';
       if (held && held.el === d.el) { setHeld(null); return; }
       if (held) {
-        const target = cfg.resolve(held.piece, pt, info);
+        const target = cfg.resolve(held.piece, pt, { ...info, tap: true });
         if (target) { const hp = held.piece; clearHeld(); cfg.drop(hp, target, { ...info, tap: true }); return; }
         setHeld(d.el);
         return;
@@ -74,7 +74,7 @@ export function createDnd(host, cfg) {
     }
     if (held) {
       const hp = held.piece;
-      const target = cfg.resolve(hp, pt, info);
+      const target = cfg.resolve(hp, pt, { ...info, tap: true });
       clearHeld();
       if (target) cfg.drop(hp, target, { ...info, tap: true });
       else cfg.tapEmpty?.(hp, pt);

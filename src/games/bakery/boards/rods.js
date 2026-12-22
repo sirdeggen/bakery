@@ -212,7 +212,7 @@ export function mount(host, ctx) {
       const gy = from.y + from.h / 2;
       const to = rodRect(a.tray, a.k, a.start, 0);
       const row = geo.laneRows[d.trays.find((t) => t.id === a.tray).stages[a.k].lane];
-      return [{ kind: 'drag', x: gx, y: gy, x2: to.x + Math.min(from.w * 0.5, 30), y2: row.y + rowH / 2, label: `place ${key}` }];
+      return [{ kind: 'drag', x: gx, y: gy, x2: to.x + Math.min(from.w * 0.5, 30), y2: row.y + rowH / 2, tapTo: { x: to.x + to.w / 2, y: row.y + rowH / 2 }, label: `place ${key}` }];
     },
     destroy() { dnd.destroy(); },
   };
