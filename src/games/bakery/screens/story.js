@@ -295,7 +295,7 @@ export async function openChoice(app, host, params) {
       const bw = Math.min(380, W - 40);
       const a = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.a.label, icon: 'loaf', test: 'choose-a', at: { x: W / 2 - bw - 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('table') });
       const b = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.b.label, icon: 'moon', test: 'choose-b', at: { x: W / 2 + 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('lane') });
-      if (W < 2 * bw + 40) { a.style.left = `${W / 2 - bw / 2}px`; a.style.top = `${centerY + 20}px`; b.style.left = `${W / 2 - bw / 2}px`; b.style.top = `${centerY + 130}px`; }
+      if (W < 2 * bw + 40) { const w2 = Math.min(bw, W * 0.64); [a, b].forEach((e) => { e.style.width = `${w2}px`; e.style.left = `${W - w2 - 14}px`; e.classList.add('gd-wrap'); }); a.style.top = `${centerY + 20}px`; b.style.top = `${centerY + 130}px`; }
       group.append(a, b);
       return;
     }

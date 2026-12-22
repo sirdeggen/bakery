@@ -332,3 +332,5 @@
 [data-mode='phone'] .gd-lab { font-size: 22px; }
 .cont-thumb { width: 54px; height: 54px; flex: none; border-radius: 50%; box-shadow: 0 3px 5px rgba(8,16,40,.4); }
 [data-mode='phone'] .note { font-size: 13.5px; padding: 14px 16px; }
+.gd-wrap .gd-lab { font-size: 24px; white-space: normal; text-align: center; line-height: 1.05; }
+.gd-wrap { padding: 0 14px; }
