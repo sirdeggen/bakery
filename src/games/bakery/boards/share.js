@@ -303,16 +303,19 @@ export function mount(host, ctx) {
       const s = ctx.state();
       if (piece.kind === 'knife') {
         if (info.tap || !info.moved) {
+          let bestDot = null; let bestD = 38;
           for (let i = 0; i < geo.items.length; i++) {
             if (!round[i]) continue;
             const it = geo.items[i];
             for (let dd = 0; dd < 8; dd++) {
               const px = it.cx + Math.sin(dd * 45 * DEG) * (it.R + 34);
               const py = it.cy - Math.cos(dd * 45 * DEG) * (it.R + 34);
-              if (Math.hypot(p.x - px, p.y - py) <= 38) return { kind: 'cut', item: i, c: dd % 4 };
+              const dist = Math.hypot(p.x - px, p.y - py);
+              if (dist <= bestD) { bestD = dist; bestDot = { kind: 'cut', item: i, c: dd % 4 }; }
             }
             if (sideways && d.items[i] === 'cake' && Math.hypot(p.x - it.cx, p.y - it.cy) <= it.R + 20) return { kind: 'side' };
           }
+          if (bestDot) return bestDot;
           for (const q of s.pcs) if (q.kind === 'roll' && q.plate === -1) { const g = geomOf(q, s); if (Math.hypot(p.x - g.cx, p.y - g.cy) <= itemOf(q).R * 0.9) return { kind: 'halve', id: q.id }; }
           return null;
         }
