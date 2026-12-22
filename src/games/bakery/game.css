@@ -334,3 +334,8 @@
 [data-mode='phone'] .note { font-size: 13.5px; padding: 14px 16px; }
 .gd-wrap .gd-lab { font-size: 24px; white-space: normal; text-align: center; line-height: 1.05; }
 .gd-wrap { padding: 0 14px; }
+.case.tidy .slot:not(.empty) { outline: 4px dashed var(--cherry, #E0245E); outline-offset: -4px; border-radius: 14px; }
+.case .slot.pick { outline: 4px solid var(--gold); outline-offset: 2px; border-radius: 14px; }
+.ask-away { position: absolute; padding: 18px 16px; text-align: center; z-index: 5; }
+.ask-away .ask-line { font: 700 26px/1.2 var(--body, Andika, sans-serif); color: #fff; margin-bottom: 8px; }
+.gd.on { box-shadow: 0 0 0 4px var(--gold); }

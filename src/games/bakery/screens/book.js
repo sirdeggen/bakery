@@ -15,7 +15,7 @@ import { CAST } from '../../../cast.js';
 import { PAL } from '../art/palette.js';
 import { bindPress } from '../../../press.js';
 
-const PRODUCT = { 1: ['Plain Snow Loaf', 'loaf'], 2: ['Slow-Rise Rolls', 'rolls'], 3: ['Dawn Buns', 'buns'], 4: ['Star Cookies', 'cookies'], 5: ['The Supper Tart', 'tart'] };
+const PRODUCT = { 1: ['Plain Snow Loaf', 'loaf'], 2: ['Slow-Rise Rolls', 'rolls'], 3: ['Dawn Buns', 'buns'], 4: ['Shaped Cookies', 'cookies'], 5: ['The Supper Tart', 'tart'] };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export function humanFraction(units) {

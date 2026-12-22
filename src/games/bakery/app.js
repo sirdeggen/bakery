@@ -71,7 +71,8 @@ export function createApp(root, api = {}) {
     app.lastLine = text;
     ribbon?.set(text);
     app.bump();
-    if (!silent) { try { app.speech.speak(text, who); } catch { /* voice is a nicety */ } }
+    if (silent) return Promise.resolve(null);
+    try { return Promise.resolve(app.speech.speak(text, who)).catch(() => null); } catch { return Promise.resolve(null); /* voice is a nicety */ }
   };
   /** Speak a line only the first time it comes up in this sitting (tips and refusals). */
   app.sayOnce = (key, text, who = 'narrator') => {

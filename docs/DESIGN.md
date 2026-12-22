@@ -170,7 +170,7 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 
 | puzzle | say | h1 | done | extra |
 |---|---|---|---|---|
-| 2.1 The Recipe in Order | Put the steps in order. The dough will show you. | Which step can happen first? | Every step was ready for the next. | fact: Yeast eats sugar. Warm water wakes it. |
+| 2.1 The Recipe in Order | Put the steps in order. The dough will show you. | Which step can happen first? | Every step was ready for the next. | fact: Yeast is alive. Warm water wakes it. |
 | 2.2 The Warm Corner | Find each bowl a spot that suits its dough. | Fire warms. Windows chill. Try a few spots. | Each dough has a place it likes. | fact: A cool rise is slow, and slow bread tastes richer. |
 | 2.3 Out by the Bell | Everything out before the bell. The oven holds one tray. | Which tray rises fastest? Start it first. | Every tray came out before the bell. |  |
 | 2.4 Just in Time | A shorter night, the same oven. Make it fit. | Keep the oven busy as early as it can be. | It fits exactly. |  |
@@ -211,13 +211,13 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 
 #### Chapter 4: The Lane Stall
 
-*Scene:* Stall in the lane, late afternoon. *Chapter product on the shelf:* Star Cookies.
+*Scene:* Stall in the lane, late afternoon. *Chapter product on the shelf:* Shaped Cookies.
 
 | id | voice | line |
 |---|---|---|
 | `c4.intro.1` | Narrator | By afternoon, Audrey had a stall in the middle of the lane. |
 | `c4.intro.2` | Mia | We are making lanterns for a supper in the snow! |
-| `c4.intro.3` | Narrator | Everyone would bring something. Audrey would bring bread and star cookies. |
+| `c4.intro.3` | Narrator | Everyone would bring something. Audrey would bring bread and cookies. |
 | `c4.intro.4` | Narrator | A jar hung from the lamp post. |
 | `c4.intro.5` | Narrator | A coin in it buys bread for anyone. |
 | `c4.bake.1` | Narrator | The first loaf of the afternoon was ready. |
@@ -239,9 +239,9 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 
 | puzzle | say | h1 | done | extra |
 |---|---|---|---|---|
-| 4.1 Counting Out | A bun costs six coins. Count six from the purse. | Big coins count for more. | Exactly six. The bun is paid for. |  |
-| 4.2 Star Cutters | Fill the whole dough sheet. Every cutter must fit. | Start in a corner. Which cutter fits there? | Not a scrap left over. | fact: Shapes can fit together with no gaps.<br>tip: Pick up a cutter, then press Turn. |
-| 4.3 Counting Up | Luke pays ten for a seven-coin bun. Give him change. | Count up from seven to ten. | Seven and three make ten. | fact: Count up from the price to what they gave. |
+| 4.1 Counting Out | A bun costs eight coins. Count eight from the purse. | Try the biggest coin. What is left to count? | Exactly eight. The bun is paid for. |  |
+| 4.2 Cookie Cutters | Fill the whole dough sheet. Every cutter must fit. | Start in a corner. Which cutter fits there? | Not a scrap left over. | fact: Shapes can fit together with no gaps.<br>tip: Pick up a cutter, then press Turn. |
+| 4.3 Counting Up | Luke pays twelve for a three-coin bun. Give him change. | Count up from three to twelve. | Three and nine make twelve. | fact: Count up from the price to what they gave. |
 | 4.4 A Cherry Each | Four friends, four cherries. Cut equal pieces, one cherry each. | Look at the cherries. Which are close together? | Four pieces, four cherries, all equal. | tip: Each piece needs exactly one cherry. |
 | 4.5 No Scraps | A bigger sheet and four odd cutters. Fill it all. | The awkward shapes go in early. | Every cutter fits, and nothing is wasted. |  |
 
@@ -284,7 +284,7 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 
 | id | voice | line |
 |---|---|---|
-| `sys.newGameAsk` | Narrator | Start the story over? Your window and recipe book will be cleared. |
+| `sys.newGameAsk` | Narrator | Start the story over? Your recipe book is cleared; your cakes stay. |
 | `sys.pause` | Narrator | Biscuit has curled up. Perhaps this is a good moment to rest. |
 | `sys.newPage` | Narrator | A new page was added to the recipe book. |
 | `sys.kept` | Narrator | Kept for the window shelf. |
@@ -498,9 +498,9 @@ Statistics below are computed, not guessed. "Ways" counts all shortest solutions
 | 3.3 | share | 5 | Six Rolls, Four Friends | Share what does not divide: a whole and a half each. | fewest cuts 2; 4077 cut plans work |
 | 3.4 | share | 6 | Three Pies, Four Friends | A half and a quarter make three quarters. | fewest cuts 4; 3119 cut plans work |
 | 3.5 | share | 8 | Eight Slices, Three Cuts | A cake is tall as well as wide: cut sideways. | fewest cuts 3; 2 cut plans work |
-| 4.1 | coins | 3 | Counting Out | Make an exact price from coins of different worth. | coin sets: 5+1, 2+2+1+1 |
-| 4.2 | cutters | 4 | Star Cutters | Shapes fit together with no gaps (turn them). | 16 tilings (counting board reflections) |
-| 4.3 | coins | 5 | Counting Up | Change: count up from the price to what they gave. | coin sets: 2+1, 1+1+1 |
+| 4.1 | coins | 3 | Counting Out | Make an exact price from coins of different worth. | coin sets: 5+2+1 |
+| 4.2 | cutters | 4 | Cookie Cutters | Shapes fit together with no gaps (turn them). | 16 tilings (counting board reflections) |
+| 4.3 | coins | 5 | Counting Up | Change: count up from the price to what they gave. | coin sets: 5+2+2, 5+2+1+1 |
 | 4.4 | tray | 6 | A Cherry Each | Equal pieces AND one cherry each: shapes must bend around them. | 3 valid partitions |
 | 4.5 | cutters | 7 | No Scraps | Odd shapes: place the awkward ones first. | 4 tilings (counting board reflections) |
 | 5.1 | jugs | 7 | Half and Half | No barrel: pour only. Nothing is added or lost. | shortest 7 moves, 1 shortest way; dead ends: 0 of 16 reachable states |
@@ -642,14 +642,14 @@ Stored solution:
 **4.1 Counting Out** (coins, difficulty 3)
 
 ```json
-{"mode":"exact","price":6,"purse":[5,2,2,1,1,1]}
+{"mode":"exact","price":8,"purse":[5,5,2,1]}
 ```
 Stored solution:
 ```json
-"5+1"
+"5+2+1"
 ```
 
-**4.2 Star Cutters** (cutters, difficulty 4)
+**4.2 Cookie Cutters** (cutters, difficulty 4)
 
 ```json
 {"W":4,"H":3,"pieces":["L3","L3","I3","I3"]}
@@ -662,11 +662,11 @@ Stored solution:
 **4.3 Counting Up** (coins, difficulty 5)
 
 ```json
-{"mode":"change","price":7,"paid":10,"till":[5,2,2,1,1,1]}
+{"mode":"change","price":3,"paid":12,"till":[5,2,2,2,1,1]}
 ```
 Stored solution:
 ```json
-"2+1"
+"5+2+2"
 ```
 
 **4.4 A Cherry Each** (tray, difficulty 6)
@@ -770,7 +770,7 @@ A night view from the lane: the bakery front with its big glowing display window
 | Plain Snow Loaf | chapter 1 done | top shelf, left | "The first loaf of the snow." |
 | Slow-Rise Rolls | chapter 2 done | top shelf, centre-left | "Rolls that rose slowly." |
 | Dawn Buns | chapter 3 done | top shelf, centre-right | "Buns for the whole lane." |
-| Star Cookies | chapter 4 done | middle shelf, left | "Cookies cut with no scraps." |
+| Shaped Cookies | chapter 4 done | middle shelf, left | "Cookies cut with no scraps." |
 | Supper Tart | chapter 5 done | middle shelf, centre | "Six equal pieces, one cherry each." |
 | Old shop loaves (0 to 4) | migrated from v1 (section 8) | bottom shelf, right | "Loaves from the shop before." |
 | Kept cakes (up to 4, newest first) | she keeps a cake | bottom shelf, left | "A cake you decorated." |

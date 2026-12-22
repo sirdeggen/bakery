@@ -7,6 +7,7 @@ import { OPENING, STORY, CHAPTERS, SYS } from '../data/story.js';
 import { CAST } from '../../../cast.js';
 import { firstUnsolved, setStory } from '../flow.js';
 import { CHOICE_PAIRS } from '../save.js';
+import { runSequence } from './sequence.js';
 
 const PRODUCT = { 1: 'loaf', 2: 'tray', 3: 'tray', 4: 'loaf', 5: 'loaf' };
 
@@ -72,8 +73,6 @@ function wrap(app, host, base) {
   app.ribbon = ribbon;
   return { ui, chrome, ribbon };
 }
-
-const readMs = (t) => Math.max(2200, 900 + t.length * 62);
 
 /** Run a list of [who, text] lines with a Next button; calls done() after the last. */
 function lineRunner(app, ui, L, lines, { onLine, done, skip = false, nextLabel = 'Next' }) {
@@ -211,8 +210,9 @@ export async function openBeats(app, host, params) {
       app.go('puzzle', { id: nxt.id }, { from: null });
     },
   });
-  setTimeout(() => runner.advance(), 1800);
-  return { view: 'beat', L, destroy() { runner.stop(); base.scene.destroy(); app.ribbon = null; } };
+  app.say(`Chapter ${ch}: ${CHAPTERS[ch].name}`, 'narrator', { silent: true });
+  const first = setTimeout(() => { if (runner.index < 0) runner.advance(); }, 1800);
+  return { view: 'beat', L, destroy() { clearTimeout(first); runner.stop(); base.scene.destroy(); app.ribbon = null; } };
 }
 
 // ---------------- the bake ----------------
@@ -235,8 +235,9 @@ export async function openBake(app, host, params) {
     onLine(who, t, i) { if (i === 0) { base.scene.fx.sparkle(L.W * 0.5, L.H * 0.5, 10); app.score.oven(); } },
     done() { setStory(app, { at: 'choice' }); app.go('choice', { ch }, { from: null }); },
   });
-  setTimeout(() => runner.advance(), 600);
-  return { view: 'bake', L, destroy() { runner.stop(); base.scene.destroy(); app.ribbon = null; } };
+  app.say(lines[0][1], lines[0][0], { silent: true });
+  const first = setTimeout(() => { if (runner.index < 0) runner.advance(); }, 600);
+  return { view: 'bake', L, destroy() { clearTimeout(first); runner.stop(); base.scene.destroy(); app.ribbon = null; } };
 }
 
 function portrait(id, size = 112) {
@@ -281,10 +282,10 @@ export async function openChoice(app, host, params) {
 
   const centerY = base.scene.anchors.counterTop + (land ? 24 : 30);
   const cx0 = land ? W * 0.6 : W * 0.62;
+  let seq = null;
   function sequence(lines, then) {
-    let t = 0;
-    lines.forEach(([who, text]) => { later(() => app.say(text, who), t); t += readMs(text); });
-    later(then, t + 200);
+    seq?.stop();
+    seq = runSequence(app, host, ui, L, lines, () => { seq = null; then(); });
   }
   function showChoice() {
     clear();
@@ -376,5 +377,5 @@ export async function openChoice(app, host, params) {
     acts[done].setPose('glad');
     if (!(app.save.served[ch] || []).includes(other)) showMend(other); else later(rest, 300);
   } else later(showChoice, 400);
-  return { view: 'choice', L, destroy() { clearAll(); base.scene.destroy(); app.ribbon = null; } };
+  return { view: 'choice', L, destroy() { clearAll(); seq?.stop(); base.scene.destroy(); app.ribbon = null; } };
 }

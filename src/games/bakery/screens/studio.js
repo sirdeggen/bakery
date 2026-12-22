@@ -236,6 +236,7 @@ export async function open(app, host, params = {}) {
   const cakes = gumdrop({ role: 'berry', shape: 'pill', size: 'main', label: 'My cakes', icon: 'window', test: 'mycakes', at: r.cakes, onPress: () => app.go('cakes', {}, { from: { view: 'studio', params: {} } }) });
   controls.append(undo, clear, keep, cakes);
   function keepIt() {
+    if (step !== 2 || !cake.ops.length) { app.say('Add a little decoration first.', 'narrator'); app.score.press(); return; }
     app.score.window();
     const out = cleanCake({ ...cake, id: editing || save.free.nextId }, save.free.nextId);
     if (editing && save.free.cakes.some((c) => c.id === editing)) {
@@ -355,6 +356,7 @@ export async function openCakes(app, host, params = {}) {
       b.append(cv);
       bindPress(b, () => {
         app.score.press();
+        if (tidy) { askAway(i, c); return; }
         if (params.replace) {
           const draft = save.free.draft ? { ...save.free.draft, id: c.id } : null;
           if (draft) { save.free.cakes[i] = draft; save.free.draft = null; app.touch(); return app.go('studio', {}, { from: null }); }
@@ -365,7 +367,33 @@ export async function openCakes(app, host, params = {}) {
     panel.append(b);
   }
   if (params.replace) app.say(SYS.freeFull[1], 'narrator'); else app.say(save.free.cakes.length ? 'Tap a cake to decorate it more.' : 'Cakes you keep will wait here.', 'narrator', { silent: true });
-  const newBtn = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'New cake', icon: 'plus', test: 'newcake', at: R(W / 2 - 110, H - L.ins.bottom - 100, 220, 84), onPress: () => { save.free.draft = null; app.touch(); app.go('studio', {}, { from: null }); } });
+  // tidy: choose a cake to throw away, with one question first
+  let tidy = false;
+  let ask = null;
+  const closeAsk = () => { ask?.remove(); ask = null; panel.querySelectorAll('.slot.pick').forEach((e) => e.classList.remove('pick')); };
+  function askAway(i, c) {
+    closeAsk();
+    panel.querySelector(`[data-test="slot-${i}"]`)?.classList.add('pick');
+    ask = document.createElement('div');
+    ask.className = 'glass ask-away';
+    const w = Math.min(560, W - 24);
+    place(ask, R(W / 2 - w / 2, caseR.y + caseR.h / 2 - 90, w, 180));
+    ask.innerHTML = '<div class="ask-line">Throw this cake away?</div>';
+    const yes = gumdrop({ role: 'cherry', shape: 'pill', size: 'main', label: 'Throw away', icon: 'trash', test: 'away-yes', at: R(16, 84, w / 2 - 24, 84), onPress: () => { save.free.cakes = save.free.cakes.filter((x) => x.id !== c.id); if (save.free.draft && save.free.draft.id === c.id) save.free.draft = null; app.touch(); app.go('cakes', params.replace ? { replace: true } : {}, { from: app.cameFrom, fade: false }); } });
+    const no = gumdrop({ role: 'mint', shape: 'pill', size: 'main', label: 'Keep it', icon: 'keep', test: 'away-no', at: R(w / 2 + 8, 84, w / 2 - 24, 84), onPress: () => closeAsk() });
+    ask.append(yes, no);
+    ui.append(ask);
+    app.say('Throw this cake away?', 'narrator');
+  }
+  const tidyBtn = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Tidy', icon: 'trash', test: 'tidy', at: R(W / 2 + 130, H - L.ins.bottom - 100, 180, 84), onPress: () => {
+    tidy = !tidy;
+    closeAsk();
+    tidyBtn.classList.toggle('on', tidy);
+    panel.classList.toggle('tidy', tidy);
+    app.say(tidy ? 'Tap a cake to throw it away.' : 'Tap a cake to decorate it more.', 'narrator');
+  } });
+  if (save.free.cakes.length) ui.append(tidyBtn);
+  const newBtn = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'New cake', icon: 'plus', test: 'newcake', at: R(W / 2 - 120 - (save.free.cakes.length ? 80 : 0), H - L.ins.bottom - 100, 220, 84), onPress: () => { save.free.draft = null; app.touch(); app.go('studio', {}, { from: null }); } });
   ui.append(newBtn);
   return { view: 'cakes', L, destroy() { scene.destroy(); app.ribbon = null; } };
 }

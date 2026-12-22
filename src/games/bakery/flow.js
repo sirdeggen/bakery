@@ -19,7 +19,12 @@ export function resume(app) {
   switch (st.at) {
     case 'opening': return app.go('opening', {}, { from: null });
     case 'intro': return app.go('beat', { ch }, { from: null });
-    case 'puzzle': return app.go('puzzle', { id: st.puzzle || firstUnsolved(app.save, ch)?.id || chapterPuzzles(ch)[0].id }, { from: null });
+    case 'puzzle': {
+      // a puzzle she solved but has not yet left (the solved board is kept) opens as it was, with Next
+      const keep = st.puzzle && (!app.save.solved[st.puzzle] || (app.save.run?.id === st.puzzle && app.save.run.done));
+      const id = keep ? st.puzzle : firstUnsolved(app.save, ch)?.id;
+      return id ? app.go('puzzle', { id }, { from: null }) : app.go('bake', { ch }, { from: null });
+    }
     case 'bake': return app.go('bake', { ch }, { from: null });
     case 'choice':
     case 'mend': return app.go('choice', { ch }, { from: null });

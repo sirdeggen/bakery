@@ -806,21 +806,18 @@
   "idea": "Make an exact price from coins of different worth.",
   "data": {
    "mode": "exact",
-   "price": 6,
+   "price": 8,
    "purse": [
     5,
+    5,
     2,
-    2,
-    1,
-    1,
     1
    ]
   },
-  "solution": "5+1",
+  "solution": "5+2+1",
   "stats": {
    "distinctSets": [
-    "5+1",
-    "2+2+1+1"
+    "5+2+1"
    ]
   }
  },
@@ -828,7 +825,7 @@
   "id": "4.2",
   "ch": 4,
   "type": "cutters",
-  "title": "Star Cutters",
+  "title": "Cookie Cutters",
   "d": 4,
   "idea": "Shapes fit together with no gaps (turn them).",
   "data": {
@@ -924,23 +921,23 @@
   "idea": "Change: count up from the price to what they gave.",
   "data": {
    "mode": "change",
-   "price": 7,
-   "paid": 10,
+   "price": 3,
+   "paid": 12,
    "till": [
     5,
     2,
     2,
-    1,
+    2,
     1,
     1
    ]
   },
-  "solution": "2+1",
+  "solution": "5+2+2",
   "stats": {
-   "change": 3,
+   "change": 9,
    "distinctSets": [
-    "2+1",
-    "1+1+1"
+    "5+2+2",
+    "5+2+1+1"
    ]
   }
  },

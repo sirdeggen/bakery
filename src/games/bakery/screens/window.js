@@ -10,6 +10,7 @@ import { CAST } from '../../../cast.js';
 import { CHOICE_PAIRS } from '../save.js';
 import { bindPress } from '../../../press.js';
 import { storyCast } from './story.js';
+import { runSequence } from './sequence.js';
 
 const chapterDone = (save, n) => save.story.ch > n || (save.story.ch === n && ['rest', 'done'].includes(save.story.at)) || chapterComplete(save, n) && save.story.ch >= n && save.story.at !== 'puzzle' && save.story.at !== 'intro';
 
@@ -42,6 +43,28 @@ export function windowItems(save) {
   if (s(4, 'olivia')) items.push({ k: 'jar-candle', fixed: 'candle', cap: 'jar-candle' });
   if (s(5, 'tristan')) items.push({ k: 'big-lantern', fixed: 'big', cap: 'big-lantern' });
   return items;
+}
+
+/**
+ * Tap boxes for the lane's houses: the drawn rectangle, widened to 64 px where it is smaller, and then
+ * trimmed so it never reaches into a nearer house. Returns them far first, so the near house is on top.
+ */
+export function houseBoxes(houses) {
+  const MIN = 64;
+  const far = houses.slice().sort((p, q) => (q.t ?? 0) - (p.t ?? 0));
+  return far.map((h, i) => {
+    let x0 = Math.min(h.x, h.x + h.w / 2 - MIN / 2);
+    let x1 = Math.max(h.x + h.w, h.x + h.w / 2 + MIN / 2);
+    let y0 = Math.min(h.y, h.y + h.h / 2 - MIN / 2);
+    let y1 = Math.max(h.y + h.h, h.y + h.h / 2 + MIN / 2);
+    for (const n of far.slice(i + 1)) {
+      if (x0 >= n.x + n.w || x1 <= n.x || y0 >= n.y + n.h || y1 <= n.y) continue;
+      const cx = h.x + h.w / 2;
+      // cut on the side of the nearer house, keeping the centre of this one
+      if (n.x + n.w / 2 > cx) x1 = Math.max(Math.min(x1, n.x), cx + 8); else x0 = Math.min(Math.max(x0, n.x + n.w), cx - 8);
+    }
+    return { name: h.name, t: h.t, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  });
 }
 
 export function waitingNeighbours(save) {
@@ -83,7 +106,7 @@ export async function open(app, host, params = {}) {
   // the display
   const layer = document.createElement('div');
   layer.className = 'layer win-layer';
-  layer.style.cssText = 'position:absolute;inset:0';
+  layer.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   ui.append(layer);
   const sc = Math.max(0.7, Math.min(1.25, win.w / 680));
   const items = windowItems(save);
@@ -140,15 +163,16 @@ export async function open(app, host, params = {}) {
   // kept cakes get their own little drawing
   layer.querySelectorAll('[data-test="item-cake"]').forEach((b, i) => { const cake = items.filter((x) => x.k === 'cake')[i]?.cake; if (cake) b.setAttribute('aria-label', 'A cake you decorated'); });
 
-  // the lit lane: tap a house
-  (a.houses || []).forEach((h) => {
+  // the lit lane: tap a house. Boxes follow the drawn houses, far ones first so the near one wins where they overlap.
+  const boxes = houseBoxes(a.houses || []);
+  boxes.forEach((h) => {
     const who = h.name;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'win-house';
     b.dataset.test = `house-${who}`;
     b.setAttribute('aria-label', `${CAST[who].name}'s house${lit.includes(who) ? ', lit' : ''}`);
-    Object.assign(b.style, { left: `${h.x - 8}px`, top: `${h.y - 10}px`, width: `${Math.max(64, h.w + 16)}px`, height: `${Math.max(64, h.h + 12)}px` });
+    Object.assign(b.style, { left: `${h.x}px`, top: `${h.y}px`, width: `${h.w}px`, height: `${h.h}px` });
     bindPress(b, () => {
       app.score.accept();
       const ch = Object.keys(save.served).find((c) => (save.served[c] || []).includes(who));
@@ -175,7 +199,7 @@ export async function open(app, host, params = {}) {
   }
 
   // waiting neighbours stand at the left edge with a little loaf outline over their heads
-  const waiting = plain && false ? [] : waitingNeighbours(save);
+  const waiting = waitingNeighbours(save);
   const waitActors = [];
   waiting.slice(-2).forEach((w, k) => {
     const act = new Actor({ kind: 'person', id: w.who, h: a.waiting.h * (k ? 0.9 : 1), pose: 'waiting', label: `${CAST[w.who].name} is waiting` });
@@ -192,10 +216,11 @@ export async function open(app, host, params = {}) {
     bindPress(b, () => playMend(w));
     layer.append(b);
   });
+  let seq = null;
   function sequence(lines, then) {
-    let t = 0;
-    lines.forEach(([who, text]) => { setTimeout(() => { if (app.alive && app.screenEl === host) app.say(text, who); }, t); t += Math.max(2200, 900 + text.length * 62); });
-    setTimeout(() => { if (app.alive && app.screenEl === host) then(); }, t + 200);
+    seq?.stop();
+    if (bar) bar.style.visibility = 'hidden';
+    seq = runSequence(app, host, ui, L, lines, () => { seq = null; then(); });
   }
   function playMend(w) {
     app.score.purr();
@@ -226,13 +251,13 @@ export async function open(app, host, params = {}) {
       bar.append(b);
       return b;
     };
-    mk({ role: 'mint', label: 'Stay and look', icon: 'window', test: 'stay', onPress: () => hideBar() }, 0);
+    mk({ role: 'pink', label: 'Stay and look', icon: 'window', test: 'stay', onPress: () => hideBar() }, 0);
     if (final) mk({ role: 'pink', label: 'Recipe book', icon: 'book', test: 'recipe', onPress: () => { app.bed.play('book'); app.go('book', {}, { from: { view: 'rest', params: { ch } } }); } }, 1);
     else {
       const nx = CHAPTERS[ch + 1];
       mk({ role: 'pink', label: 'Next chapter', icon: 'next', test: 'nextchapter', sub: nx ? nx.name : '', onPress: () => nextChapter(app) }, 1);
     }
-    mk({ role: 'berry', label: 'Decorate', icon: 'brush', test: 'decorate', onPress: () => { app.bed.play('studio'); app.go('studio', {}, { from: { view: 'rest', params: { ch } } }); } }, 2);
+    mk({ role: 'pink', label: 'Decorate', icon: 'brush', test: 'decorate', onPress: () => { app.bed.play('studio'); app.go('studio', {}, { from: { view: 'rest', params: { ch } } }); } }, 2);
     function hideBar() {
       app.score.press();
       bar.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(140px)' }], { duration: 400, fill: 'forwards', easing: 'ease-in' });
@@ -288,7 +313,7 @@ export async function open(app, host, params = {}) {
   } else app.say(CHAPTERS[params.ch] ? `${CHAPTERS[params.ch].name}` : '', 'narrator', { silent: true });
   return {
     view: plain ? 'window' : 'rest', L,
-    destroy() { scene.destroy(); app.ribbon = null; },
+    destroy() { seq?.stop(); scene.destroy(); app.ribbon = null; },
     label: () => (plain ? 'window' : `rest${params.ch}`),
   };
 }

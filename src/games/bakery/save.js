@@ -101,7 +101,7 @@ export function parseSave(raw) {
     const run = plain(data.run);
     if (typeof run.id === 'string' && BY_ID[run.id]) {
       const state = sanitizeState(run.id, run.state);
-      if (state) out.run = { id: run.id, state, acts: Array.isArray(run.acts) ? run.acts.slice(0, 400).filter((a) => a && typeof a === 'object') : [] };
+      if (state) out.run = { id: run.id, state, acts: Array.isArray(run.acts) ? run.acts.slice(0, 400).filter((a) => a && typeof a === 'object') : [], ...(run.done === true ? { done: true } : {}) };
     }
     const free = plain(data.free);
     let id = 1;

@@ -10,7 +10,7 @@ import { afterPuzzle, chapterPuzzles, setStory } from '../flow.js';
 import { Actor } from '../art/actors.js';
 import { reducedMotion } from '../art/fx.js';
 
-const UNIQUE = new Set(['1.1', '1.3', '2.4', '5.1', '5.2', '5.3']);
+const UNIQUE = new Set(['1.1', '1.3', '2.4', '4.1', '5.1', '5.2', '5.3']);
 const NAMES = Object.fromEntries(Object.values(CAST).map((c) => [c.id, c.name]));
 
 function peopleFor(ch, a, L) {
@@ -88,7 +88,9 @@ export async function open(app, host, params) {
   let s = initState(id);
   let hist = [];
   let acts = [];
-  let solved = !!app.save.solved[id] && !params.fresh && false;
+  let solved = false;
+  const replay = !!(params.fresh || params.fromBook);
+  if (replay && app.save.run?.id === id) app.save.run = null;
   const run = app.save.run;
   let restored = false;
   if (run && run.id === id) {
@@ -113,7 +115,8 @@ export async function open(app, host, params) {
   const solvedBefore = !!app.save.solved[id];
 
   const persist = () => {
-    app.save.run = isSolved(id, s) ? null : { id, state: s, acts: acts.slice(-400) };
+    // a solved board is kept (marked done) so a reload or a turn of the iPad still shows it with Next
+    app.save.run = { id, state: s, acts: acts.slice(-400), ...(isSolved(id, s) ? { done: true } : {}) };
     app.touch();
   };
 
@@ -196,7 +199,7 @@ export async function open(app, host, params) {
     list.forEach((q, i) => {
       const reached = app.save.solved[q.id] || q === firstOpen || q.id === id;
       if (!reached) return;
-      const b = gumdrop({ role: app.save.solved[q.id] ? 'mint' : 'pink', shape: 'round', label: '', icon: '', test: `strip-${q.id}`, at: { x: L.strip.x + i * 72, y: L.strip.y, w: 64, h: 64 }, onPress: () => { if (q.id !== id) { setStory(app, { puzzle: q.id, at: 'puzzle' }); app.go('puzzle', { id: q.id }, { from: null }); } } });
+      const b = gumdrop({ role: app.save.solved[q.id] ? 'mint' : 'pink', shape: 'round', label: '', icon: '', test: `strip-${q.id}`, at: { x: L.strip.x + i * 72, y: L.strip.y, w: 64, h: 64 }, onPress: () => { if (q.id !== id) { setStory(app, { puzzle: q.id, at: 'puzzle' }); app.go('puzzle', { id: q.id, fresh: !!app.save.solved[q.id] }, { from: null }); } } });
       b.setAttribute('aria-label', `Puzzle ${q.id}${app.save.solved[q.id] ? ', solved' : ''}`);
       b.innerHTML = `<span class="strip-n">${i + 1}</span>`;
       if (q.id === id) b.classList.add('current');
@@ -243,6 +246,7 @@ export async function open(app, host, params) {
   }
   function goNext() {
     app.score.press();
+    app.save.run = null;
     if (params.fromBook) return app.go('book', {}, { from: null });
     return afterPuzzle(app, id);
   }
@@ -286,6 +290,7 @@ export async function open(app, host, params) {
     bhost.append(e);
     e.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600 }).onfinish = () => e.remove();
   }
+  let pawAnim = null;
   function pawDo(act, r) {
     const paw = document.createElement('div');
     paw.className = 'paw';
@@ -296,35 +301,41 @@ export async function open(app, host, params) {
     paw.style.top = `${f.y}px`;
     bhost.append(paw);
     biscuit?.setPose('point');
-    paw.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${t.x - f.x}px,${t.y - f.y}px,0)` }], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => {
+    const at = s;
+    pawAnim?.cancel();
+    pawAnim = paw.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${t.x - f.x}px,${t.y - f.y}px,0)` }], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' });
+    pawAnim.onfinish = () => {
       paw.remove();
-      ctx.dispatch(act);
+      pawAnim = null;
+      // only if she has not moved and the screen is still this one
+      if (app.alive && app.screenEl === host && s === at && !solved) ctx.dispatch(act);
     };
   }
 
   // ---- solving ----
-  function onSolved() {
+  function onSolved(quiet = false) {
     if (solved) return;
     solved = true;
     host.classList.add('is-solved');
     app.save.solved[id] = encodeSolution(id, s);
-    app.save.run = null;
     app.touch();
     board.solvedMoment?.(s);
-    app.score.solve();
     scene.cast.setAll('glad', 'biscuit');
     biscuit?.setPose('glad');
-    scene.fx.sparkle(area.x + area.w / 2, area.y + area.h * 0.4, 18);
-    app.say(P[id].done);
+    if (!quiet) {
+      app.score.solve();
+      scene.fx.sparkle(area.x + area.w / 2, area.y + area.h * 0.4, 18);
+    }
+    app.say(P[id].done, 'narrator', { silent: quiet });
     app.bump();
     const fact = P[id].fact || P[id].second;
-    if (fact) setTimeout(() => { if (app.alive && app.screenEl === host) app.say(fact); }, 2600);
+    if (fact && !quiet) setTimeout(() => { if (app.alive && app.screenEl === host) app.say(fact); }, 2600);
     setTimeout(() => {
       next.style.display = '';
       if (!UNIQUE.has(id)) another.style.display = '';
       app.bump();
       if (!UNIQUE.has(id) && !app.sitting.said.has('anotherWay')) { app.sitting.said.add('anotherWay'); setTimeout(() => app.say(SYS.anotherWay[1]), 3000); }
-    }, reducedMotion() ? 600 : 1800);
+    }, quiet || reducedMotion() ? 0 : 1800);
     syncButtons();
   }
 
@@ -342,14 +353,17 @@ export async function open(app, host, params) {
     setTimeout(() => { hint.classList.remove('glow'); biscuit?.setPose('idle'); }, 1300);
     lastInput = performance.now();
   }
-  const onInput = () => { lastInput = performance.now(); };
+  const onInput = () => {
+    lastInput = performance.now();
+    if (pawAnim) { pawAnim.cancel(); pawAnim = null; bhost.querySelectorAll('.paw').forEach((e) => e.remove()); }
+  };
   host.addEventListener('pointerdown', onInput, { capture: true });
 
   // ---- opening line ----
   app.bed.play(`c${P0.ch}`);
   app.speech.prepare([P[id].say, P[id].h1, P[id].done, P[id].fact].filter(Boolean));
   if (restored) app.say(P[id].say, 'narrator', { silent: true }); else app.say(P[id].say);
-  if (isSolved(id, s)) { solved = false; onSolved(); }
+  if (isSolved(id, s)) { solved = false; onSolved(restored); }
   // a second quiet line a few seconds after a first look, for puzzles that have one
   const entryTip = { '3.3': () => TIPS.share.halve, '4.3': () => TIPS.coins.change, '4.2': () => P['4.2'].tip, '4.4': () => P['4.4'].tip }[id];
   const tipTimer = entryTip && !restored ? setTimeout(() => { if (app.alive && app.screenEl === host && acts.length === 0 && !solved) app.sayOnce(`entry.${id}`, entryTip()); }, 6000) : null;
@@ -361,6 +375,7 @@ export async function open(app, host, params) {
     L,
     destroy() {
       clearInterval(idle);
+      pawAnim?.cancel();
       clearTimeout(tipTimer);
       board.destroy?.();
       scene.destroy();

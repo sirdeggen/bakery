@@ -171,9 +171,10 @@ test('coins: totals, refusing too much and counting up', () => {
   const over = ap('4.1', s, { t: 'put', i: 1 });
   assert.equal(over.ok, false);
   assert.equal(over.tip, 'over');
+  s = ap('4.1', s, { t: 'put', i: 2 }).s;
   s = ap('4.1', s, { t: 'put', i: 3 }).s;
   assert.ok(isSolved('4.1', s));
   const c = D('4.3');
-  assert.equal(coins.goal(c), 3);
-  assert.equal(coins.encode(c, { placed: [1, 3] }), '2+1');
+  assert.equal(coins.goal(c), 9);
+  assert.equal(coins.encode(c, { placed: [1, 0, 2] }), '5+2+2');
 });

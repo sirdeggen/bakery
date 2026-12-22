@@ -52,8 +52,8 @@ test('hint lines are short, plain and mention the right thing', () => {
     const line = hintLine(p.type, plan[0], p.data, s, { mia: 'Mia' });
     assert.ok(line && line.split(/\s+/).length <= 12, `${p.id}: "${line}"`);
   }
-  assert.equal(hintLine('jugs', { t: 'fill', i: 0 }, BY_ID['1.1'].data, {}), 'Fill the one scoop.');
-  assert.equal(hintLine('coins', { t: 'put', i: 1 }, BY_ID['4.1'].data, {}), 'Try the 2-coin.');
+  assert.equal(hintLine('jugs', { t: 'fill', i: 0 }, BY_ID['1.1'].data, {}), 'Fill the one-cup scoop.');
+  assert.equal(hintLine('coins', { t: 'put', i: 2 }, BY_ID['4.1'].data, {}), 'Try the 2-coin.');
 });
 
 test('when nothing can be completed the hint says to undo', () => {

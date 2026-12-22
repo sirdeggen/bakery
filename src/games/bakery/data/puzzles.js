@@ -27,9 +27,9 @@ export const PUZZLES = [
   { id: '3.4', ch: 3, type: 'share', title: 'Three Pies, Four Friends', d: 6, idea: 'A half and a quarter make three quarters.', data: { items: ['pie', 'pie', 'pie'], plates: ['olivia', 'mia', 'bella', 'luke'], strokes: null } },
   { id: '3.5', ch: 3, type: 'share', title: 'Eight Slices, Three Cuts', d: 8, idea: 'A cake is tall as well as wide: cut sideways.', data: { items: ['cake'], plates: ['mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke', 'audrey'], strokes: 3 } },
   // ---- Chapter 4 The Lane Stall ----
-  { id: '4.1', ch: 4, type: 'coins', title: 'Counting Out', d: 3, idea: 'Make an exact price from coins of different worth.', data: { mode: 'exact', price: 6, purse: [5, 2, 2, 1, 1, 1] } },
-  { id: '4.2', ch: 4, type: 'cutters', title: 'Star Cutters', d: 4, idea: 'Shapes fit together with no gaps (turn them).', data: { W: 4, H: 3, pieces: ['L3', 'L3', 'I3', 'I3'] } },
-  { id: '4.3', ch: 4, type: 'coins', title: 'Counting Up', d: 5, idea: 'Change: count up from the price to what they gave.', data: { mode: 'change', price: 7, paid: 10, till: [5, 2, 2, 1, 1, 1] } },
+  { id: '4.1', ch: 4, type: 'coins', title: 'Counting Out', d: 3, idea: 'Make an exact price from coins of different worth.', data: { mode: 'exact', price: 8, purse: [5, 5, 2, 1] } },
+  { id: '4.2', ch: 4, type: 'cutters', title: 'Cookie Cutters', d: 4, idea: 'Shapes fit together with no gaps (turn them).', data: { W: 4, H: 3, pieces: ['L3', 'L3', 'I3', 'I3'] } },
+  { id: '4.3', ch: 4, type: 'coins', title: 'Counting Up', d: 5, idea: 'Change: count up from the price to what they gave.', data: { mode: 'change', price: 3, paid: 12, till: [5, 2, 2, 2, 1, 1] } },
   { id: '4.4', ch: 4, type: 'tray', title: 'A Cherry Each', d: 6, idea: 'Equal pieces AND one cherry each: shapes must bend around them.', data: { W: 4, H: 4, kids: ['mia', 'olivia', 'hugh', 'luke'], cherries: [[0, 1], [2, 0], [0, 2], [1, 2]] } },
   { id: '4.5', ch: 4, type: 'cutters', title: 'No Scraps', d: 7, idea: 'Odd shapes: place the awkward ones first.', data: { W: 5, H: 4, pieces: ['P5', 'F5', 'U5', 'Y5'] } },
   // ---- Chapter 5 Supper in the Snow ----
