@@ -2,6 +2,8 @@
 import { installDefs, fill, lin, shadow, hi, svg } from '../art/svgkit.js';
 import { PAL } from '../art/palette.js';
 import { groups, edgeKey, solved as traySolved } from '../rules/tray.js';
+import { drawFigure, poseState } from '../art/people.js';
+import { CAST } from '../../../cast.js';
 
 const TINTS = ['#FFD0E2', '#BFF5E0', '#FFE3A8', '#BFD9F5', '#E9D2FF', '#FFC9A8'];
 
@@ -19,6 +21,44 @@ export function mount(host, ctx) {
   const gh = ts * d.H;
   const ox = Math.round((AW - gw) / 2);
   const oy = Math.round((AH - gh) / 2);
+  // the friends who will share it wait beside the tray, each in a glass ring with a name
+  const kids = d.kids || [];
+  const sideW = ox - 30;
+  const fs = 76;
+  const friends = (() => {
+    if (!kids.length || sideW < fs + 16) return null;
+    const half = Math.ceil(kids.length / 2);
+    const pos = [];
+    kids.forEach((id, i) => {
+      const left = i < half;
+      const idx = left ? i : i - half;
+      const n = left ? half : kids.length - half;
+      const step = Math.min(fs + 58, (gh + 30) / Math.max(n, 1));
+      const y = oy + gh / 2 - (n * step) / 2 + idx * step + 4;
+      pos.push({ id, x: left ? (ox - 22 - fs) / 2 : ox + gw + 22 + (AW - (ox + gw + 22) - fs) / 2, y });
+    });
+    return pos;
+  })();
+  const fl = document.createElement('div');
+  fl.className = 'layer';
+  host.prepend(fl);
+  if (friends) friends.forEach((f) => {
+    const cell = document.createElement('div');
+    cell.style.cssText = `position:absolute;left:${f.x - 14}px;top:${f.y}px;width:${fs + 28}px;text-align:center;pointer-events:none`;
+    const c = document.createElement('canvas');
+    c.width = c.height = fs * 2;
+    c.style.cssText = `width:${fs}px;height:${fs}px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFE3A8,#FF9E3F);box-shadow:0 0 0 4px rgba(232,243,255,.9),0 0 0 7px rgba(158,42,92,.5),0 5px 8px rgba(8,16,40,.45)`;
+    const gg = c.getContext('2d');
+    gg.scale(2, 2);
+    const HH = fs * 2.2;
+    gg.translate(fs / 2, fs * 0.5 + HH * 0.736);
+    drawFigure(gg, f.id, poseState('idle', 0), HH, { shadow: false });
+    const name = document.createElement('div');
+    name.textContent = CAST[f.id]?.name || '';
+    name.style.cssText = 'font:700 18px Andika,sans-serif;color:#FFD0E2;margin-top:6px;text-shadow:0 1px 0 #22100A';
+    cell.append(c, name);
+    fl.append(cell);
+  });
   const cherries = new Set((d.cherries || []).map(([x, y]) => y * d.W + x));
   host.style.touchAction = 'none';
 

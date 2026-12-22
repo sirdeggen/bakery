@@ -356,10 +356,17 @@ export async function openCakes(app, host, params = {}) {
   const cw = caseR.w / cols;
   const ch = caseR.h / rows;
   const sz = Math.min(cw - 8, ch - 8, 118);
+  // a shelf board under each row, like the shop window
+  for (let r = 0; r < rows; r++) {
+    const shelf = document.createElement('div');
+    shelf.className = 'case-shelf';
+    Object.assign(shelf.style, { left: '0px', width: '100%', top: `${(r + 1) * ch - 14}px` });
+    panel.append(shelf);
+  }
   for (let i = 0; i < 24; i++) {
     const c = save.free.cakes[i];
     const x = (i % cols) * cw + (cw - sz) / 2;
-    const y = Math.floor(i / cols) * ch + (ch - sz) / 2;
+    const y = Math.floor(i / cols) * ch + ch - sz - 18;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `slot${c ? '' : ' empty'}`;
@@ -368,9 +375,9 @@ export async function openCakes(app, host, params = {}) {
     Object.assign(b.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(64, sz)}px`, height: `${Math.max(64, sz)}px` });
     if (c) {
       const cv = document.createElement('canvas');
-      cv.width = cv.height = Math.round(sz * 2);
-      cv.style.cssText = `width:${sz}px;height:${sz}px`;
-      drawCake(cv.getContext('2d'), sz * 2, sz * 2, c, 15, 0, { noPlate: true });
+      cv.width = cv.height = Math.round(sz * 3);
+      cv.style.cssText = `position:absolute;left:50%;margin-left:${-sz * 0.75}px;bottom:${-sz * 0.34}px;width:${sz * 1.5}px;height:${sz * 1.5}px;max-width:none;pointer-events:none`;
+      drawCake(cv.getContext('2d'), sz * 3, sz * 3, c, 15, 0, { noPlate: true });
       b.append(cv);
       bindPress(b, () => {
         app.score.press();
