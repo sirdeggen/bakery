@@ -809,7 +809,7 @@ The **puzzle strip** is a row of round gumdrops (72 px) along the top of the sta
 
 **The look in one sentence.** Glossy confectionery under blue snow: every object is a piece of sugar-glazed, jelly-bright candy with a soft volume, a crisp white highlight and a warm bounce light, standing in a deep-blue winter night or dawn that is lit by amber windows, lamps, fire and lanterns.
 
-Five rules that keep it this game and not another: (1) **Gloss**: every solid shape has a gradient body, an inner shadow, a soft specular and one crisp specular; nothing is flat. (2) **Cold ground, warm light**: snow and sky are blue and violet; warmth comes only from windows, fire, lamps and lanterns, and it spills on the snow as an orange glow. (3) **Cream is for cream**: cream (`#FFF3DC`) is the colour of icing, whipped cream and piping and nothing else; panels, pages, buttons and backgrounds are never cream, beige or wood; whites are cool snow-white `#E8F3FF`. (4) **No outlines**: shapes are defined by value and light, never by a dark stroke (the single exception: the lettering of the sign has a cherry-dark edge). (5) **Frames are icing**: borders are piped icing scallops and beads, ribbons are frosted glass.
+Five rules that keep it this game and not another: (1) **Gloss**: every solid shape has a gradient body, an inner shadow, a soft specular and one crisp specular; nothing is flat. (2) **Cold ground, warm light**: snow and sky are blue and violet; warmth comes only from windows, fire, lamps and lanterns, and it spills on the snow as an orange glow. (3) **Cream is for cream**: cream (`#FFF3DC`) is the colour of icing, whipped cream and piping and nothing else; panels, pages, buttons and backgrounds are never cream, beige or raw wood (counters, barrels and frames are glossy cocoa); whites are cool snow-white `#E8F3FF`. (4) **No outlines**: shapes are defined by value and light, never by a dark stroke (the single exception: the lettering of the sign has a cherry-dark edge). (5) **Frames are icing**: borders are piped icing scallops and beads, ribbons are frosted glass.
 
 ### 6.1 Palette (exact hexes; use these and nothing else)
 
@@ -1012,7 +1012,7 @@ Every person is a **fondant figurine**: a bell-shaped coat, a big glossy head, s
 
 Secondary motion by springs (stiffness 40, damping 7): scarf tails, bobble and pom-pom, ponytail, bell on Biscuit's collar, the hem of coats. Reduced motion turns springs off (poses still switch).
 
-**Costumes by person** (palette from 6.1): Audrey candy-pink apron with a cherry-piped hem over a mint sweater, snow-white paper hat (tilted), mint mittens outdoors. Mommy mint coat, cherry scarf, pink bobble hat. Daddy cocoa duffel coat, mint-and-pink striped scarf, a blue-berry beanie, shovel. Hugh pink stripe hat with a tassel, berry-blue coat, big mint mittens. Olivia mint earmuffs, a blueberry blanket as a cape, cherry boots. Bella cocoa coat, a long cherry scarf, a flat pink cap. Luke cocoa hooded coat (hood down), no mittens, bare red hands. Mia pink pom-pom hat, mint coat, inky fingertips (little blue dots) in chapter 4. Tristan berry-blue parka, no hat, a plain cream... a plain gold lantern in his hand in the final vignette.
+**Costumes by person** (palette from 6.1): Audrey candy-pink apron with a cherry-piped hem over a mint sweater, snow-white paper hat (tilted), mint mittens outdoors. Mommy mint coat, cherry scarf, pink bobble hat. Daddy cocoa duffel coat, mint-and-pink striped scarf, a blue-berry beanie, shovel. Hugh pink stripe hat with a tassel, berry-blue coat, big mint mittens. Olivia mint earmuffs, a blueberry blanket as a cape, cherry boots. Bella cocoa coat, a long cherry scarf, a flat pink cap. Luke cocoa hooded coat (hood down), no mittens, bare red hands. Mia pink pom-pom hat, mint coat, inky fingertips (little blue dots) in chapter 4. Tristan berry-blue parka, no hat, a plain gold lantern in his hand in the final vignette.
 
 **Biscuit the cat** (size: 0.42 H in the window, 0.5 H on the flour sack). A cocoa-brown (`#6B3C25 / #A86A45`) round-bodied cat with a milk-chocolate patch over his left eye, pink nose and inner ears, a mint collar with a gold bell. States: `asleep` (curled into a loaf shape, "z" curls), `idle` (sitting, tail sway 0.3 Hz, slow blink), `glad` (stretch, then a small purr ring pulsing around him), `thinking` (head tilt, one ear forward), `point` (a paw lifted toward the target, ears forward), `wiggle` (ear twitch, tail flick, the paw lifts toward the Hint button). He sits at a fixed spot on every puzzle screen (bottom-left of the stage, 0.42 H, never covering the board); in the Window he is on the cushion; on the title he is on the step.
 
@@ -1115,3 +1115,174 @@ Draw the icon family from one drawing: night-blue rounded square, a window-gold 
 ### 6.10 Look-and-improve process (required)
 
 Build the art in this order, and after each round screenshot the scenes at 1024x768 and 768x1024 in Chrome and WebKit and look hard before moving on: (1) palette, `candy()` and the title scene; (2) the five chapter scenes and the Window; (3) characters in all poses and the materials; (4) buttons, ribbon, frames, motion and the breath wipe; then fix what the looking showed (banding, muddy gloss, text overlapping art, empty areas, clipped pieces). At least four rounds; each commit message says what changed in the look. Checklist for every screenshot: nothing covers a face or the moon; no two labels touch; nothing is cut by an edge; no large empty area; no cream or beige surface; every solid thing has a highlight and a contact shadow.
+
+---
+
+## 7. Sound spec
+
+**Character.** A warm, quiet kitchen in snow: felt-soft tones, wooden taps, glass tinks, flour hush, a brass shop-bell. Nothing sharp, nothing above gain 0.06, no fanfares. Everything goes through `withMix(audio, (ctx, dest, time) => ...)` and `audio.tone({freq, dur, type, gain, delay, slideTo})` from `src/sound.js`; every method of the score object is safe when `audio` is missing. Cues are throttled (a cue family may not repeat within 70 ms), at most 6 voices play at once, and the whole score pauses when the page is hidden. **Sound** (button) switches off the bed and all effects; **Voice** (button) switches off speech only (the ribbon text stays); both are saved in `prefs` and default to on. The bed ducks to 40 percent while a spoken line is pending (the promise returned by `speak()`), and returns over 600 ms.
+
+**Effects** (all parameters are final; `noise(f, type, dur, gain)` is a filtered noise burst as in the current `soundscape.js` `bed()`):
+
+| Cue | Recipe |
+|---|---|
+| UI press | tone 784 Hz sine, 0.04 s, gain 0.02 |
+| pick up a piece | tone 880 sine 0.05 s gain 0.018 |
+| drop, settle | noise(600, lowpass, 0.08, 0.02) + tone 330 sine 0.1 s gain 0.03 |
+| scoop dip | noise(1200, bandpass, 0.2, 0.025) + tone 196 triangle 0.12 s gain 0.025 |
+| level swipe | noise(2400, highpass, 0.12, 0.018) |
+| flour pour | noise(900 sweeping to 500, lowpass, 0.5, 0.03) + tone 415 triangle 0.14 gain 0.02 |
+| tip out | noise(500, lowpass, 0.35, 0.03) + brush: noise(3000, highpass, 0.2, 0.012) |
+| card accepted | tone 392 triangle 0.08 s gain 0.04 (a wooden tok) |
+| card refused ("hm") | tone 330 slide to 294 sine 0.18 s gain 0.03, never a buzzer |
+| oven door | tone 90 sine sliding to 60, 0.25 s, gain 0.05, plus noise(400, lowpass, 0.3, 0.02) |
+| yeast bubbles | while a dough is awake and visible: tone random 600 to 1400 sine 0.03 s gain 0.012, about 3 per second |
+| rod placed | tone 520 triangle 0.05 s gain 0.04 + noise(3000, highpass, 0.03, 0.02) (a clack) |
+| bell at the end of the rods run | partials 880, 1318, 2217 sine, decay 1.6 s, gains 0.05, 0.03, 0.015 |
+| knife cut | noise(2600, highpass, 0.15, 0.02) + tone 240 triangle 0.06 gain 0.03 |
+| groove cut | noise(1800, bandpass, 0.05, 0.015) |
+| plate set | tone 1568 sine 0.06 gain 0.025 + tone 2093 sine 0.04 gain 0.015 |
+| all plates level | tone 523.25 and 659.25 sine 0.6 s gain 0.03 each |
+| cutter press | tone 150 sine 0.1 s gain 0.04 + noise(500, lowpass, 0.1, 0.02) |
+| coin placed | tone f sine 0.12 s gain 0.03 + tone 1.5 f 0.1 s gain 0.015, where f = 1760 (1), 1568 (2), 1175 (5) |
+| solve | tones 523.25, 659.25, 783.99 (sine plus triangle at 0.4 amplitude), each 0.7 s, delay 0, 0.14, 0.28 s, gain 0.05, plus a sparkle: noise(6000, highpass, 0.25, 0.01) |
+| window lights up | tones 261.63 and 329.63 sine swelling over 1.2 s, gain 0.03, plus tone 1046.5 triangle 0.1 s gain 0.015 |
+| chapter card | tones 130.81 and 196 sine swelling over 1.5 s, gain 0.035 |
+| breath-on-glass wipe | noise(1800, bandpass rising to 3000, 0.7, 0.02) |
+| Biscuit "mrrp" | tone 392 sliding to 466 sine 0.09 s gain 0.025, then tone 440 sliding to 523 0.1 s delay 0.1 |
+| Biscuit purr (solve, mend) | noise(180, lowpass) amplitude-pulsed at 22 Hz for 0.8 s, gain 0.015 |
+| glaze pour (studio) | noise(700, lowpass, 0.9, 0.02) fading |
+| pipe bead | tone 1200 sine 0.02 s gain 0.01 per bead, at most 12 per second |
+| sprinkle | noise(5000, highpass, 0.04, 0.008) per scatter |
+
+**Ambient bed** (optional, on by default at very low level, off with Sound). Three layers: (a) **snow hush**, noise through a bandpass at 500 Hz, Q 0.5, gain 0.008, with a 0.07 Hz LFO of 40 percent depth; (b) **room tone** by scene: crackling fire in chapter 2 (random clicks every 60 to 400 ms, noise(2000, bandpass, 0.015, 0.012)), a faint high wind in chapters 3 to 5 (noise(1200, bandpass, 2.5, 0.006) with a slow swell); none in the studio; (c) a **felt-piano lullaby**: 56 bpm, a note every one or two beats chosen by a random walk on the chapter's pentatonic scale (35 percent rests), each note two sines detuned by 3 cents plus a triangle one octave down at 30 percent, attack 0.02 s, decay 1.8 s, gain 0.02, plus a sustained pad (root, fifth, octave, attack 1.5 s, release 3 s, gain 0.012) every 8 beats. Scales (Hz from C4 = 261.63): title and window C D E G A; chapter 1 C D E G A; chapter 2 A C D E G; chapter 3 G A B D E; chapter 4 D E F# A B; chapter 5 F G A C D; studio and book C D E G A. The bed starts after the first tap on Begin (iPad audio unlocks on a finger lift; the mixer handles it) and crossfades over 2 s between scenes.
+
+**Voice.** `createSpeech(audio)` (existing wrapper): narrator is `bakery` (F3, 0.78, already registered); characters speak with `who` = cast id. Lines are prepared in the background when a chapter begins (`voice.prepare` with every line of that chapter and its puzzle lines). `cancel()` is called when the screen changes. Tips and refusals are spoken only the first time they occur in a session. The game is fully playable with Voice off.
+
+---
+
+## 8. Save schema and migration
+
+**Key:** `'sparkle-bakery'` (unchanged). **It is the only quoted `sparkle-` string literal allowed anywhere in `src/games/bakery/**.js`**: the acceptance gate scans every `.js` file for `'sparkle-...'` strings and writes broken payloads into each one it finds, so free-play cakes and the unfinished-puzzle state live **inside this one key** (no second key, no other sparkle-prefixed string, not even in a comment string). Use `const SAVE_KEY = 'sparkle-bakery'` once.
+
+**Version 2 payload** (the writer always emits exactly this shape):
+
+```json
+{
+  "v": 2,
+  "story": { "started": true, "ch": 2, "at": "puzzle", "puzzle": "2.2", "ending": null },
+  "solved": { "1.1": <solution>, "1.2": <solution> },
+  "served": { "1": ["mommy", "hugh"], "2": ["daddy"] },
+  "choices": { "1": "mommy", "2": "daddy" },
+  "run": { "id": "2.2", "state": <type-specific state> },
+  "free": { "cakes": [ { "id": 1, "base": "round", "sponge": "cocoa", "ops": [ ... ] } ], "draft": null, "nextId": 2 },
+  "prefs": { "voice": true, "sound": true },
+  "legacy": { "loaves": 0 }
+}
+```
+
+- `story.ch` 1 to 5, `story.at` one of `intro`, `puzzle`, `bake`, `choice`, `mend`, `rest`, `done`; `story.puzzle` an id from the puzzle list or null; `story.ending` null, `"table"` or `"whole"`.
+- `solved[id]` holds the **solution she found**, encoded per type: jugs the list of moves `[["fill",0],["pour",0,1],...]`; steps the order `["yeast",...]`; shelves the bowl to slot map; rods a map tray to start beats; share `{cutSpec, assign}` as in the stored solutions; tray the list of cut segments as `[cellA,cellB]` pairs; cutters the list of `{id, cells}` placements; coins the list of coin indices. A stored solution is **validated by replaying it through the puzzle's own rules**; one that fails is dropped (the puzzle simply shows as unsolved) so a bad save can never crash the book.
+- `served[chapter]` is a list of cast ids, unique, only the two ids of that chapter's choice; lit windows and gifts are derived from it. `choices[chapter]` is the id she picked first, one of the two ids.
+- `run` is the unfinished puzzle for **reload restore**. `run.state` per type: jugs `{x:[...], b, undo:[...]}`, steps `{order:[...]}`, shelves `{map:{bowl:slot}}`, rods `{starts:{tray:[beats]}}`, share `{cuts:[...], pieces:[{id, plate|null}]}`, tray `{cuts:[[a,b],...]}`, cutters `{placed:[{id, x, y, rot, flip}]}`, coins `{placed:[coinIndex...]}`. Invalid state means `run` becomes null and the puzzle restarts fresh (the story position stays).
+- `free.cakes` at most 24 (oldest dropped when cakes exceed 24 on load), each at most 160 `ops`; an op is `{t:'glaze'|'pipe'|'rosette'|'dot'|'sprinkle'|'topper', c: colourIndex 0-5, s: surface 0|1 (top|side), a: angle 0-359, r: 0-100 (radius or height percent), w?: 0-2, p?: [[a,r],...] (at most 80 points, 0 decimals), k?: topperIndex 0-7}`. `free.draft` has the same shape or null. `nextId` integer.
+- `prefs.voice`, `prefs.sound` booleans.
+- `legacy.loaves` 0 to 4 (from v1, see below).
+
+**Sanitiser** (`parseSave(raw)` never throws, returns a complete fresh-or-cleaned object): accept a JSON string or an object; non-object means fresh. If the object has `v >= 2` (including numbers above 2, which are treated as 2, never rejected for being new) clean each field independently with `whole(value, fallback, max)`, `plain(value)`, and the enumerations above; **unknown keys are ignored and every field falls back on its own**, so one bad field cannot discard a good one. Integers are clamped, arrays are length-capped, strings must be members of an enumeration or are replaced, ids must exist in the puzzle table, cake colours must be 0 to 5. If `v` is missing or equal to 1 take the migration path. `loadSession` and `saveSession` catch every storage error (`getItem`, `setItem` and `JSON.stringify` can throw; private mode, quota). Saving is throttled to one write per 250 ms with a trailing write, plus an immediate write on `visibilitychange` to hidden and on `pagehide`. If the serialised payload is over 400 000 characters, drop `free.draft`, then the oldest cakes, until it fits.
+
+**Migration from v1.** v1 was `{ "v": 1, "progress": {coins, price, upgrades, helpers, days, sold, spent}, "shop": ..., "ledger": ... }`, and older still a flat unversioned object with the progress fields at top level. Take `progress` as `data.progress` if it is an object else `data` itself; coerce numbers; `legacy.loaves = min(4, floor((sold.loaf + sold.muffin + sold.roll) / 3))`. Everything else of v1 is discarded: coins and upgrades have no counterpart, shops in progress are dropped. The migrated save has `story.started = false`, so **the title shows Begin, not Continue**: her old shop becomes the loaves on the Window's bottom shelf ("Loaves from the shop before.") and the story starts fresh. The next write replaces the payload with v2.
+
+**What the gate does to this.** (1) `{"v":99,"x":[1,` is invalid JSON: fresh save, no error. (2) `{"v":2,"chapter":"zz","done":7,"progress":null}` is v2 with only unknown or invalid keys: every field falls back, the result is a fresh story (`started:false`, Begin on the title), `progress:null` is ignored (it is not a v1 save because `v` is 2). (3) With `Storage.prototype.getItem/setItem/removeItem` throwing, `loadSession` returns fresh, `saveSession` is a no-op, and the game plays in memory. In all cases `#app` must still contain more than 100 characters of markup (the title scene renders), including offline.
+
+---
+
+## 9. Module plan, hooks, tests
+
+### 9.1 Files
+
+```
+index.html, public/ (favicon.svg, manifest, sw.js, icons, fonts/ 3 woff2 + 2 OFL files)
+scripts/make-icons.mjs  scripts/stamp-sw.mjs (unchanged)  scripts/play.mjs (new, for the gate)
+src/main.js (unchanged shape)  src/style.css (reset, @font-face x3, CSS variables from 6.1)
+src/kit/motion.js  src/kit/touch.js  (kept)   src/press.js (kept)
+src/games/registry.js  (unchanged)   src/games/bakery/
+  meta.js            the tile (the SVG in 6.9)
+  game.js            mount(root, api): creates the app, exposes dev jump (DEV only), returns { destroy }
+  app.js             the screen state machine: title, opening, beats, puzzle, bake, choice, rest, book, studio, cakes, grownups, confirm
+  data/puzzles.js    the data of docs/reference/puzzles-data.mjs (exact)       data/story.js (lines, chapters, captions, gifts)
+  rules/             pure logic, no DOM, fully tested: jugs.js steps.js shelves.js rods.js share.js tray.js cutters.js coins.js index.js (registry: init, apply, undo, check, nextMove, encode/decode, sanitize, thumbnail data)
+  solvers/           search code for hints and tests (the reference solvers)
+  boards/            DOM and canvas views, one per material: jugs.js steps.js shelves.js rods.js share.js tray.js cutters.js coins.js; each exports mount(host, puzzle, state, {onChange, onSolved, layout})
+  screens/           title.js opening.js beats.js strip.js choice.js rest.js book.js studio.js cakes.js grownups.js confirm.js
+  art/               palette.js candy.js (6.3) scenes.js (one baked draw function per scene) fx.js (snow, fire, steam, sparkles) people.js (figurines and poses) biscuit.js props.js icons.js buttons.js frames.js frost.js
+  hint.js            the ladder (3.3)       speech.js (kept, + mute)       sound/score.js sound/bed.js
+  layout.js          board rectangles, tap sizes, IPAD_VIEWS list (rewritten)       save.js (section 8)       testhook.js
+  game.css           only layout, typography and the hit-box rules; no colour literals except via variables
+```
+
+**Dependencies.** Remove `matter-js` from `package.json` and the lockfile. Delete `src/kit/wood.js`, `src/kit/physics.js`, `src/games/bakery/{stage,view,art,logic,play,lines}.js` (old), `test/kit-wood.test.js`, `test/kit-physics.test.js`, `test/bakery.test.js`, `test/bakery-stage.test.js`. Keep voice and audio tests untouched. Update `README.md`. JS budget: the game itself (excluding the voice engine chunk) should be under 250 kB before gzip; first paint under 1.2 s on an iPad (the title scene bakes first, other scenes bake on entry; fonts swap).
+
+**Performance rules.** Bake a scene before showing it (show the previous frost until ready); never create canvases in a frame loop; sprites cached by `(kind, size, dpr)`; `fx` loop drawn only for the current scene and paused when hidden; transform-only DOM motion; no layout reads in `pointermove` (cache the rectangles when a drag starts).
+
+### 9.2 `window.__sparkleTest`
+
+Always installed by `mount` (production included), never changes the game, removed in `destroy`. `data-test` attributes mark every control and piece for the script.
+
+```js
+window.__sparkleTest = {
+  state() {          // plain JSON, no live objects
+    return {
+      view,            // 'title'|'opening'|'beat'|'puzzle'|'bake'|'choice'|'mend'|'rest'|'book'|'studio'|'cakes'|'grownups'|'confirm'
+      ready,           // true when the screen has settled: transition finished, hush over (>= 450 ms after the screen opened), fonts loaded
+      chapter, puzzle: { id, type, solved, rung, moves } | null,
+      solved: ['1.1', ...], buttons: ['begin', ...],            // data-test names present and visible
+      save: { started, ch, at, run: boolean },                   // as stored
+      layout: { w, h, orientation, scale },
+    };
+  },
+  target(name) { /* centre in viewport px of [data-test=name]: { x, y, w, h } or null */ },
+  next() {         // the remaining steps to solve the CURRENT puzzle from its CURRENT state, in the CURRENT layout
+    // [{ kind: 'tap', x, y, label } | { kind: 'drag', x, y, x2, y2, label } | { kind: 'swipe', ... }] computed from rules/nextMove and element rectangles
+  },
+  speak: () => lastSpokenLine,   // the last line shown on the ribbon (for assertions)
+};
+```
+
+Input is **accepted during animations** (state changes apply at once; animation is cosmetic), so a script can issue the next gesture immediately; only the opening of a new screen is hushed (`hushPointers(350)`), which is why `state().ready` exists.
+
+### 9.3 `scripts/play.mjs` (the gate contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }`; the gate needs `solved >= 2`, `continued` and `reset` true, in four parallel cells (Chrome and WebKit, 1024x768 and 768x1024), using `page.mouse` (so every handler accepts mouse). The script, in order (about 20 gestures in all, well under a minute):
+
+1. `await ready()` (poll `__sparkleTest.state().ready` with `page.waitForFunction`). Title shows **Begin** (fresh context). `shot('title')` was already taken by the gate; `tap` on `target('begin')`.
+2. Opening: tap `skip`. Chapter 1 beats: tap `next` until `state().view === 'puzzle'` (at most 10 taps; assert it ends at puzzle `1.1`).
+3. Solve **1.1** (three scoops, with levelling): loop `next()` actions, execute each with `tap`/`drag`, until `state().puzzle.solved`; `shot('puzzle-1.1')` at start, middle and after; assert the solved set contains `1.1`. Tap `next` (the gumdrop) to enter 1.2.
+4. Solve **1.2** the same way (six drags). `solved = 2`. `shot('solved-two')`.
+5. Tap `next` to enter 1.3, perform its first action only, record `state().puzzle` internal summary (`moves`), then `await reload()`. The title must now offer **Continue**: assert `state().buttons` contains `continue` and that the Continue label mentions "Chapter 1". Tap it; `await ready()`; assert `state().puzzle.id === '1.3'` and the recorded `moves` is unchanged (reload restored the half-done puzzle). Set `continued = true`.
+6. From the title, tap `newgame`, assert `state().view === 'confirm'` (and the `confirm-yes` and `confirm-no` buttons exist), tap `confirm-yes`; assert `state().solved.length === 0`, the title offers `begin`, and the save has `started: false`. Set `reset = true`.
+7. Return `{ solved: 2, continued: true, reset: true }`.
+
+**Pitfalls the script must respect.** The first tap after a screen opens can be hushed: always wait for `ready`. In portrait the drag targets differ: use `target()` and `next()` coordinates only, never fixed numbers. A drag is `mouse.move`, `down`, 12 steps, `up`, so every board must accept a pointer path of 12 intermediate moves and a drop within the 28 px snap radius. The New game confirm must be answerable with two plain taps. Close the second `page` the gate opens for broken-storage tests: `mount` must not throw when storage throws or contains junk (section 8).
+
+### 9.4 Test plan (`npm test`, `node --test`)
+
+| File | What it proves |
+|---|---|
+| `test/puzzles.test.js` | for every puzzle: the data validates; the reference solver solves it; the stored solution replays through the **same** `rules/*.js` functions the UI calls and ends solved; the computed statistics (shortest length, number of solutions, partitions, tilings, schedules) equal the recorded ones; barrel jugs have no dead end (with Tip out) and 5.1 has none among its 16 states |
+| `test/rules-*.test.js` (one per type) | invariants: jugs conserve flour and respect capacity; steps accept only legal cards and unwind correctly; shelves classify bowl states at the boundaries; rods respect lane capacity and stage order; share unit accounting (total pieces = total units, sideways halves, crease snapping, stroke limit); tray flood fill, area and cherry counts, segment toggling; cutters rotation and flip dedupe and overlap; coins totals and counting-up lines |
+| `test/hints.test.js` | `nextMove` from random reachable states always advances toward a solution (or yields the Undo hint when stuck), within N steps for every puzzle |
+| `test/save.test.js` | fresh on junk, on `{"v":99,"x":[1,`, on the second gate payload (assert story not started and no throw); v2 round trip; unknown keys ignored; field-by-field fallback; invalid stored solution dropped; invalid `run` dropped; caps (24 cakes, 160 ops, 80 points); migration from v1 and from flat v1 (`legacy.loaves`, `started:false`); throwing storage; size guard |
+| `test/story.test.js` | every line at most 12 words; every `who` is a cast id or `narrator` and is in `SPEAKERS`; every chapter has all the lines the tables in this document list; every puzzle has `say`, `h1` and `done`; captions at most 12 words; chapters 1 to 4 each have two choice options whose ids are in `CAST` |
+| `test/layout.test.js` | for every entry of `IPAD_VIEWS` plus 1366x1024, 744x1133 and 390x844: board rectangles lie inside the insets; main actions at least 84, other buttons at least 64; no two controls overlap; the ribbon and the board do not overlap |
+| `test/art.test.js` | palette values are valid hexes; none of the old beige tokens (`#F5EFE4`, `#E6D5B8`, `#C9A77C`, `#5E4632`) or the word `Fredoka` appear in `src`, `index.html`, `public` or the manifest; cream `#FFF3DC` appears only in the whitelisted icing and chapter-card modules; `candy()` runs against a recording fake context without throwing |
+| `test/pwa.test.js` | every path listed in `public/sw.js` REQUIRED exists in `public/` (the fonts), and the manifest names and colours match section 6.9 |
+| kept | `kit-motion`, `kit-touch`, `press`, all `voice-*` and `audio-session` tests untouched |
+
+### 9.5 Acceptance (what "done" means)
+
+`npm test` and `npm run build` pass; `node qa/gate.mjs bakery` passes (all four cells, the broken-storage cells, the offline reload, COEP header); no console errors, no 4xx, no external request; every control at least 64 px (the gate warns below 60); no page scroll at any gate size; screenshots in `shots/bakery/` show every scene and look like framed illustrations. Beyond the gate, a human check at 1366x1024, 744x1133 and 390x844. Dev-only shortcut (`import.meta.env.DEV`): `?bake=<puzzle id | rest1..rest5 | window | book | studio | title>` jumps straight to a screen with a seeded save, for art QA; production ignores it.
+
+### 9.6 Suggested build order (commit per finished step; each commit builds)
+
+1. Fonts, palette, `style.css`, `candy.js`, button and frame sprites, a scratch page. 2. Title scene and the title screen, Home, toggles, new-game confirm, grown-ups note. 3. Save v2, sanitiser, migration, tests. 4. Story data and the beat player; the opening. 5. Rules and tests for all eight types (with the reference solvers), then hints. 6. Boards one at a time, each with its first scene: jugs (kitchen), steps, shelves, rods (oven room), share, tray (shop front), cutters, coins (lane stall), the sacks variant and the evening scene. 7. Characters and poses, Biscuit, reactions. 8. Choice, mend, window, gifts and lit houses. 9. Recipe book and thumbnails. 10. Studio and My cakes. 11. Sound (effects, then bed). 12. `play.mjs`, `__sparkleTest`, gate runs. 13. Four art rounds (6.10). 14. Icons, manifest, README, dead-code deletion. Commit messages say what changed for the player or the code.
