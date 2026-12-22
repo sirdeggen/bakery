@@ -277,6 +277,14 @@ export function mount(host, ctx) {
       inner.style.cssText = `width:${art.w}px;height:${art.h}px;transform:scale(${r.k});transform-origin:center`;
       inner.innerHTML = art.html;
       el.append(inner);
+      if (heaped) {
+        // a heaped scoop shows where to swipe: across its rim
+        const sw = document.createElement('div');
+        sw.className = 'swipe-hint';
+        sw.innerHTML = '<svg viewBox="0 0 120 44" width="120" height="44" aria-hidden="true"><path d="M8 22 H96" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M82 8 L104 22 L82 36" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+        Object.assign(sw.style, { left: `${r.w / 2 - 60}px`, top: `${r.h * 0.12}px` });
+        el.append(sw);
+      }
       front.append(el);
       els.scoops[i] = el;
     });

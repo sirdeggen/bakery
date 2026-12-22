@@ -61,14 +61,22 @@ export async function mountScene(host, name, W, H, { people = [], bakeOpts = {},
   });
   const fx = createFx(fxc, W, H, { ...(baked.fx || {}), ...fxExtra }, { tick: (dt) => cast.update(dt), ...fxHooks });
   fx.start();
+  // a second, empty overlay above the controls carries the celebrations, so a solid board never hides them
+  const topC = document.createElement('canvas');
+  topC.className = 'fx fxtop';
+  host.append(topC);
+  const topFx = createFx(topC, W, H, { flakes: 0 }, {});
+  topFx.start();
   // when motion is reduced the loop never runs; actors still need their first draw
   return {
     anchors,
     cast,
     fx,
+    topFx,
     baked,
     destroy() {
       fx.stop();
+      topFx.stop();
       cast.destroy();
     },
   };

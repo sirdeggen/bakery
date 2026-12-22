@@ -319,7 +319,7 @@ export async function open(app, host, params) {
     e.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600 }).onfinish = () => e.remove();
   }
   let pawAnim = null;
-  function pawDo(act, r) {
+  function pawDo(act, r, play = true) {
     const paw = document.createElement('div');
     paw.className = 'paw';
     paw.innerHTML = '<svg viewBox="0 0 48 48" width="70" height="70"><g fill="currentColor"><ellipse cx="13" cy="21" rx="4.6" ry="5.6"/><ellipse cx="21" cy="12" rx="4.6" ry="5.8"/><ellipse cx="31" cy="12" rx="4.6" ry="5.8"/><ellipse cx="39" cy="21" rx="4.6" ry="5.6"/><path d="M26 23 C17 23 11 32 16 37 C20 41 23 38 26 38 C29 38 32 41 36 37 C41 32 35 23 26 23Z"/></g></svg>';
@@ -336,7 +336,7 @@ export async function open(app, host, params) {
       paw.remove();
       pawAnim = null;
       // only if she has not moved and the screen is still this one
-      if (app.alive && app.screenEl === host && s === at && !solved) ctx.dispatch(act);
+      if (play && app.alive && app.screenEl === host && s === at && !solved) ctx.dispatch(act);
     };
   }
 
@@ -352,7 +352,8 @@ export async function open(app, host, params) {
     biscuit?.setPose('glad');
     if (!quiet) {
       app.score.solve();
-      scene.fx.sparkle(area.x + area.w / 2, area.y + area.h * 0.4, 18);
+      scene.topFx.sparkle(area.x + area.w / 2, area.y + area.h * 0.4, 10);
+      scene.topFx.celebrate({ 1: 'flour', 2: 'steam', 3: 'sugar', 4: 'coin', 5: 'lantern' }[P0.ch], area.x + area.w / 2, area.y + area.h * 0.45);
     }
     app.say(P[id].done, 'narrator', { silent: quiet });
     app.bump();
@@ -395,6 +396,17 @@ export async function open(app, host, params) {
   // a second quiet line a few seconds after a first look, for puzzles that have one
   const entryTip = { '3.3': () => TIPS.share.halve, '4.3': () => TIPS.coins.change, '4.2': () => P['4.2'].tip, '4.4': () => P['4.4'].tip }[id];
   const tipTimer = entryTip && !restored ? setTimeout(() => { if (app.alive && app.screenEl === host && acts.length === 0 && !solved) app.sayOnce(`entry.${id}`, entryTip()); }, 6000) : null;
+  // the very first puzzle shows itself once, without words: ring the scoop and the barrel and let the paw carry the scoop across
+  const demoTimer = id === '1.1' && !solvedBefore && !restored ? setTimeout(() => {
+    if (!app.alive || app.screenEl !== host || acts.length || solved || app.sitting.said.has('demo11')) return;
+    app.sitting.said.add('demo11');
+    const plan = planFor(id, s);
+    const r = plan?.length ? board.rects(plan[0]) : null;
+    if (!r?.from || !r?.to) return;
+    ring(r.from);
+    ring(r.to, null, true);
+    pawDo(plan[0], r, false);
+  }, 4500) : null;
   syncButtons();
   app.chapterId = P0.ch;
 
@@ -405,6 +417,7 @@ export async function open(app, host, params) {
       clearInterval(idle);
       pawAnim?.cancel();
       clearTimeout(tipTimer);
+      clearTimeout(demoTimer);
       board.destroy?.();
       scene.destroy();
       app.ribbon = null;

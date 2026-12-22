@@ -33,6 +33,7 @@ export function createFx(canvas, W, H, cfg = {}, hooks = {}) {
   const embers = [];
   const sparkles = [];
   const puffs = [];
+  const bursts = [];
   let wind = 0;
   let windTarget = 0;
   let windT = 0;
@@ -134,6 +135,46 @@ export function createFx(canvas, W, H, cfg = {}, hooks = {}) {
       g.fill();
       g.restore();
     }
+    // celebrations: flour puffs, steam, sugar dust, coins, lantern motes (one kind for each chapter)
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.age += dtSec;
+      if (b.age > b.life) { bursts.splice(i, 1); continue; }
+      if (b.age < 0) continue;
+      const k = b.age / b.life;
+      const fade = Math.min(1, b.age / 0.25) * (1 - k);
+      b.x += b.vx * dtSec;
+      b.y += b.vy * dtSec;
+      b.vy += b.g * dtSec;
+      if (b.kind === 'flour' || b.kind === 'steam') {
+        const r = b.r * (1 + k * 1.6);
+        const x = b.x + Math.sin(b.ph + b.age * 2.4) * (b.kind === 'steam' ? 12 : 5);
+        const gr = g.createRadialGradient(x, b.y, 0, x, b.y, r);
+        const c = b.kind === 'flour' ? '255,255,255' : '232,243,255';
+        gr.addColorStop(0, `rgba(${c},${fade * (b.kind === 'flour' ? 0.8 : 0.5)})`);
+        gr.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gr;
+        g.fillRect(x - r, b.y - r, r * 2, r * 2);
+      } else if (b.kind === 'sugar') {
+        g.fillStyle = `rgba(${b.c},${fade})`;
+        g.beginPath(); g.arc(b.x + Math.sin(b.ph + b.age * 3) * 6, b.y, b.r, 0, 7); g.fill();
+      } else if (b.kind === 'coin') {
+        const sq = Math.abs(Math.cos(b.ph + b.age * 7));
+        g.save(); g.translate(b.x, b.y); g.scale(Math.max(0.15, sq), 1);
+        g.fillStyle = `rgba(255,196,107,${fade})`; g.beginPath(); g.arc(0, 0, b.r, 0, 7); g.fill();
+        g.strokeStyle = `rgba(185,121,30,${fade})`; g.lineWidth = 2; g.stroke();
+        g.fillStyle = `rgba(255,255,255,${fade * 0.7})`; g.beginPath(); g.arc(-b.r * 0.3, -b.r * 0.3, b.r * 0.25, 0, 7); g.fill();
+        g.restore();
+      } else {
+        const r = b.r * (1 + 0.2 * Math.sin(b.age * 5 + b.ph));
+        const gr = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 3);
+        gr.addColorStop(0, `rgba(255,214,140,${fade * 0.95})`);
+        gr.addColorStop(0.4, `rgba(255,160,70,${fade * 0.4})`);
+        gr.addColorStop(1, 'rgba(255,160,70,0)');
+        g.fillStyle = gr;
+        g.fillRect(b.x - r * 3, b.y - r * 3, r * 6, r * 6);
+      }
+    }
     if (hooks.glow) hooks.glow(g, t);
   }
 
@@ -164,6 +205,19 @@ export function createFx(canvas, W, H, cfg = {}, hooks = {}) {
       if (reduced) return;
       for (let i = 0; i < count && sparkles.length < 20; i++) {
         sparkles.push({ x: x + (Math.random() - 0.5) * 120, y: y + (Math.random() - 0.5) * 40, r: 6 + Math.random() * 8, rise: 60 + Math.random() * 50, life: 1.6 + Math.random() * 0.8, age: -Math.random() * 0.5, ph: Math.random() * 6 });
+      }
+    },
+    /** A celebration made of what the chapter is about. */
+    celebrate(kind, x, y) {
+      if (reduced) return;
+      const add = (o) => { if (bursts.length < 60) bursts.push({ kind, x, y, vx: 0, vy: 0, g: 0, r: 10, life: 2, age: 0, ph: Math.random() * 6, c: '255,255,255', ...o }); };
+      const R = (a, b) => a + Math.random() * (b - a);
+      for (let i = 0; i < 18; i++) {
+        if (kind === 'flour') add({ x: x + R(-90, 90), y: y + R(-10, 30), vx: R(-14, 14), vy: R(-50, -20), g: 6, r: R(16, 30), life: R(1.8, 2.8), age: -R(0, 0.4) });
+        else if (kind === 'steam') add({ x: x + R(-80, 80), y: y + R(10, 50), vx: R(-6, 6), vy: R(-70, -40), g: 0, r: R(14, 24), life: R(2, 3), age: -R(0, 0.6) });
+        else if (kind === 'sugar') add({ x: x + R(-140, 140), y: y - R(120, 200), vx: R(-10, 10), vy: R(40, 90), g: 10, r: R(2, 4.5), life: R(2, 3), age: -R(0, 0.8), c: i % 3 ? '255,255,255' : '255,160,200' });
+        else if (kind === 'coin') add({ x: x + R(-70, 70), y: y + R(-10, 20), vx: R(-40, 40), vy: R(-170, -110), g: 320, r: R(8, 12), life: R(1.4, 2), age: -R(0, 0.35) });
+        else add({ x: x + R(-130, 130), y: y + R(0, 60), vx: R(-10, 10), vy: R(-44, -20), g: 0, r: R(3, 6), life: R(2.4, 3.4), age: -R(0, 1) });
       }
     },
     get time() { return t; },
