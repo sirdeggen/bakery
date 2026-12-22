@@ -5,6 +5,7 @@ import { candy, glow, contact, rectPath, polyPath, ellipsePath, bead, spec } fro
 import { rng } from './rng.js';
 import { vgrad, skyFill, stars, moon, hills, snowGround, laneHouse, pine, lampPost, footprints, grain, dripCap, windowSpill, litWindow, ridge, fillRidge, bake } from './draw.js';
 import { bakeryFront } from './bakeryfront.js';
+import * as rooms from './rooms.js';
 
 const HILL_LAYERS = (top, bot) => [
   { top: '#3E67AE', bot: '#25407E', amp: 14, wl: 190, lift: 28, mist: '#7FA6DE' },
@@ -101,6 +102,7 @@ export function laneWithHouses(g, rnd, { W, H, horizon, y0, x0, x1, laneW, u, ho
 
 export function drawTitle(g, W, H, o = {}) {
   const land = W >= H;
+  const dark = !!o.dark;
   const rnd = rng(7);
   const kit = KITS.title;
   const u = Math.min(W / 1024, H / 768);
@@ -157,7 +159,7 @@ export function drawTitle(g, W, H, o = {}) {
   if (land) {
     laneInfo = laneWithHouses(g, rnd, {
       W, H, horizon: ground + 2, y0: H * 0.725, x0: W * 0.335, x1: hillX + hillW * 0.05, laneW: 230 * u, u,
-      houses: spec2.map((h) => ({ ...h })), sway: 0.015,
+      houses: spec2.map((h) => ({ ...h, lit: dark ? false : h.lit })), sway: 0.015,
     });
   } else {
     // a row of houses along the far lane, above the bakery's sign
@@ -166,7 +168,7 @@ export function drawTitle(g, W, H, o = {}) {
     const baseY = ground + 6 * u;
     row.forEach(([fx, w, h, lit], i) => {
       const bw2 = w * u * (i % 2 ? 0.92 : 1);
-      laneHouse(g, rnd, W * fx - bw2 / 2, baseY + (i % 2) * 8 * u, bw2, h * u * (i % 2 ? 0.92 : 1), { lit, windows: 2, spill: 0.36, chimneyAt: i % 2 ? 0.2 : 0.72 });
+      laneHouse(g, rnd, W * fx - bw2 / 2, baseY + (i % 2) * 8 * u, bw2, h * u * (i % 2 ? 0.92 : 1), { lit: dark ? false : lit, windows: 2, spill: 0.36, chimneyAt: i % 2 ? 0.2 : 0.72 });
     });
   }
   // pines at the lane's edge
@@ -271,7 +273,7 @@ export function drawTitle(g, W, H, o = {}) {
       houses: laneInfo.houses,
     },
     fx: {
-      flakes: kit.flakes,
+      flakes: dark ? 170 : kit.flakes,
       glows: anchors.glowPts,
       smoke: [{ x: anchors.chimney.x, y: anchors.chimney.y }],
       twinkle: starPts.filter((s) => s.r > 1.2),
@@ -281,6 +283,14 @@ export function drawTitle(g, W, H, o = {}) {
 
 export const SCENES = {
   title: drawTitle,
+  c1: rooms.drawC1,
+  c2: rooms.drawC2,
+  c3: rooms.drawC3,
+  c4: rooms.drawC4,
+  c5: rooms.drawC5,
+  op1: (g, W, H) => drawTitle(g, W, H, { dark: true }),
+  op2: rooms.drawOp2,
+  window: rooms.drawWindow,
 };
 
 export function bakeScene(name, W, H, dpr = 1, opts = {}) {

@@ -57,6 +57,7 @@ export async function mountScene(host, name, W, H, { people = [], bakeOpts = {},
     const a = new Actor({ kind: p.kind || 'person', id: p.id, h: p.h || an?.h || an?.s, pose: p.pose || 'idle', prop: p.prop || null, flip: !!p.flip, label: p.label || '' });
     const [x, y] = Array.isArray(p.at) ? p.at : [anchors[p.at].x, anchors[p.at].y];
     cast.add(p.key || p.id, a, x, y);
+    if (p.cutAt != null) a.el.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(y + a.hh * 0.08 - p.cutAt))}px 0)`;
   });
   const fx = createFx(fxc, W, H, { ...(baked.fx || {}), ...fxExtra }, { tick: (dt) => cast.update(dt), ...fxHooks });
   fx.start();

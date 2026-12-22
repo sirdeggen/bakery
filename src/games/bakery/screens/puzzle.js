@@ -1,1 +1,381 @@
-export async function open() { throw new Error('screen not built yet'); }
+// A puzzle screen: the chapter's scene, a board for the material, the ribbon, Biscuit and the controls.
+import { mountScene } from '../scene.js';
+import { gumdrop, createRibbon, hintButton, place } from '../ui.js';
+import { BY_ID, PUZZLE_LIST, initState, applyAction, isSolved, planFor, encodeSolution, sanitizeState } from '../rules/index.js';
+import { BOARDS, FULL, hasDock } from '../boards/index.js';
+import { hintLine } from '../hint.js';
+import { P, TIPS, SYS, CHAPTERS } from '../data/story.js';
+import { CAST } from '../../../cast.js';
+import { afterPuzzle, chapterPuzzles, setStory } from '../flow.js';
+import { Actor } from '../art/actors.js';
+import { reducedMotion } from '../art/fx.js';
+
+const UNIQUE = new Set(['1.1', '1.3', '2.4', '5.1', '5.2', '5.3']);
+const NAMES = Object.fromEntries(Object.values(CAST).map((c) => [c.id, c.name]));
+
+function peopleFor(ch, a, L) {
+  const land = L.W >= L.H;
+  switch (ch) {
+    case 1: return [
+      { key: 'mommy', id: 'mommy', pose: 'idle', at: [a.mommy.x, a.mommy.y], h: a.mommy.h * 0.78, cutAt: a.hatch.y },
+      { key: 'hugh', id: 'hugh', pose: 'waiting', at: [a.hugh.x, a.hugh.y], h: a.hugh.h * 0.8, cutAt: a.hatch.y },
+    ];
+    case 2: return [{ key: 'daddy', id: 'daddy', pose: 'waiting', at: [L.W * (land ? 0.5 : 0.78), a.counterTop + 2], h: L.H * (land ? 0.26 : 0.2), cutAt: a.counterTop + 2 }];
+    case 3: return a.queue.map((q, i) => ({ key: ['bella', 'luke', 'mia', 'olivia', 'hugh'][i], id: ['bella', 'luke', 'mia', 'olivia', 'hugh'][i], pose: i === 1 ? 'waiting' : 'idle', at: [q.x, q.y], h: q.h * 0.95 }));
+    case 4: return [
+      { key: 'mia', id: 'mia', pose: 'idle', at: [a.mia.x, a.mia.y], h: a.mia.h, cutAt: a.counterTop + 4 },
+      { key: 'luke', id: 'luke', pose: 'waiting', at: [a.luke.x, a.luke.y], h: a.luke.h, cutAt: a.counterTop + 4 },
+      { key: 'hugh', id: 'hugh', pose: 'idle', at: [a.hugh.x, a.hugh.y], h: a.hugh.h, cutAt: a.counterTop + 4 },
+      { key: 'olivia', id: 'olivia', pose: 'idle', at: [a.olivia.x, a.olivia.y], h: a.olivia.h, cutAt: a.counterTop + 4 },
+    ];
+    default: {
+      const ids = ['mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke'];
+      return a.seat.map((s, i) => ({ key: ids[i], id: ids[i], pose: 'idle', at: [s.x, s.y + s.h * 0.2], h: s.h, cutAt: a.table.y + 14 }));
+    }
+  }
+}
+
+export async function open(app, host, params) {
+  const id = params.id;
+  const P0 = BY_ID[id];
+  const dockNeeded = hasDock(P0);
+  const L = app.layout({ dock: dockNeeded });
+  const { W, H } = L;
+  const scene = await mountScene(host, `c${P0.ch}`, W, H, {
+    bakeOpts: { key: 'puzzle' },
+    people: [],
+  });
+  const a = scene.anchors;
+  peopleFor(P0.ch, a, L).forEach((p) => {
+    const act = new Actor({ kind: 'person', id: p.id, h: p.h, pose: p.pose });
+    scene.cast.add(p.key, act, p.at[0], p.at[1]);
+    if (p.cutAt != null) act.el.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(p.at[1] + act.hh * 0.08 - p.cutAt))}px 0)`;
+  });
+  const ui = document.createElement('div');
+  ui.className = 'ui';
+  host.append(ui);
+  const chrome = app.chrome(ui, L);
+  const ribbon = createRibbon(L.ribbon, () => { app.speech.speak(app.lastLine, 'narrator'); });
+  ui.append(ribbon.el);
+  app.ribbon = ribbon;
+
+  // Biscuit sits at the right end of the ribbon row
+  if (L.biscuit) {
+    const bh = L.biscuit.h * 0.98;
+    const cat = new Actor({ kind: 'cat', id: 'biscuit', h: bh, pose: 'idle', label: 'Biscuit the cat' });
+    scene.cast.add('biscuit', cat, L.biscuit.x + L.biscuit.w / 2, L.biscuit.y + L.biscuit.h - 2);
+  }
+  const biscuit = scene.cast.get('biscuit');
+
+  // the board
+  const area = FULL.has(P0.type) ? { ...L.board } : { x: L.board.x, y: Math.max(L.board.y, a.counterTop + 6), w: L.board.w, h: L.board.y + L.board.h - Math.max(L.board.y, a.counterTop + 6) };
+  if (dockNeeded) area.h = Math.min(area.h, L.area.y + L.area.h - area.y);
+  const bhost = document.createElement('div');
+  bhost.className = 'board';
+  place(bhost, area);
+  ui.append(bhost);
+  let dock = null;
+  if (dockNeeded) {
+    dock = document.createElement('div');
+    dock.style.cssText = 'position:absolute';
+    place(dock, L.dock);
+    ui.append(dock);
+  }
+  const hostRect = () => bhost.getBoundingClientRect();
+
+  // ---- state ----
+  let s = initState(id);
+  let hist = [];
+  let acts = [];
+  let solved = !!app.save.solved[id] && !params.fresh && false;
+  const run = app.save.run;
+  let restored = false;
+  if (run && run.id === id) {
+    const st = sanitizeState(id, run.state);
+    if (st) {
+      s = st;
+      // rebuild the undo history by replaying the stored actions, if they lead to the same state
+      let t = initState(id);
+      const h = [];
+      let okAll = true;
+      for (const act of run.acts || []) { const r = applyAction(id, t, act); if (!r.ok) { okAll = false; break; } h.push(t); t = r.s; }
+      if (okAll && JSON.stringify(t) === JSON.stringify(s)) { hist = h; acts = (run.acts || []).slice(); }
+      restored = true;
+    }
+  }
+  setStory(app, { puzzle: id, ...(app.save.story.at === 'puzzle' || app.save.story.at === 'intro' ? { at: 'puzzle' } : {}) });
+
+  let rung = 0;
+  let rungAt = 0;
+  let lastInput = performance.now();
+  let wigglesLeft = 2;
+  const solvedBefore = !!app.save.solved[id];
+
+  const persist = () => {
+    app.save.run = isSolved(id, s) ? null : { id, state: s, acts: acts.slice(-400) };
+    app.touch();
+  };
+
+  function tipLine(group, key) {
+    const text = TIPS[group]?.[key];
+    if (text) app.sayOnce(`${group}.${key}`, text);
+  }
+
+  const ctx = {
+    id, data: P0.data, area, dock,
+    state: () => s,
+    score: app.score,
+    app,
+    tip: (g, k) => tipLine(g, k),
+    sayTip: (key, text) => app.sayOnce(key, text),
+    dockPoint(name) {
+      const el = ui.querySelector(`[data-test="${name}"]`);
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, abs: true };
+    },
+    dispatch(action) {
+      lastInput = performance.now();
+      const r = applyAction(id, s, action);
+      if (!r.ok) {
+        board.refuse?.(r, action);
+        if (r.tip) {
+          const group = P0.type === 'jugs' ? 'jugs' : P0.type === 'steps' ? 'steps' : P0.type === 'shelves' ? 'shelves' : P0.type === 'rods' ? 'rods' : P0.type === 'share' ? 'share' : P0.type === 'tray' ? 'tray' : P0.type === 'cutters' ? 'cutters' : 'coins';
+          if (TIPS[group]?.[r.tip]) tipLine(group, r.tip);
+          else if (P0.type === 'share' && r.tip === 'limit' && P[id].limit) app.sayOnce('limit', P[id].limit);
+        }
+        app.score.hm();
+        biscuit?.setPose('thinking');
+        setTimeout(() => biscuit?.setPose('idle'), 1200);
+        app.bump();
+        return r;
+      }
+      hist.push(s);
+      s = r.s;
+      if (!r.noLog) acts.push(action);
+      else acts.push(action);
+      rung = 0;
+      board.render(s, r.fx, action);
+      shelfSay(r);
+      persist();
+      app.bump();
+      biscuit?.setPose('glad');
+      setTimeout(() => { if (!solved) biscuit?.setPose('idle'); }, 500);
+      if (isSolved(id, s)) onSolved();
+      else syncButtons();
+      return r;
+    },
+  };
+  const shelfSay = (r) => {
+    if (P0.type === 'shelves' && r.fx?.state) {
+      const key = r.fx.state;
+      const tipKey = { melt: 'melt', soft: 'soft', firm: 'firm' }[key] || key;
+      if (r.fx.mend) tipLine('shelves', 'mend'); else tipLine('shelves', tipKey);
+    }
+    if (P0.type === 'jugs' && r.fx?.over) tipLine('jugs', 'over');
+  };
+
+  const board = BOARDS[P0.type].mount(bhost, ctx);
+
+  // ---- controls ----
+  const undo = gumdrop({ role: 'mint', shape: 'round', label: 'Undo', icon: 'undo', test: 'undo', at: L.undo, onPress: () => doUndo(), repeat: true });
+  const again = gumdrop({ role: 'mint', shape: 'round', label: 'Again', icon: 'again', test: 'again', at: L.again, onPress: () => doAgain() });
+  const hint = hintButton(L.hint, () => climb());
+  const next = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Next', icon: 'next', test: 'next', at: L.next, onPress: () => goNext() });
+  const another = gumdrop({ role: 'berry', shape: 'pill', label: 'Another way?', test: 'another', at: L.another, size: 'small', onPress: () => doAnother() });
+  next.style.display = 'none';
+  another.style.display = 'none';
+  ui.append(undo, again, hint, next, another);
+
+  // the puzzle strip: one gumdrop per puzzle reached
+  const strip = [];
+  if (L.strip) {
+    const list = chapterPuzzles(P0.ch);
+    const firstOpen = list.find((q) => !app.save.solved[q.id]);
+    list.forEach((q, i) => {
+      const reached = app.save.solved[q.id] || q === firstOpen || q.id === id;
+      if (!reached) return;
+      const b = gumdrop({ role: app.save.solved[q.id] ? 'mint' : 'pink', shape: 'round', label: '', icon: '', test: `strip-${q.id}`, at: { x: L.strip.x + i * 72, y: L.strip.y, w: 64, h: 64 }, onPress: () => { if (q.id !== id) { setStory(app, { puzzle: q.id, at: 'puzzle' }); app.go('puzzle', { id: q.id }, { from: null }); } } });
+      b.setAttribute('aria-label', `Puzzle ${q.id}${app.save.solved[q.id] ? ', solved' : ''}`);
+      b.innerHTML = `<span class="strip-n">${i + 1}</span>`;
+      if (q.id === id) b.classList.add('current');
+      ui.append(b);
+      strip.push(b);
+    });
+  }
+
+  function syncButtons() {
+    undo.style.visibility = hist.length ? 'visible' : 'hidden';
+    undo.style.pointerEvents = hist.length ? 'auto' : 'none';
+  }
+  function doUndo() {
+    if (!hist.length) return;
+    lastInput = performance.now();
+    s = hist.pop();
+    acts.pop();
+    board.render(s, null);
+    persist();
+    syncButtons();
+    app.score.press();
+    app.bump();
+  }
+  function doAgain() {
+    lastInput = performance.now();
+    hist.push(s);
+    acts.push({ t: '__again' });
+    s = initState(id);
+    // an Again is one undoable step: the history keeps the state before it
+    acts.pop();
+    board.render(s, null);
+    persist();
+    syncButtons();
+    app.score.press();
+    app.bump();
+  }
+  function doAnother() {
+    doAgain();
+    next.style.display = 'none';
+    another.style.display = 'none';
+    solved = false;
+    host.classList.remove('is-solved');
+    app.say(P[id].say);
+  }
+  function goNext() {
+    app.score.press();
+    if (params.fromBook) return app.go('book', {}, { from: null });
+    return afterPuzzle(app, id);
+  }
+
+  // ---- hints ----
+  function climb() {
+    const now = performance.now();
+    if (now - rungAt > 20000) rung = 0;
+    rungAt = now;
+    lastInput = now;
+    rung = Math.min(3, rung + 1);
+    app.bump();
+    const plan = solved ? null : planFor(id, s);
+    if (rung === 1) {
+      app.say(P[id].h1);
+      const r = plan?.[0] ? board.rects(plan[0]) : null;
+      if (r?.from) ring(r.from);
+      biscuit?.setPose('thinking');
+      return;
+    }
+    if (!plan || !plan.length) { app.say('Try undoing one step.'); ring(null, undo); return; }
+    const act = plan[0];
+    const line = hintLine(P0.type, act, P0.data, s, NAMES);
+    const r = board.rects(act);
+    if (rung === 2) {
+      app.say(line);
+      if (r.from) ring(r.from);
+      if (r.to) ring(r.to, null, true);
+      biscuit?.setPose('point');
+      return;
+    }
+    app.say(SYS.hint3[1]);
+    if (r.from) ring(r.from);
+    pawDo(act, r);
+  }
+  function ring(r, el, dim) {
+    const e = document.createElement('div');
+    e.className = 'ring';
+    if (el) { const q = el.getBoundingClientRect(); const hr = bhost.getBoundingClientRect(); Object.assign(e.style, { left: `${q.left - hr.left - 6}px`, top: `${q.top - hr.top - 6}px`, width: `${q.width + 12}px`, height: `${q.height + 12}px` }); }
+    else Object.assign(e.style, { left: `${r.x - 8}px`, top: `${r.y - 8}px`, width: `${r.w + 16}px`, height: `${r.h + 16}px`, borderRadius: r.w > 180 || r.h > 180 ? '28px' : '50%' });
+    bhost.append(e);
+    e.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600 }).onfinish = () => e.remove();
+  }
+  function pawDo(act, r) {
+    const paw = document.createElement('div');
+    paw.className = 'paw';
+    paw.innerHTML = '<svg viewBox="0 0 48 48" width="70" height="70"><g fill="currentColor"><ellipse cx="13" cy="21" rx="4.6" ry="5.6"/><ellipse cx="21" cy="12" rx="4.6" ry="5.8"/><ellipse cx="31" cy="12" rx="4.6" ry="5.8"/><ellipse cx="39" cy="21" rx="4.6" ry="5.6"/><path d="M26 23 C17 23 11 32 16 37 C20 41 23 38 26 38 C29 38 32 41 36 37 C41 32 35 23 26 23Z"/></g></svg>';
+    const f = { x: r.from.x + r.from.w / 2 - 35, y: r.from.y + r.from.h / 2 - 35 };
+    const t = r.to ? { x: r.to.x + r.to.w / 2 - 35, y: r.to.y + r.to.h / 2 - 35 } : { x: f.x + 50, y: f.y };
+    paw.style.left = `${f.x}px`;
+    paw.style.top = `${f.y}px`;
+    bhost.append(paw);
+    biscuit?.setPose('point');
+    paw.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${t.x - f.x}px,${t.y - f.y}px,0)` }], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => {
+      paw.remove();
+      ctx.dispatch(act);
+    };
+  }
+
+  // ---- solving ----
+  function onSolved() {
+    if (solved) return;
+    solved = true;
+    host.classList.add('is-solved');
+    app.save.solved[id] = encodeSolution(id, s);
+    app.save.run = null;
+    app.touch();
+    board.solvedMoment?.(s);
+    app.score.solve();
+    scene.cast.setAll('glad', 'biscuit');
+    biscuit?.setPose('glad');
+    scene.fx.sparkle(area.x + area.w / 2, area.y + area.h * 0.4, 18);
+    app.say(P[id].done);
+    app.bump();
+    const fact = P[id].fact || P[id].second;
+    if (fact) setTimeout(() => { if (app.alive && app.screenEl === host) app.say(fact); }, 2600);
+    setTimeout(() => {
+      next.style.display = '';
+      if (!UNIQUE.has(id)) another.style.display = '';
+      app.bump();
+      if (!UNIQUE.has(id) && !app.sitting.said.has('anotherWay')) { app.sitting.said.add('anotherWay'); setTimeout(() => app.say(SYS.anotherWay[1]), 3000); }
+    }, reducedMotion() ? 600 : 1800);
+    syncButtons();
+  }
+
+  // ---- quiet help ----
+  const idle = setInterval(() => {
+    if (solved || document.hidden) return;
+    const quiet = performance.now() - lastInput;
+    if (wigglesLeft === 2 && quiet > 25000) { wigglesLeft = 1; wiggle(); }
+    else if (wigglesLeft === 1 && quiet > 90000) { wigglesLeft = 0; wiggle(); }
+  }, 2000);
+  function wiggle() {
+    biscuit?.setPose('wiggle');
+    app.score.mrrp();
+    hint.classList.add('glow');
+    setTimeout(() => { hint.classList.remove('glow'); biscuit?.setPose('idle'); }, 1300);
+    lastInput = performance.now();
+  }
+  const onInput = () => { lastInput = performance.now(); };
+  host.addEventListener('pointerdown', onInput, { capture: true });
+
+  // ---- opening line ----
+  app.bed.play(`c${P0.ch}`);
+  app.speech.prepare([P[id].say, P[id].h1, P[id].done, P[id].fact].filter(Boolean));
+  if (restored) app.say(P[id].say, 'narrator', { silent: true }); else app.say(P[id].say);
+  if (isSolved(id, s)) { solved = false; onSolved(); }
+  syncButtons();
+  app.chapterId = P0.ch;
+
+  return {
+    view: 'puzzle',
+    L,
+    destroy() {
+      clearInterval(idle);
+      board.destroy?.();
+      scene.destroy();
+      app.ribbon = null;
+    },
+    puzzleInfo: () => ({ id, type: P0.type, solved, rung, moves: acts.length }),
+    next() {
+      if (solved) return [];
+      const plan = planFor(id, s);
+      if (!plan) return [];
+      const r = hostRect();
+      const steps = [];
+      // describe the whole plan, but positions are for the board as it is now
+      let sim = s;
+      for (const act of plan) {
+        board.gestures(act, sim).forEach((g) => steps.push(g.abs ? g : { ...g, x: g.x + r.left, y: g.y + r.top, x2: g.x2 != null ? g.x2 + r.left : undefined, y2: g.y2 != null ? g.y2 + r.top : undefined }));
+        const res = applyAction(id, sim, act);
+        if (res.ok) sim = res.s;
+      }
+      return steps;
+    },
+    label: () => `${id}`,
+  };
+}
