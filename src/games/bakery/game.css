@@ -302,7 +302,7 @@
 .spine { width: 14px; background: linear-gradient(90deg, rgba(60,80,140,.4), rgba(255,255,255,.6) 50%, rgba(60,80,140,.4)); }
 .bpage h2 { margin: 0 0 6px; font: 700 40px "Lobster Two", cursive; color: var(--cherry-deep); }
 .bpage .lead { font-size: 22px; line-height: 1.3; }
-.bpage .prod { width: min(300px, 62%); margin: 10px auto 12px; filter: none; }
+.bpage .prod { width: min(300px, 62%); margin: 10px auto 12px }
 .bpage .prod svg { width: 100%; height: auto; }
 .bpage .place { font: 700 20px Andika, sans-serif; color: var(--berry-deep); margin-bottom: 10px; text-align: center; }
 .facts { margin: 0; padding-left: 22px; font-size: 22px; line-height: 1.32; }
