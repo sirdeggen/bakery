@@ -15,6 +15,7 @@ export const SYS = {
   freeIntro: ['narrator', 'Choose a cake, then glaze, pipe and sprinkle.'],
   windowIntro: ['narrator', 'The window shows everything you have made.'],
   bookIntro: ['narrator', 'The recipe book keeps every way you solved it.'],
+  freeFull: ['narrator', 'The case is full. Pick one to replace.'],
   anotherWay: ['narrator', 'Could it be done another way?'],
 };
 export const OPENING = [
@@ -108,4 +109,11 @@ export const TIPS = {
   tray: { drag: 'Drag along the lines to cut.', sizes: 'Pieces need the same number of squares.' },
   cutters: { room: 'No room there. Try another spot.' },
   coins: { drop: 'Drop coins on the counter.', over: 'That is more than the price.', change: 'Now count up to what Luke gave.' },
+};
+// Window captions (spoken by the narrator when the object is tapped).
+export const CAPTIONS = {
+  loaf: 'The first loaf of the snow.', rolls: 'Rolls that rose slowly.', buns: 'Buns for the whole lane.', cookies: 'Cookies cut with no scraps.', tart: 'Six equal pieces, one cherry each.',
+  oldLoaves: 'Loaves from the shop before.', cake: 'A cake you decorated.',
+  bunting: 'Knitted bunting, from Mommy.', drawing: 'A drawing of the bakery, from Hugh.', wreath: 'A pine wreath, from Daddy.', snowflakes: 'Paper snowflakes, from Olivia.',
+  'sugar-stars': 'Sugar stars, from Bella.', sled: 'A little red sled, from Luke.', lantern: 'A paper lantern, from Mia.', 'jar-candle': "A candle for Tristan's step, from Olivia.", 'big-lantern': "Tristan's lantern, shining at last.",
 };

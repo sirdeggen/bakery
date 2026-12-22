@@ -293,6 +293,7 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 | `sys.freeIntro` | Narrator | Choose a cake, then glaze, pipe and sprinkle. |
 | `sys.windowIntro` | Narrator | The window shows everything you have made. |
 | `sys.bookIntro` | Narrator | The recipe book keeps every way you solved it. |
+| `sys.freeFull` | Narrator | The case is full. Pick one to replace. |
 | `sys.anotherWay` | Narrator | Could it be done another way? |
 
 #### Refusals, states and tips (spoken once the first time each appears in a session, always shown as the ribbon text; never a buzzer)
@@ -712,3 +713,92 @@ Notation: share pieces (3.1, 3.3, 3.4, 3.5) are listed with the cut plan and, fo
 - **Chapter 5.** 5.1 is the classical 8-5-3 pouring puzzle without a barrel; shortest solution seven pours, unique, and sixteen reachable states, so a persistent child can find it by wandering. **5.2 (difficulty 9)**: four trays, rise on the warm shelf, bake in the one oven, glaze at the bench with one pair of hands, bell at beat 10. The bench lane has 8 beats of glazing and only 10 beats to do it in, so glazing must begin by beat 2, and only the little tarts (rise 1, bake 1) can be ready by then; everything else follows from that. The schedule is unique. **5.3 (difficulty 10)**: a 6 x 6 tart for six friends, equal pieces of six squares, one cherry each. Three cherries stand in a column in the left edge and force three long thin pieces; there is exactly one partition. An adult will need a few minutes.
 - **Replay and variation.** Replaying a puzzle from the recipe book uses the same data. When a puzzle has many solutions the game remembers the **last** one she found and offers **Another way?** after a solve.
 
+
+---
+
+## 5. What she builds, how it is kept and visited; free play
+
+Three things persist and can be visited at any time from the title and from the resting scene: **the Window** (shop window plus the lit lane), **the Recipe book**, and **the cake shelf** of her free-play creations.
+
+### 5.1 The Window
+
+A night view from the lane: the bakery front with its big glowing display window, the lamp post with the supper-lantern hook, the snowy lane running away behind into the dusk, and **eight houses** along it whose windows light as bread is shared. Biscuit sits on a cushion in the window (idle, glad when something is added). This scene is also the **resting scene** that ends every chapter (with three equal buttons).
+
+**Houses and lights.** From near to far: Mommy, Hugh (left side), Daddy, Olivia (right side), Bella, Luke (left, further), Mia (right, further), Tristan (at the top of the lane, alone on the hill, dark until the end). A house window turns from dark blue glass to warm gold (a 1.2 s fade plus a soft glow on the snow in front of it) as soon as that neighbour has been served by her choice or her mend. Tapping a house plays a small caption: the neighbour's name and, if lit, the first line of their `got` or `mend` vignette's character line (spoken in their voice, at most 12 words).
+
+**What is in the display.** 12 slots on three shelves plus fixed spots; each item appears when its condition is met and never disappears.
+
+| Item | Appears when | Where | Caption (spoken and shown on tap) |
+|---|---|---|---|
+| Plain Snow Loaf | chapter 1 done | top shelf, left | "The first loaf of the snow." |
+| Slow-Rise Rolls | chapter 2 done | top shelf, centre-left | "Rolls that rose slowly." |
+| Dawn Buns | chapter 3 done | top shelf, centre-right | "Buns for the whole lane." |
+| Star Cookies | chapter 4 done | middle shelf, left | "Cookies cut with no scraps." |
+| Supper Tart | chapter 5 done | middle shelf, centre | "Six equal pieces, one cherry each." |
+| Old shop loaves (0 to 4) | migrated from v1 (section 8) | bottom shelf, right | "Loaves from the shop before." |
+| Kept cakes (up to 4, newest first) | she keeps a cake | bottom shelf, left | "A cake you decorated." |
+| Knitted bunting | Mommy served | across the window top | "Knitted bunting, from Mommy." |
+| Hugh's drawing | Hugh served | taped to the glass, lower left | "A drawing of the bakery, from Hugh." |
+| Pine wreath | Daddy served | on the door | "A pine wreath, from Daddy." |
+| Paper snowflakes | Olivia served (chapter 2) | on the glass, upper right | "Paper snowflakes, from Olivia." |
+| Jar of sugar stars | Bella served | middle shelf, right | "Sugar stars, from Bella." |
+| Little red sled | Luke served | leaning by the door | "A little red sled, from Luke." |
+| Paper lantern | Mia served | hanging, top right | "A paper lantern, from Mia." |
+| Candle in a jar | Olivia served (chapter 4) | on the sill | "A candle for Tristan's step, from Olivia." |
+| Tristan's lantern | path B of chapter 5 | on the lamp post, lit | "Tristan's lantern, shining at last." |
+
+All captions are at most 12 words. A tap wobbles the object (scale 1.0 to 1.06 to 1.0, 300 ms), plays its caption as a ribbon line and speaks it with the narrator.
+
+**Waiting neighbour.** If a chapter's choice has an unmended neighbour, that neighbour stands at the left edge of the window in the `waiting` pose with a loaf outline over their head; tap = mend vignette. After Tristan's window is dark and chapter 5 is finished, the **Carry a loaf to Tristan** button appears at the right.
+
+**Resting-scene controls.** Three equal gumdrop buttons along the bottom (landscape: centred row, 220 x 84 each; portrait: a centred row of 3 at 224 x 84 or two rows if narrower than 740): *Stay and look*, *Next chapter* (shows the next chapter's name beneath), *Decorate*. *Stay and look* slides the three buttons off the bottom and leaves a single 72 px **ribbon handle** at bottom centre to bring them back; Home, Sound and Voice stay. After chapter 5 *Next chapter* is replaced by *Recipe book*. The window can also be opened from the title (**The window**), where the three buttons are replaced by Home only.
+
+### 5.2 The Recipe book
+
+An open book on the shop counter under a lamp, full-bleed (the counter, the lamp, the cat's tail, snow at the window behind). **Contents** spread: left page lists the chapters reached (with a tiny picture of each chapter's product), right page shows the current chapter. Each **chapter spread**: left page has the chapter product's name in Lobster Two (for example "Plain Snow Loaf"), its picture, and the chapter's `fact` lines; right page is a 2-column grid of **puzzle cards**.
+
+A puzzle card (220 x 170 reference) holds: the puzzle title, a small **picture of her own solution** drawn by the thumbnail renderer for the puzzle type (below), and a line of measure ("3 cups of flour", "6 coins", "Out before the bell"). Reached but unsolved puzzles show an empty plate with a **Try** button. Solved puzzles show **Bake again** (72 px) which opens the puzzle fresh (the kept solution stays until she solves it again). Unreached puzzles and chapters are not shown at all. Page turning: 72 px arrows on both outer edges, or a horizontal swipe of more than 80 px; turning is a 350 ms slide with a soft shaded fold drawn on canvas. The book is never locked and never lists what is missing.
+
+| Type | Thumbnail of her solution |
+|---|---|
+| jugs | the moves as a row of scoop icons and arrows (at most 11 moves, wrapping), final bowl with its numeral |
+| steps | her strip of 7 card icons in order |
+| shelves | the miniature wall with her bowls on their spots and thermometers |
+| rods | the lane map with her rods in their lanes and beats, the bell at the end |
+| share | the items with her crease lines, and the plates with the pieces on them |
+| tray | the tray with her grooves and pastel-tinted groups, numbers shown |
+| cutters | the sheet with her cutters in place, tinted |
+| coins | the coins she used, in a row, with the sum |
+
+### 5.3 Free play: the decorating studio
+
+Available from the first second (title button **Decorate**, and from the resting scene). Scene: the pastry counter at night, a cake turntable under a hanging lamp, Biscuit watching from a stool, snowy window behind. **Step 1, pick a cake** (a shelf of four bases: round, tall round (two layers), square tray, cupcake; and three sponges: vanilla gold `#E9C57F`, cocoa `#6B3C25`, strawberry `#FF9EBC`). **Step 2, decorate** with the tool belt (each tool is a 84 px gumdrop with icon and word):
+
+| Tool | Word | Behaviour |
+|---|---|---|
+| Glaze | Glaze | tap on the top: glossy glaze spreads from the tap over the top (1.2 s) and drips down the side in 4 to 7 drips of random length; colour = current icing colour; a second glaze covers the first |
+| Pipe | Pipe | drag draws a line of glossy beads (spacing 0.6 x width); three widths (small 6, medium 10, large 16 px at the reference size) |
+| Rosette | Rosette | tap stamps a 12-petal piped swirl (diameter 56 px) |
+| Dots | Dots | tap stamps one bead (diameter 14 px) |
+| Sprinkles | Sprinkles | drag scatters 4 to 6 sprinkles per 40 px of travel in five colours at random angles |
+| Toppers | Toppers | choose from a shelf of eight (cherry, star, candle with a flickering flame, mint leaf, sugar snowflake, heart, bell, little pine tree), tap to place, drag a placed topper to move it, drag it off the cake to remove it |
+
+Icing colours (six swatches, 72 px): candy pink, mint, cherry, cocoa, **cream** (the only place cream is used as a colour), blueberry `#5E8FE0`. Dragging the turntable's rim (the ring around the cake plate) turns the cake in either direction with inertia; decorations live in cake space (angle, radius or height, surface = top or side) so they turn with it. **Undo** is unlimited; **Clear** is one undoable step. **Keep** saves the cake to **My cakes** (the pastry display case, a screen of 24 slots, newest first; tapping a cake reopens it for editing; Keep then updates it). At 24 the new cake asks "Which cake does this replace?" by showing the case with the line `sys.freeFull` ("The case is full. Pick one to replace."); the replaced cake is not deleted until she picks. The newest four kept cakes are shown in the window.
+
+Persistence: each kept cake is a compact list of operations (section 8) and a thumbnail is regenerated from it on load. The draft in progress is saved after every operation, so a reload restores the unfinished cake. No tool has a limit except the sanity clamps in the save sanitiser (at most 160 operations per cake, 80 points per stroke).
+
+### 5.4 The flow (screen map)
+
+```
+title --Begin--> opening (4 panels) --> chapter beats --> puzzle strip --> puzzle ... --> bake --> choice --> [mend] --> rest (window)
+title --Continue--> wherever she was (a puzzle is restored mid-way)
+title --Decorate--> studio <--> My cakes          title --The window--> window (no chapter buttons)
+title --Recipe book--> book --Bake again--> puzzle (ends back in the book)
+rest --Next chapter--> chapter beats ...          rest --Decorate--> studio
+title --Grown-ups (corner or long-press)--> note    title --New game--> confirm (picture + voice, asks once) --> title
+Home (every screen) --> onHome()
+```
+
+The **puzzle strip** is a row of round gumdrops (72 px) along the top of the stage under the ribbon, one per puzzle of the chapter reached so far (solved: filled with its product icon; current: ringed in gold; not yet reached: not shown). She may open any solved puzzle or the next one. Chapters are entered only through the story, the book, or Continue.
+
+**Continue** shows where she was (for example "Chapter 2: Slow and Warm", or "Puzzle 2.2" if a puzzle is half-done) next to a small round glass thumbnail of the chapter's scene. A save with no story progress shows **Begin**. **New game** asks once, with a picture (a closing book beside sleeping Biscuit), voice `sys.newGameAsk` and two buttons *Start over* / *Keep my story*; starting over clears story, solutions, window and book but **keeps kept cakes**.

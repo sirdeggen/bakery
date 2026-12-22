@@ -1,7 +1,7 @@
 // Verifies every puzzle is solvable, replays the stored solutions, and checks every spoken line is at most 12 words.
 // Run: node docs/reference/verify.mjs   (the build should move this logic into src/games/bakery/ and test/)
 import { PUZZLES } from './puzzles-data.mjs';
-import { OPENING, STORY, SYS, P, TIPS } from './story.mjs';
+import { OPENING, STORY, SYS, P, TIPS, CAPTIONS } from './story.mjs';
 import * as S from './solvers.mjs';
 import fs from 'node:fs';
 const stored = JSON.parse(fs.readFileSync(new URL('./puzzles.json', import.meta.url), 'utf8'));
@@ -20,6 +20,6 @@ for (const p of PUZZLES) {
 const chk = (t, where) => { const n = t.trim().split(/\s+/).length; if (n > 12) fail(`${where}: ${n} words: ${t}`); };
 OPENING.forEach(([, t], i) => chk(t, 'opening' + i)); Object.entries(SYS).forEach(([k, v]) => chk(v[1], 'sys.' + k));
 const walk = (o, path) => { if (Array.isArray(o) && o.length === 2 && typeof o[1] === 'string' && typeof o[0] === 'string') { chk(o[1], path); return; } if (typeof o === 'string') { if (!/(label|giftName|name|place|product|carryLabel|gift|who)$/.test(path)) chk(o, path); return; } if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, path + '.' + k); };
-walk(STORY, 'story'); walk(P, 'p'); walk(TIPS, 'tips');
+Object.entries(CAPTIONS).forEach(([k, t]) => chk(t, 'caption.' + k)); walk(STORY, 'story'); walk(P, 'p'); walk(TIPS, 'tips');
 console.log(bad ? `FAILED ${bad}` : `OK: ${PUZZLES.length} puzzles solvable, lines within 12 words`);
 process.exit(bad ? 1 : 0);
