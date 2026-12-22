@@ -256,9 +256,9 @@ function portrait(id, size = 112) {
   c.style.width = c.style.height = `${size}px`;
   const g = c.getContext('2d');
   g.scale(dpr, dpr);
-  const H = size * 1.55 * (id === 'hugh' ? 0.94 : 1);
-  // frame the head: its centre is about 0.76 H above the feet
-  g.translate(size / 2, size * 0.5 + H * 0.76);
+  const H = size * 1.85 * (id === 'hugh' ? 0.94 : 1);
+  // frame the head: its centre is about 0.736 H above the feet
+  g.translate(size / 2, size * 0.5 + H * 0.736);
   const st = poseState('waiting', 0);
   drawFigure(g, id, st, H, { shadow: false });
   return c;

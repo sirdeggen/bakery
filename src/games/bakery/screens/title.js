@@ -39,15 +39,18 @@ function titleRects(L, hasSave) {
     r.newgame = R(left + 24, bottom - 12 - 64, 176, 64);
     r.grown = R(right - 24 - 64, L.sound.y + 72 + 12, 64, 64);
   } else {
+    // phone: the main button, then three round ones in a row, so the shop front stays in view above them
     const cx = W / 2;
     const bw = Math.min(300, W - 40);
-    let y = bottom - 76 - 84 - 8 * 4 - 64 * 3;
-    r.main = R(cx - bw / 2, y, bw, 84); y += 92;
-    r.decorate = R(cx - bw / 2, y, bw, 64); y += 72;
-    r.window = R(cx - bw / 2, y, bw, 64); y += 72;
-    r.book = R(cx - bw / 2, y, bw, 64);
-    r.newgame = R(left + 8, bottom - 72, 150, 64);
-    r.grown = R(right - 8 - 64, bottom - 72, 64, 64);
+    const y3 = bottom - 72;
+    r.newgame = R(left + 8, y3, 150, 64);
+    r.grown = R(right - 8 - 64, y3, 64, 64);
+    const y2 = y3 - 8 - 84;
+    const gapX = (right - left - 3 * 84) / 4;
+    r.decorate = R(left + gapX, y2, 84, 84);
+    r.window = R(left + gapX * 2 + 84, y2, 84, 84);
+    r.book = R(left + gapX * 3 + 168, y2, 84, 84);
+    r.main = R(cx - bw / 2, y2 - 8 - 84, bw, 84);
   }
   return r;
 }
@@ -73,6 +76,7 @@ function build(app, host, scene, L, params) {
   const save = app.save;
   const rects = titleRects(L, save.story.started);
   const chrome = app.chrome(ui, L, { back: false });
+  const ph = L.mode === 'phone';
   const started = save.story.started;
   const main = gumdrop({
     role: 'pink', shape: 'pill', size: 'main', label: started ? 'Continue' : 'Begin', icon: started ? 'next' : 'play',
@@ -86,9 +90,9 @@ function build(app, host, scene, L, params) {
     ui.append(ng);
   }
   ui.append(
-    gumdrop({ role: 'mint', shape: 'pill', label: 'Decorate', icon: 'brush', test: 'decorate', at: rects.decorate, onPress: () => { app.bed.play('studio'); app.go('studio', {}, { from: { view: 'title', params: {} } }); } }),
-    gumdrop({ role: 'berry', shape: 'pill', label: 'The window', icon: 'window', test: 'thewindow', at: rects.window, onPress: () => { app.bed.play('window'); app.go('window', { plain: true }, { from: { view: 'title', params: {} } }); } }),
-    gumdrop({ role: 'berry', shape: 'pill', label: 'Recipe book', icon: 'book', test: 'book', at: rects.book, onPress: () => { app.bed.play('book'); app.go('book', {}, { from: { view: 'title', params: {} } }); } }),
+    gumdrop({ role: 'mint', shape: ph ? 'round' : 'pill', size: ph ? 'main' : 'normal', label: 'Decorate', icon: 'brush', test: 'decorate', at: rects.decorate, onPress: () => { app.bed.play('studio'); app.go('studio', {}, { from: { view: 'title', params: {} } }); } }),
+    gumdrop({ role: 'berry', shape: ph ? 'round' : 'pill', size: ph ? 'main' : 'normal', label: ph ? 'Window' : 'The window', icon: 'window', test: 'thewindow', at: rects.window, onPress: () => { app.bed.play('window'); app.go('window', { plain: true }, { from: { view: 'title', params: {} } }); } }),
+    gumdrop({ role: 'berry', shape: ph ? 'round' : 'pill', size: ph ? 'main' : 'normal', label: ph ? 'Recipes' : 'Recipe book', icon: 'book', test: 'book', at: rects.book, onPress: () => { app.bed.play('book'); app.go('book', {}, { from: { view: 'title', params: {} } }); } }),
   );
   const grown = gumdrop({ role: 'cocoa', shape: 'round', label: 'Grown-ups', icon: 'question', test: 'grownups', at: rects.grown, size: 'small', onPress: () => openGrown() });
   grown.classList.add('gd-tiny');

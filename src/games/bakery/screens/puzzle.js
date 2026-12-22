@@ -9,6 +9,7 @@ import { CAST } from '../../../cast.js';
 import { afterPuzzle, chapterPuzzles, setStory } from '../flow.js';
 import { Actor } from '../art/actors.js';
 import { reducedMotion } from '../art/fx.js';
+import { sizeOf } from '../art/people.js';
 
 const UNIQUE = new Set(['1.1', '1.3', '2.4', '4.1', '5.1', '5.2', '5.3']);
 const NAMES = Object.fromEntries(Object.values(CAST).map((c) => [c.id, c.name]));
@@ -68,7 +69,10 @@ export async function open(app, host, params) {
   const a = scene.anchors;
   // a board that covers the room leaves no one to see, so the neighbours stay out (Audrey's portrait is in the ribbon row)
   (FULL.has(P0.type) ? [] : peopleFor(P0.ch, a, L)).forEach((p) => {
-    const act = new Actor({ kind: 'person', id: p.id, h: p.h, pose: p.pose });
+    // never taller than the room under the ribbon row: a head must not poke up behind it
+    const room = p.at[1] - (L.ribbon.y + L.ribbon.h + 8);
+    const hFit = Math.min(p.h, room / (0.97 * sizeOf(p.id)));
+    const act = new Actor({ kind: 'person', id: p.id, h: hFit, pose: p.pose });
     scene.cast.add(p.key, act, p.at[0], p.at[1]);
     if (p.cutAt != null) act.el.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(p.at[1] + act.hh * 0.08 - p.cutAt))}px 0)`;
   });

@@ -16,12 +16,15 @@ export const PICS = {
 
 function cardSvg(card, w, h) {
   let s = `<rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="#E8F3FF" stroke="${PAL.pink[1]}" stroke-width="5"/>`;
-  s += `<rect x="9" y="9" width="${w - 18}" height="${h * 0.45}" rx="10" fill="${PAL.snow[0]}"/>`;
-  s += `<g transform="translate(${(w - 60) / 2} ${h * 0.1})">${PICS[card.id] || ''}</g>`;
-  // the label wraps onto two lines
+  s += `<rect x="9" y="9" width="${w - 18}" height="${h * (h < 104 ? 0.38 : 0.45)}" rx="10" fill="${PAL.snow[0]}"/>`;
+  const compact = h < 104;
+  s += `<g transform="translate(${compact ? (w - 60 * 0.62) / 2 : (w - 60) / 2} ${compact ? 8 : h * 0.1}) scale(${compact ? 0.62 : 1})">${PICS[card.id] || ''}</g>`;
+  // the label wraps onto two lines; the type shrinks (never below 15 px) until the longest line fits with room to spare
   const words = card.label.split(' ');
-  const lines = words.length > 2 ? [words.slice(0, 2).join(' '), words.slice(2).join(' ')] : words.length === 2 && card.label.length > 11 ? words : [card.label];
-  lines.forEach((l, i) => { s += `<text x="${w / 2}" y="${h * 0.7 + i * 22}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${l.length > 11 ? 17 : 20}" fill="#3E2014">${l}</text>`; });
+  const lines = words.length > 2 ? [words.slice(0, 2).join(' '), words.slice(2).join(' ')] : words.length === 2 && card.label.length > 9 ? words : [card.label];
+  const longest = Math.max(...lines.map((l) => l.length));
+  const fs = Math.max(15, Math.min(20, (w - 16) / (longest * 0.6)));
+  lines.forEach((l, i) => { s += `<text x="${w / 2}" y="${(compact ? h * 0.66 : h * 0.7) + i * (fs + 3)}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${fs.toFixed(1)}" fill="#3E2014">${l}</text>`; });
   s += hi(w * 0.2, 16, 12, 3, 0);
   return svg(w, h, s);
 }
@@ -52,36 +55,42 @@ export function mount(host, ctx) {
   installDefs();
   const d = ctx.data;
   const { w: W, h: H } = ctx.area;
-  const land = W >= H * 1.3;
   host.innerHTML = '';
   const back = document.createElement('div');
   back.className = 'layer';
   const front = document.createElement('div');
   front.className = 'layer';
   host.append(back, front);
-  const cw = Math.min(96, (W - 6 * 8) / 7 - 4);
-  const ch = Math.min(120, H * 0.36);
-  const gap = 8;
-  const stripW = 7 * (cw + gap) - gap;
-  const bowlW = land ? 150 : 140;
-  const bowlH = land ? Math.min(130, ch + 6) : 120;
+  const gap = 6;
+  const bowlW = 150;
+  // three arrangements: bowl beside the strip (wide), bowl above one row of seven (tall), or two rows of 4 and 3 (phone)
+  const cwWide = Math.min(100, (W - bowlW - 24 - 6 * gap - 16) / 7);
+  const cwOne = Math.min(100, (W - 6 * gap - 16) / 7);
+  const mode = cwWide >= 84 && W >= H * 1.3 ? 'wide' : cwOne >= 84 ? 'one' : 'two';
+  const cols = mode === 'two' ? 4 : 7;
+  const rows = mode === 'two' ? 2 : 1;
+  const cw = mode === 'wide' ? cwWide : mode === 'one' ? cwOne : Math.min(100, (W - 3 * gap - 16) / 4);
+  const ch = Math.min(mode === 'two' ? 100 : 120, mode === 'two' ? (H - 110 - 4 * gap - 52) / 4 : H * 0.36);
+  const stripW = cols * (cw + gap) - gap;
+  const bowlH = mode === 'wide' ? Math.min(130, ch + 6) : mode === 'one' ? 120 : 96;
+  const bw2 = mode === 'two' ? 120 : bowlW;
   const geo = {};
-  if (land) {
-    geo.bowl = { x: 4, y: 6, w: bowlW, h: bowlH };
-    geo.stripX = bowlW + 24 + Math.max(0, (W - bowlW - 24 - stripW) / 2);
+  const blockH = rows * (ch + gap) - gap;
+  if (mode === 'wide') {
+    geo.bowl = { x: 4, y: 6, w: bw2, h: bowlH };
+    geo.stripX = bw2 + 24 + Math.max(0, (W - bw2 - 24 - stripW) / 2);
     geo.stripY = 10;
-    geo.trayY = H - ch - 14;
   } else {
-    geo.bowl = { x: W / 2 - bowlW / 2, y: 2, w: bowlW, h: bowlH };
+    geo.bowl = { x: W / 2 - bw2 / 2, y: 2, w: bw2, h: bowlH };
     geo.stripX = (W - stripW) / 2;
-    geo.stripY = bowlH + 12;
-    geo.trayY = H - ch - 4;
+    geo.stripY = bowlH + 14;
   }
-  geo.strip = { x: geo.stripX - 8, y: geo.stripY - 8, w: stripW + 16, h: ch + 16 };
-  geo.trayX = (W - (7 * (cw + 14) - 14)) / 2;
-  geo.tray = { x: 0, y: geo.trayY - 10, w: W, h: ch + 20 };
-  const slot = (i) => ({ x: geo.stripX + i * (cw + gap), y: geo.stripY, w: cw, h: ch });
-  const trayHome = (k) => ({ x: geo.trayX + k * (cw + 14), y: geo.trayY, w: cw, h: ch });
+  geo.trayY = H - blockH - 6;
+  geo.strip = { x: geo.stripX - 8, y: geo.stripY - 8, w: stripW + 16, h: blockH + 16 };
+  geo.trayX = (W - stripW) / 2;
+  geo.tray = { x: 0, y: geo.trayY - 10, w: W, h: blockH + 20 };
+  const slot = (i) => ({ x: geo.stripX + (i % cols) * (cw + gap), y: geo.stripY + Math.floor(i / cols) * (ch + gap), w: cw, h: ch });
+  const trayHome = (k) => ({ x: geo.trayX + (k % cols) * (cw + gap), y: geo.trayY + Math.floor(k / cols) * (ch + gap), w: cw, h: ch });
   let tipBubble = null;
 
   function render(s) {
@@ -95,17 +104,17 @@ export function mount(host, ctx) {
     stripEl.setAttribute('role', 'button');
     stripEl.tabIndex = 0;
     stripEl.setAttribute('aria-label', 'Recipe strip');
-    Object.assign(stripEl.style, { left: `${geo.strip.x}px`, top: `${geo.strip.y}px`, width: `${geo.strip.w}px`, height: `${geo.strip.h}px`, borderRadius: '20px', background: 'rgba(20,36,79,.55)', border: '3px solid rgba(232,243,255,.55)', pointerEvents: 'auto' });
+    Object.assign(stripEl.style, { left: `${geo.strip.x}px`, top: `${geo.strip.y}px`, width: `${geo.strip.w}px`, height: `${geo.strip.h}px`, borderRadius: '20px', background: 'linear-gradient(#5A2A3C,#3A1B2C)', border: '3px solid rgba(255,200,215,.4)', boxShadow: 'inset 0 4px 10px rgba(0,0,0,.35)', pointerEvents: 'auto' });
     let inner = '';
     for (let i = 0; i < 7; i++) {
       const r = slot(i);
-      inner += `<div style="position:absolute;left:${r.x - geo.strip.x}px;top:${r.y - geo.strip.y}px;width:${r.w}px;height:${r.h}px;border-radius:14px;border:3px dashed rgba(232,243,255,.4);display:grid;place-items:center;font:700 26px Andika;color:rgba(232,243,255,.45)">${i + 1}</div>`;
+      inner += `<div style="position:absolute;left:${r.x - geo.strip.x}px;top:${r.y - geo.strip.y}px;width:${r.w}px;height:${r.h}px;border-radius:14px;border:3px dashed rgba(255,208,226,.5);display:grid;place-items:center;font:700 30px Andika;color:rgba(255,208,226,.6)">${i + 1}</div>`;
     }
     stripEl.innerHTML = inner;
     const trayEl = document.createElement('div');
     trayEl.dataset.target = 'tray';
     trayEl.className = 'tgt';
-    Object.assign(trayEl.style, { left: `${geo.tray.x}px`, top: `${geo.tray.y}px`, width: `${geo.tray.w}px`, height: `${geo.tray.h}px`, pointerEvents: 'none' });
+    Object.assign(trayEl.style, { left: `${geo.tray.x}px`, top: `${geo.tray.y}px`, width: `${geo.tray.w}px`, height: `${geo.tray.h}px`, pointerEvents: 'none', borderRadius: '20px', background: 'linear-gradient(rgba(122,70,50,.0), rgba(60,30,20,.55))' });
     const bowlEl = document.createElement('div');
     bowlEl.className = 'tgt';
     bowlEl.dataset.test = 'bowl';

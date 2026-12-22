@@ -4,7 +4,7 @@ import { PAL } from '../art/palette.js';
 import { createDnd, within, center, asPiece } from './dnd.js';
 import { bowlState } from '../rules/shelves.js';
 
-const SPOTS_L = { stovetop: [0.12, 0.2], bystove: [0.26, 0.5], middle: [0.46, 0.3], table: [0.62, 0.66], window: [0.8, 0.3], larder: [0.91, 0.66] };
+const SPOTS_L = { stovetop: [0.12, 0.2], bystove: [0.26, 0.5], middle: [0.46, 0.3], table: [0.62, 0.58], window: [0.8, 0.3], larder: [0.86, 0.58] };
 const SPOTS_P = { stovetop: [0.2, 0.15], bystove: [0.2, 0.36], middle: [0.62, 0.2], table: [0.62, 0.42], window: [0.82, 0.62], larder: [0.2, 0.62] };
 const KIND = { bread: 'bread', buns: 'buns', slow: 'slow', pastry: 'pastry' };
 
@@ -33,9 +33,12 @@ function bowlArt(id, state, w = 110, h = 96) {
   return svg(w, h, s);
 }
 
+/** A glass thermometer on the wall: the number sits on a pill at the top, clear of the shelf below. */
 function thermo(T, h = 70) {
   const f = Math.max(0.06, Math.min(1, T / 60));
-  return svg(46, h + 22, `<rect x="16" y="4" width="14" height="${h}" rx="7" fill="#E8F3FF" fill-opacity=".35" stroke="#E8F3FF" stroke-width="2.4"/><rect x="20" y="${4 + h * (1 - f)}" width="6" height="${h * f}" rx="3" fill="#D81E4B"/><circle cx="23" cy="${h + 4}" r="9" fill="#D81E4B" stroke="#E8F3FF" stroke-width="2.4"/><text x="23" y="${h + 22}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="16" fill="#E8F3FF">${T}</text>`);
+  const top = 30;
+  const warm = T >= 36 ? '#D81E4B' : T >= 22 ? '#FF9E3F' : '#5E8FE0';
+  return svg(58, h + top + 30, `<rect x="2" y="1" width="54" height="26" rx="13" fill="#E8F3FF" stroke="#7FA6DE" stroke-width="2"/><text x="29" y="21" text-anchor="middle" font-family="Andika" font-weight="700" font-size="20" fill="#25407E">${T}</text><rect x="21" y="${top}" width="16" height="${h}" rx="8" fill="#E8F3FF" fill-opacity=".28" stroke="#E8F3FF" stroke-width="2.6"/><rect x="25.5" y="${top + 3 + (h - 6) * (1 - f)}" width="7" height="${(h - 6) * f + 6}" rx="3.5" fill="${warm}"/><circle cx="29" cy="${top + h + 7}" r="11" fill="${warm}" stroke="#E8F3FF" stroke-width="2.6"/><ellipse cx="25.5" cy="${top + h + 3}" rx="3.4" ry="2.2" fill="#fff" fill-opacity=".85"/><ellipse cx="25" cy="${top + 10}" rx="2" ry="6" fill="#fff" fill-opacity=".5"/>`);
 }
 
 export function mount(host, ctx) {
@@ -63,20 +66,51 @@ export function mount(host, ctx) {
   // the drawn wall: planks, the stove with a fire, a frosty window
   wall.innerHTML = '';
   const bgSvg = (() => {
-    let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="#2A1710"/>`;
-    for (let i = 0; i < Math.floor(W / 70); i++) s += `<rect x="${i * 70 + 2}" y="2" width="66" height="${H - 4}" rx="4" fill="${i % 2 ? '#3E2014' : '#4A281A'}"/>`;
-    // the stove
-    const sx = W * (land ? 0.02 : 0.02);
-    const sy = H * (land ? 0.3 : 0.18);
-    const sw = land ? W * 0.18 : W * 0.3;
-    const sh = H * (land ? 0.5 : 0.3);
-    s += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="12" fill="${fill('cocoa')}"/><rect x="${sx + sw * 0.15}" y="${sy + sh * 0.35}" width="${sw * 0.7}" height="${sh * 0.5}" rx="10" fill="#22100A"/><path d="M${sx + sw * 0.5} ${sy + sh * 0.82} C${sx + sw * 0.3} ${sy + sh * 0.7} ${sx + sw * 0.45} ${sy + sh * 0.55} ${sx + sw * 0.5} ${sy + sh * 0.42} C${sx + sw * 0.6} ${sy + sh * 0.55} ${sx + sw * 0.7} ${sy + sh * 0.7} ${sx + sw * 0.5} ${sy + sh * 0.82} Z" fill="#FF9E3F"/><path d="M${sx + sw * 0.5} ${sy + sh * 0.82} C${sx + sw * 0.44} ${sy + sh * 0.74} ${sx + sw * 0.5} ${sy + sh * 0.66} ${sx + sw * 0.5} ${sy + sh * 0.6} C${sx + sw * 0.56} ${sy + sh * 0.68} ${sx + sw * 0.58} ${sy + sh * 0.76} ${sx + sw * 0.5} ${sy + sh * 0.82} Z" fill="#FFE3A8"/>`;
-    // a frosty window above the window spot
+    const sx = W * 0.02;
+    const sy = H * (land ? 0.24 : 0.16);
+    const sw = land ? W * 0.17 : W * 0.3;
+    const sh = H * (land ? 0.5 : 0.32);
     const wp = spot.window;
-    s += `<rect x="${wp.x - 70}" y="${wp.y - 150}" width="140" height="120" rx="12" fill="#14244F" stroke="${PAL.mint[1]}" stroke-width="8"/><path d="M${wp.x - 70} ${wp.y - 100} H${wp.x + 70} M${wp.x} ${wp.y - 150} V${wp.y - 30}" stroke="${PAL.mint[1]}" stroke-width="5"/><path d="M${wp.x - 66} ${wp.y - 34} l24 -26 M${wp.x + 66} ${wp.y - 34} l-24 -26" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`;
-    // the larder door
     const lp = spot.larder;
-    s += `<rect x="${lp.x - 56}" y="${lp.y - 166}" width="112" height="148" rx="10" fill="${lin('cocoa')}"/><circle cx="${lp.x + 36}" cy="${lp.y - 92}" r="6" fill="${PAL.gold[1]}"/>`;
+    const heat = { x: sx + sw / 2, y: sy + sh * 0.6 };
+    let s = `<defs>
+      <linearGradient id="sw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2236"/><stop offset="1" stop-color="#2B1224"/></linearGradient>
+      <pattern id="sw-pat" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M26 5 L47 26 L26 47 L5 26 Z" fill="none" stroke="#FFC46B" stroke-opacity=".1" stroke-width="2"/><circle cx="26" cy="26" r="3" fill="#FFC46B" fill-opacity=".12"/></pattern>
+      <radialGradient id="sw-warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF9E3F" stop-opacity=".55"/><stop offset=".55" stop-color="#FF7A2A" stop-opacity=".16"/><stop offset="1" stop-color="#FF7A2A" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sw-cold" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7FA6DE" stop-opacity=".4"/><stop offset="1" stop-color="#7FA6DE" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sw-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3470"/><stop offset="1" stop-color="#6C8FD0"/></linearGradient>
+      <linearGradient id="sw-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C96A45"/><stop offset="1" stop-color="#8E3F2A"/></linearGradient>
+      <linearGradient id="sw-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9791E"/><stop offset=".4" stop-color="#FFE3A8"/><stop offset="1" stop-color="#B9791E"/></linearGradient>
+    </defs>`;
+    s += `<rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="url(#sw-wall)"/><rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="url(#sw-pat)"/>`;
+    // mint tiles behind the stove, as in the rest of the kitchen
+    s += `<g opacity=".85">`;
+    for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < Math.ceil((sw + 36) / 34); tx++) s += `<rect x="${sx - 18 + tx * 34}" y="${sy - 12 + ty * 34}" width="32" height="32" rx="4" fill="${(tx + ty) % 2 ? '#2FB38F' : '#7BE0BC'}" fill-opacity=".55"/>`;
+    s += '</g>';
+    // the stove: a brick body, an iron door with a glowing window, a chimney pipe
+    s += `<rect x="${sx + sw * 0.4}" y="${-6}" width="${sw * 0.2}" height="${sy + 6}" fill="#2A1A22"/><rect x="${sx + sw * 0.37}" y="${sy - 14}" width="${sw * 0.26}" height="14" rx="4" fill="#3E2A34"/>`;
+    s += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="14" fill="url(#sw-brick)" stroke="#5A2412" stroke-width="3"/>`;
+    s += `<g stroke="#F0CDB0" stroke-opacity=".4" stroke-width="2">`;
+    for (let ry = sy + 16; ry < sy + sh - 4; ry += 18) s += `<line x1="${sx + 4}" x2="${sx + sw - 4}" y1="${ry}" y2="${ry}"/>`;
+    for (let ry = sy, k2 = 0; ry < sy + sh - 10; ry += 18, k2++) for (let bx = sx + 6 + (k2 % 2) * 22; bx < sx + sw - 4; bx += 44) s += `<line x1="${bx}" x2="${bx}" y1="${ry}" y2="${ry + 18}"/>`;
+    s += '</g>';
+    const dx = sx + sw * 0.14;
+    const dy = sy + sh * 0.36;
+    const dw = sw * 0.72;
+    const dh = sh * 0.52;
+    s += `<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="14" fill="#22100A" stroke="#3E3038" stroke-width="5"/>`;
+    s += `<path d="M${dx + dw * 0.5} ${dy + dh * 0.9} C${dx + dw * 0.18} ${dy + dh * 0.76} ${dx + dw * 0.4} ${dy + dh * 0.5} ${dx + dw * 0.5} ${dy + dh * 0.2} C${dx + dw * 0.62} ${dy + dh * 0.5} ${dx + dw * 0.82} ${dy + dh * 0.76} ${dx + dw * 0.5} ${dy + dh * 0.9} Z" fill="#FF9E3F"/><path d="M${dx + dw * 0.5} ${dy + dh * 0.9} C${dx + dw * 0.4} ${dy + dh * 0.78} ${dx + dw * 0.5} ${dy + dh * 0.66} ${dx + dw * 0.5} ${dy + dh * 0.5} C${dx + dw * 0.6} ${dy + dh * 0.66} ${dx + dw * 0.62} ${dy + dh * 0.78} ${dx + dw * 0.5} ${dy + dh * 0.9} Z" fill="#FFE3A8"/>`;
+    s += `<circle cx="${dx + dw - 8}" cy="${dy - 12}" r="6" fill="url(#sw-brass)"/>`;
+    // warm and cold air
+    s += `<ellipse cx="${heat.x + sw * 0.5}" cy="${heat.y - sh * 0.1}" rx="${W * 0.3}" ry="${H * 0.36}" fill="url(#sw-warm)"/>`;
+    s += `<ellipse cx="${wp.x}" cy="${wp.y - 90}" rx="${W * 0.16}" ry="${H * 0.26}" fill="url(#sw-cold)"/>`;
+    s += `<ellipse cx="${lp.x}" cy="${lp.y - 90}" rx="${W * 0.12}" ry="${H * 0.22}" fill="url(#sw-cold)" opacity=".7"/>`;
+    // a frosty window above the window spot
+    s += `<rect x="${wp.x - 70}" y="${wp.y - 160}" width="140" height="124" rx="12" fill="url(#sw-glass)" stroke="${PAL.mint[1]}" stroke-width="8"/><path d="M${wp.x - 70} ${wp.y - 98} H${wp.x + 70} M${wp.x} ${wp.y - 160} V${wp.y - 36}" stroke="${PAL.mint[1]}" stroke-width="5"/><circle cx="${wp.x + 36}" cy="${wp.y - 130}" r="9" fill="#E8F3FF"/><path d="M${wp.x - 66} ${wp.y - 40} l24 -26 M${wp.x + 66} ${wp.y - 40} l-24 -26 M${wp.x - 66} ${wp.y - 156} l20 18" stroke="#fff" stroke-opacity=".7" stroke-width="2.4"/>`;
+    // the cool larder door with panels and a brass knob
+    s += `<rect x="${lp.x - 58}" y="${lp.y - 176}" width="116" height="158" rx="12" fill="${lin('cocoa')}" stroke="#22100A" stroke-width="3"/><rect x="${lp.x - 42}" y="${lp.y - 160}" width="84" height="54" rx="8" fill="none" stroke="#A86A45" stroke-opacity=".6" stroke-width="3"/><rect x="${lp.x - 42}" y="${lp.y - 96}" width="84" height="64" rx="8" fill="none" stroke="#A86A45" stroke-opacity=".6" stroke-width="3"/><circle cx="${lp.x + 34}" cy="${lp.y - 96}" r="7" fill="url(#sw-brass)"/>`;
+    // the floor boards under the tray
+    s += `<rect x="0" y="${H - bh - 52}" width="${W}" height="${bh + 52}" rx="26" fill="#1E0C16" fill-opacity=".6"/>`;
     return svg(W, H, s);
   })();
   wall.innerHTML = bgSvg;
@@ -91,12 +125,12 @@ export function mount(host, ctx) {
     sp.setAttribute('role', 'button');
     sp.setAttribute('aria-label', `${sl.label}, ${sl.temp} degrees`);
     const wd = 150;
-    Object.assign(sp.style, { left: `${p.x - wd / 2}px`, top: `${p.y - 4}px`, width: `${wd}px`, height: '80px', pointerEvents: 'auto' });
-    sp.innerHTML = svg(wd, 80, `<rect x="4" y="2" width="${wd - 8}" height="16" rx="6" fill="${lin('cocoa')}"/><rect x="4" y="2" width="${wd - 8}" height="5" rx="3" fill="#fff" fill-opacity=".3"/><text x="${wd / 2}" y="48" text-anchor="middle" font-family="Andika" font-weight="700" font-size="18" fill="#E8F3FF">${sl.label}</text>`);
+    Object.assign(sp.style, { left: `${p.x - wd / 2}px`, top: `${p.y - 4}px`, width: `${wd}px`, height: '86px', pointerEvents: 'auto' });
+    sp.innerHTML = svg(wd, 86, `<path d="M20 20 l0 22 l22 -22 Z M${wd - 20} 20 l0 22 l-22 -22 Z" fill="#5E3419"/><rect x="2" y="4" width="${wd - 4}" height="18" rx="7" fill="${lin('cocoa')}"/><rect x="2" y="4" width="${wd - 4}" height="6" rx="3" fill="#E1A56B" fill-opacity=".75"/><rect x="6" y="20" width="${wd - 12}" height="4" rx="2" fill="#000" fill-opacity=".25"/><rect x="10" y="48" width="${wd - 20}" height="30" rx="10" fill="url(#sw-brass)" stroke="#8A5A12" stroke-width="2"/><text x="${wd / 2}" y="69" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${sl.label.length > 15 ? 15 : 17}" fill="#4A2008">${sl.label}</text>`);
     back.append(sp);
     const th = document.createElement('div');
-    th.style.cssText = `position:absolute;left:${p.x + wd / 2 - 8}px;top:${p.y - 78}px;pointer-events:none`;
-    th.innerHTML = thermo(sl.temp, 56);
+    th.style.cssText = `position:absolute;left:${Math.min(p.x + wd / 2 - 6, W - 62)}px;top:${p.y - 114}px;pointer-events:none`;
+    th.innerHTML = thermo(sl.temp, 46);
     back.append(th);
   });
   const trayEl = document.createElement('div');

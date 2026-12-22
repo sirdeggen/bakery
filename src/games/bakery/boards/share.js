@@ -74,6 +74,7 @@ export function mount(host, ctx) {
   const d = ctx.data;
   const { w: W, h: H } = ctx.area;
   const land = W >= H * 1.2;
+  const tiny = W < 500;
   host.innerHTML = '';
   const back = document.createElement('div');
   back.className = 'layer';
@@ -85,8 +86,8 @@ export function mount(host, ctx) {
   const nItems = d.items.length;
   const nPlates = d.plates.length;
   // regions
-  const board = land ? { x: 6, y: 6, w: W * 0.56, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * 0.48 };
-  const plateReg = land ? { x: W * 0.58, y: 6, w: W * 0.41, h: H - 12 } : { x: 6, y: H * 0.5, w: W - 12, h: H * 0.5 - 6 };
+  const board = land ? { x: 6, y: 6, w: W * 0.56, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * (tiny ? 0.38 : 0.48) };
+  const plateReg = land ? { x: W * 0.58, y: 6, w: W * 0.41, h: H - 12 } : { x: 6, y: H * (tiny ? 0.4 : 0.5), w: W - 12, h: H * (tiny ? 0.6 : 0.5) - 6 };
   const geo = { items: [], plates: [] };
   const round = d.items.map((k) => ROUND.has(k));
   // item layout
@@ -107,12 +108,13 @@ export function mount(host, ctx) {
   const rowsN = Math.ceil(nPlates / cols);
   const cw = plateReg.w / cols;
   const ch = plateReg.h / rowsN;
-  const faceS = Math.min(46, cw * 0.3);
-  const pr = Math.max(34, Math.min(cw * 0.4, (ch - 184) / 1.6, 72));
+  // on a phone the balance dial and the name under it are dropped: the pan itself tips, the face above says whose it is
+  const faceS = tiny ? Math.min(40, cw * 0.4, ch * 0.24) : Math.min(46, cw * 0.3);
+  const pr = tiny ? Math.max(26, Math.min(cw * 0.4, (ch - faceS - 56) / 1.6, 72)) : Math.max(34, Math.min(cw * 0.4, (ch - 184) / 1.6, 72));
   d.plates.forEach((_, k) => {
     const c = k % cols; const r = Math.floor(k / cols);
     const top = plateReg.y + ch * r + 6;
-    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + 34 + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
+    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + (tiny ? 12 : 34) + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
   });
   const knife = { x: land ? board.x + 10 : board.x + 10, y: board.y + board.h - 62, w: 170, h: 62 };
   let sideways = false;
@@ -182,16 +184,16 @@ export function mount(host, ctx) {
       let g = '';
       // dial: a half-moon with a gold sweet spot
       const dcx = pl.cx; const dcy = pl.cy + R * 0.62 + 22 + 40;
-      g += `<path d="M${dcx - 34} ${dcy} A34 34 0 0 1 ${dcx + 34} ${dcy} Z" fill="#14244F" stroke="#E8F3FF" stroke-width="2.5"/>`;
-      g += `<path d="M${dcx - 8} ${dcy - 32} A34 34 0 0 1 ${dcx + 8} ${dcy - 32}" fill="none" stroke="${PAL.gold[1]}" stroke-width="7" stroke-linecap="round" transform="translate(0 0)"/>`;
-      g += `<line x1="${dcx}" y1="${dcy}" x2="${dcx + Math.sin(ang * DEG) * 30}" y2="${dcy - Math.cos(ang * DEG) * 30}" stroke="${level ? PAL.gold[0] : '#E8F3FF'}" stroke-width="4" stroke-linecap="round"/><circle cx="${dcx}" cy="${dcy}" r="5" fill="${PAL.gold[1]}"/>`;
+      if (!tiny) g += `<path d="M${dcx - 34} ${dcy} A34 34 0 0 1 ${dcx + 34} ${dcy} Z" fill="#14244F" stroke="#E8F3FF" stroke-width="2.5"/>`;
+      if (!tiny) g += `<path d="M${dcx - 8} ${dcy - 32} A34 34 0 0 1 ${dcx + 8} ${dcy - 32}" fill="none" stroke="${PAL.gold[1]}" stroke-width="7" stroke-linecap="round" transform="translate(0 0)"/>`;
+      if (!tiny) g += `<line x1="${dcx}" y1="${dcy}" x2="${dcx + Math.sin(ang * DEG) * 30}" y2="${dcy - Math.cos(ang * DEG) * 30}" stroke="${level ? PAL.gold[0] : '#E8F3FF'}" stroke-width="4" stroke-linecap="round"/><circle cx="${dcx}" cy="${dcy}" r="5" fill="${PAL.gold[1]}"/>`;
       // pan on its stalk
       g += `<rect x="${pl.cx - 5}" y="${pl.cy + R * 0.62 + dy}" width="10" height="${22 + 8 - dy}" fill="${PAL.gold[2]}"/>`;
       g += `<ellipse cx="${pl.cx}" cy="${pl.cy + R * 0.62 + dy}" rx="${R * 1.1}" ry="${R * 0.3}" fill="${fill('gold')}"/>`;
       // the plate
       g += `<ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R}" ry="${R * 0.78}" fill="${PAL.mint[1]}"/><ellipse cx="${pl.cx}" cy="${pl.cy + dy - 2}" rx="${R * 0.88}" ry="${R * 0.66}" fill="#E8F3FF"/><ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R * 0.62}" ry="${R * 0.44}" fill="#fff" fill-opacity=".6"/>`;
       if (level) g += `<ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R * 1.12}" ry="${R * 0.88}" fill="none" stroke="${PAL.gold[1]}" stroke-width="5"/>`;
-      g += `<text x="${pl.cx}" y="${dcy + 24}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="#E8F3FF">${CAST[d.plates[k]].name}</text>`;
+      if (!tiny) g += `<text x="${pl.cx}" y="${dcy + 24}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="#E8F3FF">${CAST[d.plates[k]].name}</text>`;
       const el = document.createElement('div');
       el.className = 'tgt plate';
       el.dataset.test = `plate-${k}`;
@@ -209,8 +211,8 @@ export function mount(host, ctx) {
       fc.style.cssText = `position:absolute;left:${pl.face.x}px;top:${pl.face.y}px;width:${fs}px;height:${fs}px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFE3A8,#FF9E3F);pointer-events:none`;
       const gg = fc.getContext('2d');
       gg.scale(2, 2);
-      const HH = fs * 2.35;
-      gg.translate(fs / 2, fs * 0.98 + HH * 0.74);
+      const HH = fs * 2.2;
+      gg.translate(fs / 2, fs * 0.5 + HH * 0.736);
       drawFigure(gg, d.plates[k], poseState('idle', 0), HH, { shadow: false });
       back.append(fc);
     });
@@ -371,14 +373,14 @@ export function mount(host, ctx) {
   // the Sideways tool for the layered cake
   let sideBtn = null;
   if (ctx.dock && d.items.includes('cake')) {
-    sideBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Sideways', icon: 'sideways', test: 'sideways', at: { x: 0, y: 4, w: 210, h: 72 }, onPress: () => { sideways = !sideways; sideBtn.classList.toggle('on', sideways); sideBtn.setAttribute('aria-pressed', String(sideways)); ctx.bump(); } });
+    sideBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Sideways', icon: 'sideways', test: 'sideways', at: { x: 0, y: 4, w: tiny ? 156 : 210, h: 72 }, onPress: () => { sideways = !sideways; sideBtn.classList.toggle('on', sideways); sideBtn.setAttribute('aria-pressed', String(sideways)); ctx.bump(); } });
     sideBtn.setAttribute('aria-pressed', 'false');
     ctx.dock.append(sideBtn);
     // three little knives show how many cuts are left
     const kl = document.createElement('div');
     kl.className = 'knives-left';
     kl.dataset.test = 'cuts-left';
-    kl.style.cssText = 'position:absolute;left:230px;top:14px;display:flex;gap:8px;align-items:center';
+    kl.style.cssText = `position:absolute;left:${tiny ? 164 : 230}px;top:14px;display:flex;gap:${tiny ? 3 : 8}px;align-items:center`;
     ctx.dock.append(kl);
     var knivesEl = kl;
   }
@@ -386,7 +388,7 @@ export function mount(host, ctx) {
     if (!knivesEl) return;
     const left = strokesLeft(d, s);
     knivesEl.setAttribute('aria-label', `${left} cuts left`);
-    knivesEl.innerHTML = '<span class="kl-lab">Cuts</span>' + Array.from({ length: d.strokes }, (_, i) => `<svg viewBox="0 0 60 30" width="52" height="26" aria-hidden="true"><path d="M3 15 L40 6 Q54 8 58 15 Q54 22 40 24 L3 18 Z" fill="${i < left ? '#E8F3FF' : 'none'}" stroke="#E8F3FF" stroke-width="2.5" stroke-opacity="${i < left ? 1 : 0.4}" /></svg>`).join('');
+    knivesEl.innerHTML = '<span class="kl-lab">Cuts</span>' + Array.from({ length: d.strokes }, (_, i) => `<svg viewBox="0 0 60 30" width="${tiny ? 34 : 52}" height="${tiny ? 17 : 26}" aria-hidden="true"><path d="M3 15 L40 6 Q54 8 58 15 Q54 22 40 24 L3 18 Z" fill="${i < left ? '#E8F3FF' : 'none'}" stroke="#E8F3FF" stroke-width="2.5" stroke-opacity="${i < left ? 1 : 0.4}" /></svg>`).join('');
   }
 
   const api = {

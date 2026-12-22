@@ -183,7 +183,7 @@ export function drawTitle(g, W, H, o = {}) {
   // the bakery
   const bw = land ? W * 0.47 : W * 0.88;
   const bx = land ? W * 0.495 : W * 0.06;
-  const base = land ? H * 0.725 : H * 0.7;
+  const base = land ? H * 0.725 : W < 600 ? H * 0.57 : H * 0.7;
   const anchors = bakeryFront(g, rnd, bx, base, bw, {
     wallH: land ? bw * 0.64 : bw * 0.36,
     roofH: land ? bw * 0.16 : bw * 0.08,

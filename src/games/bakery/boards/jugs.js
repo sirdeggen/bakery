@@ -176,11 +176,13 @@ export function mount(host, ctx) {
   // ---- geometry (host-local) ----
   const n = d.caps.length;
   if (closed) {
-    const sw = Math.min(150, (W * 0.9) / 3.4);
+    // three sacks side by side, narrowing; they scale down until the three and their gaps fit the board
+    const sw = Math.min(150, (W - 24 - 2 * 18) / 2.28);
     const widths = [sw, sw * 0.74, sw * 0.54];
-    const total = widths.reduce((a, b) => a + b, 0) + 3 * 50;
-    let x = (W - total) / 2 + 40;
-    geo.sacks = widths.map((w, i) => { const r = { x, y: Math.max(8, H - w * 1.42 - 52), w, h: w * 1.42 + 40 }; x += w + 56; return r; });
+    const sum = widths.reduce((a, b) => a + b, 0);
+    const gapS = Math.max(18, Math.min(56, (W - 24 - sum) / 2));
+    let x = (W - sum - 2 * gapS) / 2;
+    geo.sacks = widths.map((w, i) => { const r = { x, y: Math.max(8, H - w * 1.42 - 52), w, h: w * 1.42 + 40 }; x += w + gapS; return r; });
   } else {
     if (land) {
       geo.barrel = { x: W * 0.03, y: H * 0.1, w: Math.min(W * 0.22, H * 0.85 * 0.78), h: H * 0.86 };
