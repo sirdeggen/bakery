@@ -372,7 +372,7 @@ export async function open(app, host, params) {
       // describe the whole plan, but positions are for the board as it is now
       let sim = s;
       for (const act of plan) {
-        board.gestures(act, sim).forEach((g) => steps.push(g.abs ? g : { ...g, x: g.x + r.left, y: g.y + r.top, x2: g.x2 != null ? g.x2 + r.left : undefined, y2: g.y2 != null ? g.y2 + r.top : undefined }));
+        board.gestures(act, sim).forEach((g) => steps.push(g.abs ? g : { ...g, x: g.x + r.left, y: g.y + r.top, x2: g.x2 != null ? g.x2 + r.left : undefined, y2: g.y2 != null ? g.y2 + r.top : undefined, tapTo: g.tapTo ? { x: g.tapTo.x + r.left, y: g.tapTo.y + r.top } : undefined }));
         const res = applyAction(id, sim, act);
         if (res.ok) sim = res.s;
       }
