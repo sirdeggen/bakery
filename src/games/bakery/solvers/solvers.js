@@ -154,7 +154,7 @@ export function shareSolve(p) {
 }
 
 // ---- Tray: grid partition ----
-export function traySolve(p, limit = 100000) {
+export function traySolve(p, limit = 100000, keep = 3) {
   const { W, H, kids } = p; const area = (W * H) / kids; if (!Number.isInteger(area)) return { ok: false };
   const cher = new Set((p.cherries || []).map(([x, y]) => y * W + x));
   const used = Array(W * H).fill(false); let count = 0; const sols = []; const cur = [];
@@ -176,7 +176,7 @@ export function traySolve(p, limit = 100000) {
   const memo = new Map();
   const rec = () => {
     if (count >= limit) return; let s = used.indexOf(false);
-    if (s < 0) { count++; if (sols.length < 3) sols.push(cur.map((r) => r.slice())); return; }
+    if (s < 0) { count++; if (sols.length < keep) sols.push(cur.map((r) => r.slice())); return; }
     // cells smaller than s are used, so region must only use cells >= s (n > s-0 above ensures > start-0 = >= start+1 ... plus start)
     for (const r of regionsFrom(s)) { r.forEach((c) => (used[c] = true)); cur.push(r); rec(); cur.pop(); r.forEach((c) => (used[c] = false)); }
   };
@@ -190,7 +190,7 @@ export const SHAPES = {
   I4: [[0, 0], [1, 0], [2, 0], [3, 0]], O4: [[0, 0], [1, 0], [0, 1], [1, 1]], T4: [[0, 0], [1, 0], [2, 0], [1, 1]], L4: [[0, 0], [0, 1], [0, 2], [1, 2]], S4: [[1, 0], [2, 0], [0, 1], [1, 1]],
   P5: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], W5: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]], F5: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], U5: [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]], Z5: [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2]], Y5: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 1]], N5: [[0, 1], [1, 1], [1, 0], [2, 0], [3, 0]], V5: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], X5: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], T5: [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2]], L5: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], I5: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],
 };
-function orients(shape) {
+export function orients(shape) {
   const seen = new Map(); let cur = shape;
   for (let f = 0; f < 2; f++) { for (let r = 0; r < 4; r++) {
     const mx = Math.min(...cur.map((c) => c[0])), my = Math.min(...cur.map((c) => c[1]));
@@ -199,12 +199,12 @@ function orients(shape) {
   } cur = cur.map(([x, y]) => [-x, y]); }
   return [...seen.values()];
 }
-export function cuttersSolve(p, limit = 1e6) {
+export function cuttersSolve(p, limit = 1e6, keep = 4) {
   const { W, H } = p; const cells = Array(W * H).fill(false); let count = 0; const sols = []; const placed = [];
   const piecesLeft = p.pieces.slice(); const ors = {}; for (const id of new Set(p.pieces)) ors[id] = orients(SHAPES[id]);
   const rec = () => {
     if (count >= limit) return; const s = cells.indexOf(false);
-    if (s < 0) { count++; if (sols.length < 4) sols.push(placed.map((x) => ({ ...x }))); return; }
+    if (s < 0) { count++; if (sols.length < keep) sols.push(placed.map((x) => ({ ...x }))); return; }
     const sx = s % W, sy = (s / W) | 0; const tried = new Set();
     for (let i = 0; i < piecesLeft.length; i++) { const id = piecesLeft[i]; if (id === null || tried.has(id)) continue; tried.add(id);
       for (const o of ors[id]) { // anchor: first cell in row-major order of the oriented shape maps onto s
