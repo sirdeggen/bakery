@@ -40,7 +40,7 @@ function rodSvg(w, h, lane, label, icon) {
   s += `<rect x="2" y="${bot - 7}" width="${w - 4}" height="9" fill="#000" fill-opacity=".1"/>`;
   s += '</g>';
   s += icon;
-  s += `<text x="${w / 2 + 8}" y="${h * 0.62}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${Math.min(20, h * 0.3)}" fill="#fff" stroke="${k.ink}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${label}</text>`;
+  s += `<text x="${w / 2 + (w < 130 ? 14 : 8)}" y="${h * 0.62}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${Math.min(20, h * 0.3)}" fill="#fff" stroke="${k.ink}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${label}</text>`;
   return svg(w, h, s);
 }
 const iconFor = (lane, h) => {
@@ -84,7 +84,7 @@ export function mount(host, ctx) {
     return rowsOut.map((r) => r.list);
   })();
   const avail = H - headH - 18 - rackRows.length * 12;
-  const rowH = Math.max(64, Math.min(land ? 104 : 124, Math.floor(avail / (rows + rackRows.length))));
+  const rowH = Math.max(64, Math.min(land ? 118 : 140, Math.floor(avail / (rows + rackRows.length))));
   const gridH = headH + rows * rowH;
   const geo = { gx: 8 + labelW, gy: 4, laneRows: {}, rack: {} };
   let rcount = 0;
@@ -166,7 +166,7 @@ export function mount(host, ctx) {
     const bx = geo.gx + gw + 2;
     g += `<g transform="translate(${bx - 17} ${geo.gy - 1})"><path d="M17 -2 V6" stroke="#8A5A12" stroke-width="3"/><path d="M17 4 C5 6 3 20 0 30 H34 C31 20 29 6 17 4 Z" fill="url(#rw-brass)" stroke="#8A5A12" stroke-width="1.6"/><circle cx="17" cy="33" r="5" fill="#B9791E"/>${hi(10, 14, 3, 7, -10)}</g>`;
     // the rack below: a floury board
-    const rackH = H - rackTop - 10;
+    const rackH = Math.min(H - rackTop - 10, rackRows.length * (rowH + 4) + 22);
     if (rackH > 30) {
       g += `<rect x="10" y="${rackTop}" width="${W - 20}" height="${rackH}" rx="18" fill="url(#rw-wood)" opacity=".95"/>`;
       g += `<rect x="10" y="${rackTop}" width="${W - 20}" height="6" rx="3" fill="#E1A56B"/>`;

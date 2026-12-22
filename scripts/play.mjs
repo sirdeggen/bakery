@@ -1,7 +1,7 @@
 // The acceptance gate's play script (see docs/DESIGN.md 9.3). It plays with the real pointer through
 // window.__sparkleTest: begin, skip the opening, solve two puzzles, reload in the middle of a third, continue,
 // go back, and start over. It never taps Home (that leaves the page for the hub).
-export async function play({ page, shot, reload, assert, tap, drag }) {
+export async function play({ page, shot, reload, assert, tap, drag, viewport }) {
   const T = 12000;
   const st = () => page.evaluate(() => window.__sparkleTest.state());
   const ready = () => page.waitForFunction(() => window.__sparkleTest?.state().ready, null, { timeout: T });
@@ -18,6 +18,16 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     if (wait) await changed(beat);
   };
   const flushed = () => page.waitForFunction(() => window.__sparkleTest.state().save.flushed, null, { timeout: T });
+
+  // a control is covered when something else is the top element at its centre (a full-screen layer that eats taps)
+  const covered = (names) => page.evaluate((list) => list.map((n) => {
+    const t = window.__sparkleTest.target(n);
+    if (!t) return '';
+    const top = document.elementFromPoint(t.x, t.y);
+    const hit = top?.closest?.('[data-test]')?.dataset.test;
+    return hit === n ? '' : `${n} (under ${top ? `${top.tagName.toLowerCase()}.${String(top.className?.baseVal ?? top.className)}` : 'nothing'})`;
+  }).filter(Boolean), names);
+  const chromeFree = async (where) => { const bad = await covered(['home', 'sound', 'voice', 'back', 'next', 'hint']); assert(!bad.length, `${where}: covered controls: ${bad.join(', ')}`); };
 
   // solve the current puzzle by following next(), one gesture at a time
   async function solveCurrent(id, label) {
@@ -55,11 +65,28 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     await press('next');
   }
   assert((await st()).view === 'puzzle', 'the beats should lead to a puzzle');
+  await ready();
+  await page.waitForTimeout(500);
+  await chromeFree('the first puzzle');
   await solveCurrent('1.1');
   await page.waitForTimeout(450);
   await press('next');
   await solveCurrent('1.2');
   await shot('solved-two');
+  // turning the iPad after a solve keeps the solved board and its Next button
+  if (viewport) {
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
+    await page.waitForTimeout(900);
+    await ready();
+    const turned = await st();
+    assert(turned.puzzle?.id === '1.2' && turned.puzzle.solved, 'a solved puzzle should stay solved when the screen turns');
+    await page.waitForFunction(() => !!window.__sparkleTest.target('next'), null, { timeout: T });
+    await chromeFree('after turning');
+    await shot('solved-turned');
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(900);
+    await ready();
+  }
   await page.waitForFunction(() => !!window.__sparkleTest.target('next'), null, { timeout: T });
   await page.waitForTimeout(450);
   await press('next');
@@ -83,6 +110,14 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const label = await page.evaluate(() => document.querySelector('[data-test="continue"]').textContent);
   assert(/Chapter 1|Puzzle 1\.3/.test(label), `Continue should say where she was, got "${label}"`);
   await shot('title-continue');
+  // the window opened from the title: its controls work, and Back leaves it
+  await press('thewindow');
+  assert((await st()).view === 'window', 'The window button should open the window');
+  await chromeFree('the window');
+  await shot('window');
+  await press('back');
+  await ready();
+  assert((await st()).view === 'title', 'Back from the window should return to the title');
   await press('continue');
   await ready();
   const s3 = await st();
