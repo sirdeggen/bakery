@@ -9,11 +9,11 @@ export function createDnd(host, cfg) {
   const local = (e) => { const r = hostRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
   const setHeld = (el) => {
-    if (held && held.el !== el) { held.el.classList.remove('held'); cfg.onRelease?.(held.piece); }
-    if (el && (!held || held.el !== el)) { el.classList.add('held'); held = { el, piece: el.__piece }; cfg.onHold?.(held.piece); cfg.pick?.(); }
+    if (held && held.el !== el) { held.el.classList.remove('held'); cfg.onRelease?.(held.piece); cfg.bump?.(); }
+    if (el && (!held || held.el !== el)) { el.classList.add('held'); held = { el, piece: el.__piece }; cfg.onHold?.(held.piece); cfg.pick?.(); cfg.bump?.(); }
     if (!el) held = null;
   };
-  const clearHeld = () => { if (held) { held.el.classList.remove('held'); cfg.onRelease?.(held.piece); } held = null; };
+  const clearHeld = () => { if (held) { held.el.classList.remove('held'); cfg.onRelease?.(held.piece); cfg.bump?.(); } held = null; };
 
   function glide(el) {
     el.classList.remove('lifted', 'dragging');
@@ -101,6 +101,7 @@ export function createDnd(host, cfg) {
   return {
     clear: clearHeld,
     get held() { return held?.piece || null; },
+    holdWhere(fn) { const el = [...host.querySelectorAll('.pc')].find((x) => fn(x.__piece)); if (el) setHeld(el); },
     hold(piece) { const el = [...host.querySelectorAll('.pc')].find((x) => x.__piece === piece); if (el) setHeld(el); },
     destroy() { clearHeld(); },
   };

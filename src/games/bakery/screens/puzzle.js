@@ -72,6 +72,7 @@ export async function open(app, host, params) {
   if (dockNeeded) area.h = Math.min(area.h, L.area.y + L.area.h - area.y);
   const bhost = document.createElement('div');
   bhost.className = 'board';
+  if (['cutters', 'tray'].includes(P0.type)) bhost.classList.add('panel');
   place(bhost, area);
   ui.append(bhost);
   let dock = null;
@@ -124,6 +125,7 @@ export async function open(app, host, params) {
   const ctx = {
     id, data: P0.data, area, dock,
     state: () => s,
+    bump: () => app.bump(),
     score: app.score,
     app,
     tip: (g, k) => tipLine(g, k),

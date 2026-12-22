@@ -123,7 +123,7 @@ export function drawTitle(g, W, H, o = {}) {
     g.restore();
   });
   const starPts = stars(g, W, H, rnd, land ? 150 : 120, horizon * 0.9);
-  const moonPos = land ? { x: W * 0.14, y: H * 0.15, r: 66 * u } : { x: W * 0.2, y: H * 0.1, r: 58 * u };
+  const moonPos = land ? { x: W * 0.17, y: H * 0.2, r: 64 * u } : { x: W * 0.22, y: H * 0.115, r: 56 * u };
   moon(g, moonPos.x, moonPos.y, moonPos.r);
   hills(g, W, rnd, horizon + 10, HILL_LAYERS(), H);
 

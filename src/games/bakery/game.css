@@ -257,3 +257,20 @@
 
 .rest-bar .gd-lab { font-size: 27px; }
 .rest-bar .gd-lab small { font-size: 14px; }
+.veil > * { position: absolute; }
+.tipbubble { position: absolute; padding: 6px 14px; border-radius: 16px; background: var(--glass); border: 2px solid var(--glass-edge); font: 700 18px Andika, sans-serif; color: var(--snow-white); z-index: 45; pointer-events: none; animation: fadeout 1.4s linear forwards; }
+@keyframes fadeout { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.bowl-lab { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 15px Andika, sans-serif; color: var(--snow-white); text-shadow: 0 1px 2px #070D22; pointer-events: none; }
+.bowl-lab.on { color: var(--gold-light); }
+.pinch { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE3A8, #D98F3B); box-shadow: 0 0 10px rgba(255, 196, 107, .9); z-index: 46; pointer-events: none; }
+.board .wall { pointer-events: none; }
+.rimdot { border-radius: 50%; pointer-events: none; }
+.rimdot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #E8F3FF 60%, #9CB8E0); opacity: 0.35; box-shadow: 0 0 6px rgba(255,255,255,.4); transition: opacity 120ms; }
+.knife-held .rimdot::after { opacity: 1; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+.crumbs { position: absolute; width: 10px; height: 10px; border-radius: 50%; box-shadow: 18px -10px 0 #F4D9A3, -20px -6px 0 #F4D9A3, 6px 20px 0 #F4D9A3, -12px 18px 0 #E9C57F, 24px 12px 0 #E9C57F; pointer-events: none; z-index: 40; }
+.pc.wedge svg { overflow: visible; }
+.knives-left .kl-lab { font: 700 18px Andika, sans-serif; color: var(--snow-white); margin-right: 4px; }
+.gd.on { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.board.panel { border-radius: 28px; background: rgba(12, 22, 51, 0.5); border: 3px solid rgba(232, 243, 255, 0.35); }

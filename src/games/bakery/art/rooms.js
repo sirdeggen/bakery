@@ -487,7 +487,7 @@ export function drawC5(g, W, H, o = {}) {
   const horizon = land ? H * 0.38 : H * 0.28;
   skyFill(g, W, horizon + 30, kit.sky);
   stars(g, W, H, rnd, 170, horizon);
-  const mp = land ? { x: W * 0.8, y: H * 0.13, r: 58 } : { x: W * 0.78, y: H * 0.1, r: 52 };
+  const mp = land ? { x: W * 0.8, y: H * 0.2, r: 54 } : { x: W * 0.84, y: H * 0.235, r: 46 };
   moon(g, mp.x, mp.y, mp.r);
   hills(g, W, rnd, horizon + 8, [
     { top: '#3E67AE', bot: '#25407E', amp: 12, wl: 180, lift: 20, mist: '#5E86C8' },
@@ -660,7 +660,7 @@ export function drawWindow(g, W, H, o = {}) {
   const horizon = win.wallTop - H * 0.07;
   skyFill(g, W, horizon + 40, kit.sky);
   stars(g, W, H, rnd, 150, horizon);
-  const mp = land ? { x: W * 0.86, y: H * 0.13, r: 50 } : { x: W * 0.8, y: H * 0.1, r: 46 };
+  const mp = land ? { x: W * 0.74, y: H * 0.17, r: 46 } : { x: W * 0.82, y: H * 0.235, r: 44 };
   moon(g, mp.x, mp.y, mp.r);
   hills(g, W, rnd, horizon + 8, [
     { top: '#3E67AE', bot: '#25407E', amp: 12, wl: 190, lift: 22, mist: '#7FA6DE' },
