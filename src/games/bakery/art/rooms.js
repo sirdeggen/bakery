@@ -291,10 +291,11 @@ function hatchFrame(g, x, y, w, h, sky, rnd) {
 export function drawC1(g, W, H, o = {}) {
   const land = W >= H;
   const rnd = rng(21);
-  const top = land ? H * 0.43 : H * 0.4;
+  const story = !!o.story;
+  const top = story ? (land ? H * 0.62 : H * 0.55) : (land ? H * 0.43 : H * 0.4);
   wall(g, W, H, 0, top + 4, { stops: [[0, '#2B3F86'], [1, '#1B2D66']], tile: 0.13 });
   // window to the left, hatch to the right
-  const win = land ? { x: W * 0.06, y: H * 0.16, w: W * 0.32, h: H * 0.22 } : { x: W * 0.07, y: H * 0.2, w: W * 0.4, h: H * 0.14 };
+  const win = land ? { x: W * 0.06, y: H * 0.16, w: W * 0.32, h: story ? top - H * 0.16 - 34 : H * 0.22 } : { x: W * 0.07, y: H * 0.2, w: W * 0.4, h: story ? top - H * 0.2 - 34 : H * 0.14 };
   windowView(g, rnd, win.x, win.y, win.w, win.h, { sky: ['#2B3F86', '#8A7FC8', '#F2A27C'], sun: [0.3, 0.75, '255,170,130'], frost: 34 });
   const hat = land ? { x: W * 0.64, y: H * 0.12, w: W * 0.28, h: top - H * 0.12 } : { x: W * 0.56, y: H * 0.17, w: W * 0.38, h: top - H * 0.17 };
   const hf = hatchFrame(g, hat.x, hat.y, hat.w, hat.h, ['#2B3F86', '#8A7FC8', '#F2A27C'], rnd);
@@ -329,7 +330,8 @@ export function drawC1(g, W, H, o = {}) {
 export function drawC2(g, W, H, o = {}) {
   const land = W >= H;
   const rnd = rng(22);
-  const top = land ? H * 0.42 : H * 0.38;
+  const story = !!o.story;
+  const top = story ? (land ? H * 0.62 : H * 0.55) : (land ? H * 0.42 : H * 0.38);
   wall(g, W, H, 0, top + 4, { stops: [[0, '#14244F'], [1, '#0C1633']], tile: 0.1 });
   // the brick oven, left
   const ox = land ? W * 0.04 : W * 0.04;
@@ -368,7 +370,7 @@ export function drawC2(g, W, H, o = {}) {
   // a chimney of snow-capped brick
   dripCap(g, ox - 4, oy - 2, ox + ow + 4, oy - 2, 12, rnd, PAL.snow, { up: 6, dripW: 28 });
   // the window, right, heavy snow outside
-  const win = land ? { x: W * 0.55, y: H * 0.15, w: W * 0.28, h: H * 0.22 } : { x: W * 0.58, y: H * 0.14, w: W * 0.34, h: H * 0.17 };
+  const win = land ? { x: W * 0.55, y: H * 0.15, w: W * 0.28, h: story ? top - H * 0.15 - 34 : H * 0.22 } : { x: W * 0.58, y: H * 0.14, w: W * 0.34, h: story ? top - H * 0.14 - 34 : H * 0.17 };
   windowView(g, rnd, win.x, win.y, win.w, win.h, { sky: ['#0C1633', '#14244F', '#25407E'], stars: false, frost: 56, lamp: false, lit: true });
   // hanging copper pans
   [0.42, 0.47, 0.51].forEach((fx, i) => {
@@ -401,7 +403,8 @@ export function drawC2(g, W, H, o = {}) {
 export function drawC3(g, W, H, o = {}) {
   const land = W >= H;
   const rnd = rng(23);
-  const top = land ? H * 0.5 : H * 0.44;
+  const story = !!o.story;
+  const top = story ? (land ? H * 0.64 : H * 0.56) : (land ? H * 0.5 : H * 0.44);
   // dawn through a big shop window
   const win = land ? { x: W * 0.04, y: H * 0.13, w: W * 0.6, h: top - H * 0.13 - 18 } : { x: W * 0.04, y: H * 0.11, w: W * 0.92, h: top - H * 0.11 - 18 };
   wall(g, W, H, 0, top + 4, { stops: [[0, '#4A5FA8'], [1, '#2B3F86']], tile: 0.08 });
@@ -514,7 +517,7 @@ export function drawC4(g, W, H, o = {}) {
   jar(g, jx - 12, jy + 40, 24, 34, '#FFE3A8');
   g.fillStyle = '#FFC46B'; [0, 1, 2].forEach((i) => { g.beginPath(); g.arc(jx - 6 + i * 6, jy + 36, 3.4, 0, 7); g.fill(); });
   // the striped canopy over the stall
-  const top = land ? H * 0.5 : H * 0.46;
+  const top = o.story ? (land ? H * 0.63 : H * 0.56) : (land ? H * 0.5 : H * 0.46);
   const cw = land ? W * 0.9 : W * 0.96;
   const cx0 = (W - cw) / 2;
   const cy0 = land ? H * 0.13 : H * 0.1;
@@ -610,7 +613,7 @@ export function drawC5(g, W, H, o = {}) {
     candles.push({ x: cx, y: tableY - 22, r: 26 });
   }
   // the baking table in the foreground (the board)
-  const top = land ? H * 0.64 : H * 0.54;
+  const top = o.story ? (land ? H * 0.7 : H * 0.6) : (land ? H * 0.64 : H * 0.54);
   // the bakery oven door glowing at the right
   const ox = W * (land ? 0.86 : 0.78);
   const oy = top - (land ? 130 : 110);

@@ -50,7 +50,7 @@ export function storyCast(ch, a, L) {
 export async function storyBase(app, host, ch, sceneName, { who = [], extra = [], dim = false } = {}) {
   const L = app.layout();
   const { W, H } = L;
-  const scene = await mountScene(host, sceneName, W, H, { bakeOpts: { key: 'story' } });
+  const scene = await mountScene(host, sceneName, W, H, { bakeOpts: { key: 'story', story: true } });
   const cast = storyCast(ch, scene.anchors, L);
   const add = (key, id, pose, spec, opts = {}) => {
     if (!spec) return null;
@@ -125,7 +125,7 @@ export async function openOpening(app, host) {
     layer.className = 'panel-layer';
     layer.style.cssText = 'position:absolute;inset:0;opacity:0';
     root.insertBefore(layer, ui);
-    const sc = await mountScene(layer, panels[i], L.W, L.H, { bakeOpts: { key: 'open' } });
+    const sc = await mountScene(layer, panels[i], L.W, L.H, { bakeOpts: { key: 'open', story: true } });
     // panel actors
     if (i === 2) {
       const a = sc.anchors;

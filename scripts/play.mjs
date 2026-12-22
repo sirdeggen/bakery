@@ -65,6 +65,8 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await press('next');
   await ready();
   assert((await st()).puzzle?.id === '1.3', 'Next should open 1.3');
+  const solvedCount = (await st()).solved.length;
+  assert(solvedCount >= 2, `at least two puzzles should be solved, got ${solvedCount}`);
   // one gesture of 1.3, then reload in the middle
   const steps = await page.evaluate(() => window.__sparkleTest.next());
   const g0 = steps[0];
@@ -101,5 +103,5 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const s4 = await st();
   assert(s4.solved.length === 0 && s4.buttons.includes('begin') && s4.save.started === false, 'starting over should clear the story');
   await shot('title-fresh');
-  return { solved: 2, continued: true, reset: true };
+  return { solved: solvedCount, continued: true, reset: true };
 }
