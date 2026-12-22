@@ -137,8 +137,8 @@ export async function open(app, host, params = {}) {
   const bookR = land ? { x: L.ins.left + 40, y: L.board.y + 4, w: W - 80 - L.ins.left - L.ins.right, h: H - L.board.y - 40 - L.ins.bottom } : { x: L.ins.left + 20, y: L.board.y + 4, w: W - 40 - L.ins.left - L.ins.right, h: H - L.board.y - 40 - L.ins.bottom };
   place(book, bookR);
   ui.append(book);
-  const prev = gumdrop({ role: 'berry', shape: 'round', label: 'Back page', icon: 'left', test: 'prev', at: { x: bookR.x - 22, y: bookR.y + bookR.h / 2 - 36, w: 72, h: 72 }, onPress: () => turn(-1), repeat: true });
-  const nextB = gumdrop({ role: 'berry', shape: 'round', label: 'Next page', icon: 'right', test: 'nextpage', at: { x: bookR.x + bookR.w - 50, y: bookR.y + bookR.h / 2 - 36, w: 72, h: 72 }, onPress: () => turn(1), repeat: true });
+  const prev = gumdrop({ role: 'berry', shape: 'round', label: 'Back page', icon: 'left', test: 'prev', at: { x: bookR.x + 18, y: bookR.y + bookR.h - 92, w: 72, h: 72 }, onPress: () => turn(-1), repeat: true });
+  const nextB = gumdrop({ role: 'berry', shape: 'round', label: 'Next page', icon: 'right', test: 'nextpage', at: { x: bookR.x + bookR.w - 90, y: bookR.y + bookR.h - 92, w: 72, h: 72 }, onPress: () => turn(1), repeat: true });
   ui.append(prev, nextB);
   function turn(dir) {
     app.score.page();

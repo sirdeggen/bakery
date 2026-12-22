@@ -59,7 +59,9 @@ export async function open(app, host, params = {}) {
   const L = app.layout();
   const { W, H } = L;
   const land = W >= H;
+  const servedN = new Set(Object.values(app.save.served || {}).flat()).size;
   const scene = await mountScene(host, 'title', W, H, {
+    bakeOpts: { key: `title|${servedN}`, served: servedN },
     people: [
       { key: 'audrey', id: 'audrey', pose: 'wave', h: 0, at: 'audrey', label: 'Audrey waves' },
       { key: 'biscuit', kind: 'cat', id: 'biscuit', pose: 'idle', h: 0, at: 'biscuit', label: 'Biscuit the cat' },
@@ -153,13 +155,13 @@ function build(app, host, scene, L, params) {
   function openConfirm() {
     if (overlay) return;
     const o = panel('confirm');
-    const w = Math.min(560, L.W - 24);
-    const h = Math.min(340, L.H - 200);
+    const w = Math.min(600, L.W - 24);
+    const h = Math.min(430, L.H - 120);
     const p = document.createElement('div');
     p.className = 'glass ask';
     place(p, { x: (L.W - w) / 2, y: (L.H - h) / 2, w, h });
     const pic = document.createElement('canvas');
-    pic.width = 240; pic.height = 120;
+    pic.width = 300; pic.height = 150;
     pic.className = 'ask-pic';
     drawAskPicture(pic);
     const q = document.createElement('div');
@@ -167,8 +169,8 @@ function build(app, host, scene, L, params) {
     q.textContent = SYS.newGameAsk[1];
     p.append(pic, q);
     o.append(p);
-    const yes = gumdrop({ role: 'cherry', shape: 'pill', size: 'main', label: 'Start over', icon: 'again', test: 'confirm-yes', at: { x: p.offsetLeft + w / 2 - 270, y: p.offsetTop + h - 52, w: 260, h: 84 }, onPress: () => startOver() });
-    const no = gumdrop({ role: 'mint', shape: 'pill', size: 'main', label: 'Keep my story', icon: 'moon', test: 'confirm-no', at: { x: p.offsetLeft + w / 2 + 10, y: p.offsetTop + h - 52, w: 270, h: 84 }, onPress: () => closeOverlay() });
+    const yes = gumdrop({ role: 'cherry', shape: 'pill', size: 'main', label: 'Start over', icon: 'again', test: 'confirm-yes', at: { x: p.offsetLeft + w / 2 - (L.mode === 'phone' ? 160 : 276), y: p.offsetTop + h - 110, w: L.mode === 'phone' ? 150 : 264, h: 84 }, onPress: () => startOver() });
+    const no = gumdrop({ role: 'mint', shape: 'pill', size: 'main', label: 'Keep my story', icon: 'moon', test: 'confirm-no', at: { x: p.offsetLeft + w / 2 + (L.mode === 'phone' ? 10 : 12), y: p.offsetTop + h - 110, w: L.mode === 'phone' ? 150 : 264, h: 84 }, onPress: () => closeOverlay() });
     o.append(yes, no);
     app.setView('confirm');
     addBack();
@@ -194,6 +196,7 @@ function build(app, host, scene, L, params) {
 
 function drawAskPicture(c) {
   const g = c.getContext('2d');
+  g.scale(1.25, 1.25);
   const gr = g.createLinearGradient(0, 0, 0, 120);
   gr.addColorStop(0, '#25407E'); gr.addColorStop(1, '#3E67AE');
   g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(0, 0, 240, 120, 16) : g.rect(0, 0, 240, 120); g.fill();

@@ -144,7 +144,7 @@ export function createApp(root, api = {}) {
     }
     if (token !== app.navToken) { handle?.destroy?.(); el.remove(); return; }
     const old = { el: app.screenEl, handle: app.handle };
-    if (old.el) { old.el.inert = true; old.el.style.pointerEvents = 'none'; old.el.querySelectorAll('canvas,button,[data-test]').forEach((e) => { e.style.pointerEvents = 'none'; }); }
+    if (old.el) { old.el.inert = true; old.el.style.pointerEvents = 'none'; old.el.querySelectorAll('.ui, .chapter-card').forEach((u) => { u.style.transition = 'opacity 140ms linear'; u.style.opacity = '0'; }); old.el.querySelectorAll('canvas,button,[data-test]').forEach((e) => { e.style.pointerEvents = 'none'; }); }
     old.handle?.destroy?.();
     app.speech.cancel();
     app.handle = handle;

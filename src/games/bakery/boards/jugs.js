@@ -154,6 +154,23 @@ function sackSvg(cap, x, goal, w) {
   return { html: svg(w, h + 40, s), w, h: h + 40 };
 }
 
+/** Things on the baker's counter: a recipe card, a rolling pin and a dusting of flour. Decoration only. */
+function propsLayer(W, H, land) {
+  const el = document.createElement('div');
+  el.className = 'layer';
+  el.style.pointerEvents = 'none';
+  const cx = land ? W * 0.5 : Math.max(250, W * 0.74);
+  const top = H * (land ? 0.02 : 0.03);
+  let s = '';
+  // a recipe card propped against the wall, with pencil lines and a scoop drawn on it
+  s += `<g transform="translate(${cx - 190} ${top + 2}) rotate(-3) scale(.82)"><rect x="4" y="6" width="150" height="98" rx="8" fill="#000" fill-opacity=".25"/><rect width="150" height="98" rx="8" fill="#F4F9FF" stroke="${PAL.pink[1]}" stroke-width="5"/><rect x="0" y="0" width="150" height="22" rx="8" fill="${PAL.pink[1]}"/><text x="75" y="17" text-anchor="middle" font-family="Lobster Two, Andika" font-weight="700" font-size="17" fill="#fff">Snow Loaf</text><path d="M16 42 H100 M16 58 H120 M16 74 H88" stroke="#9CB8E0" stroke-width="3" stroke-linecap="round"/><path d="M112 40 h22 q0 18 -11 18 q-11 0 -11 -18 z" fill="${PAL.mint[1]}"/><text x="123" y="52" text-anchor="middle" font-family="Andika" font-weight="700" font-size="11" fill="#fff">3</text></g>`;
+  // a rolling pin
+  s += `<g transform="translate(${cx - 10} ${top + 52}) rotate(3) scale(.9)"><rect x="-2" y="10" width="190" height="8" rx="4" fill="#000" fill-opacity=".25"/><rect x="22" y="-4" width="146" height="26" rx="13" fill="${lin('bread')}"/><rect x="0" y="4" width="26" height="10" rx="5" fill="${lin('cocoa')}"/><rect x="164" y="4" width="26" height="10" rx="5" fill="${lin('cocoa')}"/><rect x="32" y="1" width="120" height="7" rx="3.5" fill="#fff" fill-opacity=".4"/></g>`;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${(cx - 190 + ((i * 97) % 380)).toFixed(0)}" cy="${(top + 14 + ((i * 53) % 80)).toFixed(0)}" r="${1 + (i % 3) * 0.6}" fill="#fff" fill-opacity=".35"/>`;
+  el.innerHTML = svg(W, H, s);
+  return el;
+}
+
 export function mount(host, ctx) {
   installDefs();
   const { data: d, id } = ctx;
@@ -185,7 +202,7 @@ export function mount(host, ctx) {
     geo.sacks = widths.map((w, i) => { const r = { x, y: Math.max(8, H - w * 1.42 - 52), w, h: w * 1.42 + 40 }; x += w + gapS; return r; });
   } else {
     if (land) {
-      geo.barrel = { x: W * 0.03, y: H * 0.1, w: Math.min(W * 0.22, H * 0.85 * 0.78), h: H * 0.86 };
+      geo.barrel = { x: W * 0.075, y: H * 0.1, w: Math.min(W * 0.21, H * 0.85 * 0.78), h: H * 0.86 };
       geo.bowl = { x: W * 0.35, y: H * 0.3, w: Math.min(W * 0.29, 330), h: H * 0.6 };
       geo.rack = { x: W * 0.74, y: H * 0.1, w: W * 0.24, h: H * 0.82 };
     } else {
@@ -197,7 +214,7 @@ export function mount(host, ctx) {
     const arts = d.caps.map((c) => scoopSvg(c, 0, false, sugar));
     const gap = 14;
     const sum = arts.reduce((a, b) => a + b.w, 0) + gap * (n - 1);
-    const k = Math.min(1, geo.rack.w / sum, geo.rack.h / Math.max(...arts.map((a) => a.h)) * 1.0);
+    const k = Math.min(closed ? 1 : 1.45, geo.rack.w / sum, geo.rack.h / Math.max(...arts.map((a) => a.h)) * 1.0);
     let x = geo.rack.x + (geo.rack.w - sum * k) / 2;
     geo.scoops = arts.map((a) => { const r = { x, y: geo.rack.y + geo.rack.h - a.h * k - 6 - (land ? 0 : 0), w: a.w * k, h: a.h * k, k }; x += (a.w + gap) * k; return r; });
   }
@@ -226,7 +243,7 @@ export function mount(host, ctx) {
       bowl.setAttribute('aria-label', `Mixing bowl, ${s.b} of ${d.target} cups`);
       Object.assign(bowl.style, { left: `${geo.bowl.x}px`, top: `${geo.bowl.y}px`, width: `${geo.bowl.w}px`, height: `${geo.bowl.h}px`, pointerEvents: 'auto' });
       bowl.innerHTML = bowlSvg(geo.bowl.w, geo.bowl.h - 20, s.b, d.target, sugar);
-      back.append(bar, bowl);
+      back.append(propsLayer(W, H, land), bar, bowl);
     }
   }
 

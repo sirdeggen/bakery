@@ -155,6 +155,10 @@ export function drawTitle(g, W, H, o = {}) {
         { t: 0.1, side: -1, lit: true, w: 170, h: 130 }, { t: 0.38, side: -1, lit: true, w: 150, h: 116 }, { t: 0.64, side: -1, lit: false, w: 130, h: 104 },
         { t: 0.24, side: 1, lit: true, w: 160, h: 124 }, { t: 0.5, side: 1, lit: [true, false], w: 140, h: 108 }, { t: 0.76, side: 1, lit: true, w: 120, h: 96 },
       ];
+  // the lane lights one more window for every neighbour she has served (two glow to begin with)
+  const litN = 2 + (o.served || 0);
+  const ranked = (list) => list.slice().sort((p, q) => (p.t ?? 0) - (q.t ?? 0)).forEach((h, i) => { h.lit = i < litN; });
+  ranked(spec2);
   let laneInfo;
   if (land) {
     laneInfo = laneWithHouses(g, rnd, {
@@ -163,7 +167,7 @@ export function drawTitle(g, W, H, o = {}) {
     });
   } else {
     // a row of houses along the far lane, above the bakery's sign
-    const row = [[0.08, 120, 92, true], [0.22, 100, 80, [true, false]], [0.36, 126, 98, true], [0.5, 96, 76, false], [0.62, 118, 92, true], [0.93, 104, 84, true]];
+    const row = [[0.08, 120, 92, true], [0.22, 100, 80, true], [0.36, 126, 98, true], [0.5, 96, 76, true], [0.62, 118, 92, true], [0.93, 104, 84, true]].map((r, i) => { r[3] = i < litN; return r; });
     laneInfo = { houses: [] };
     const baseY = ground + 6 * u;
     row.forEach(([fx, w, h, lit], i) => {
@@ -181,8 +185,8 @@ export function drawTitle(g, W, H, o = {}) {
   }
 
   // the bakery
-  const bw = land ? W * 0.47 : W * 0.88;
-  const bx = land ? W * 0.495 : W * 0.06;
+  const bw = land ? W * 0.45 : W * 0.88;
+  const bx = land ? W * 0.468 : W * 0.06;
   const base = land ? H * 0.725 : W < 600 ? H * 0.57 : H * 0.7;
   const anchors = bakeryFront(g, rnd, bx, base, bw, {
     wallH: land ? bw * 0.64 : bw * 0.36,
