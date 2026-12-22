@@ -1,1 +1,371 @@
-export async function open() { throw new Error('screen not built yet'); }
+// The decorating studio (free play) and the case of kept cakes.
+import { mountScene } from '../scene.js';
+import { gumdrop, createRibbon, place, icon } from '../ui.js';
+import { Actor } from '../art/actors.js';
+import { drawCake, drawTopper, geometry, unproject, project, TOPPERS, TOPPER_NAMES, K } from '../art/cake.js';
+import { ICING, ICING_NAMES, SPONGE } from '../art/palette.js';
+import { cleanCake } from '../save.js';
+import { SYS } from '../data/story.js';
+import { bindPress } from '../../../press.js';
+
+const R = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+const TOOLS = [['glaze', 'Glaze', 'brush'], ['pipe', 'Pipe', 'brush'], ['rosette', 'Rosette', 'star'], ['dot', 'Dots', 'plus'], ['sprinkle', 'Sprinkles', 'star'], ['topper', 'Toppers', 'keep']];
+
+function rects(L) {
+  const { W, H, ins, mode } = L;
+  const left = ins.left; const right = W - ins.right; const bottom = H - ins.bottom;
+  const out = {};
+  if (mode === 'land') {
+    out.cake = R(left + 24, 96, 650, bottom - 96 - 104);
+    const tx = left + 690;
+    out.tools = TOOLS.map((_, i) => R(tx + (i % 2) * 154, 98 + Math.floor(i / 2) * 92, 146, 84));
+    out.ctx = R(tx, 98 + 3 * 92 + 4, 312, 140);
+    out.swatches = ICING.map((_, i) => R(tx + (i % 3) * 80 + 36, 98 + 3 * 92 + 152 + Math.floor(i / 3) * 80, 72, 72));
+    out.undo = R(left + 24, bottom - 96, 72, 84);
+    out.clear = R(left + 108, bottom - 96, 72, 84);
+    out.keep = R(left + 196, bottom - 96, 196, 84);
+    out.cakes = R(left + 404, bottom - 96, 190, 84);
+  } else {
+    out.cake = R(left + 12, 100, W - 24, H * 0.42);
+    const ty = 100 + H * 0.42 + 6;
+    const tw = (W - 24 - 5 * 8) / 6;
+    out.tools = TOOLS.map((_, i) => R(left + 12 + i * (tw + 8), ty, tw, 84));
+    out.swatches = ICING.map((_, i) => R(left + 12 + i * ((W - 24) / 6) + ((W - 24) / 6 - 72) / 2, ty + 92, 72, 72));
+    out.ctx = R(left + 12, ty + 172, W - 24, 72);
+    out.undo = R(left + 24, bottom - 96, 72, 84);
+    out.clear = R(left + 108, bottom - 96, 72, 84);
+    out.keep = R(right - 24 - 190 - 12 - 196, bottom - 96, 196, 84);
+    out.cakes = R(right - 24 - 190, bottom - 96, 190, 84);
+  }
+  return out;
+}
+
+export async function open(app, host, params = {}) {
+  const L = app.layout();
+  const { W, H } = L;
+  const scene = await mountScene(host, 'studio', W, H, { bakeOpts: { key: 'studio' } });
+  const ui = document.createElement('div');
+  ui.className = 'ui';
+  host.append(ui);
+  app.chrome(ui, L);
+  const ribbon = createRibbon(L.ribbon, () => app.speech.speak(app.lastLine, 'narrator'));
+  ui.append(ribbon.el);
+  app.ribbon = ribbon;
+  app.bed.play('studio');
+  const cat = new Actor({ kind: 'cat', id: 'biscuit', h: 92, pose: 'idle', label: 'Biscuit watches from a stool' });
+  scene.cast.add('biscuit', cat, scene.anchors.stool.x, scene.anchors.stool.y + 4);
+  const r = rects(L);
+  const save = app.save;
+  let cake = null;
+  let editing = 0;
+  if (params.edit) { const c = save.free.cakes.find((x) => x.id === params.edit); if (c) { cake = JSON.parse(JSON.stringify(c)); editing = c.id; } }
+  if (!cake && save.free.draft) { cake = JSON.parse(JSON.stringify(save.free.draft)); editing = cake.id || 0; }
+  let step = cake ? 2 : 1;
+  if (!cake) cake = { id: 0, base: 'round', sponge: 'vanilla', ops: [] };
+  let tool = 'glaze';
+  let color = 0;
+  let width = 1;
+  let topperK = 0;
+  let rot = 0;
+  let spin = 0;
+  const hist = [];
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cake-canvas';
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  place(canvas, r.cake);
+  canvas.width = Math.round(r.cake.w * dpr);
+  canvas.height = Math.round(r.cake.h * dpr);
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Your cake on the turntable');
+  canvas.dataset.test = 'cake';
+  canvas.style.touchAction = 'none';
+  canvas.style.pointerEvents = 'auto';
+  const g = canvas.getContext('2d');
+  ui.append(canvas);
+  let geo = geometry(cake, r.cake.w, r.cake.h);
+  let live = null;
+  let raf = 0;
+  const redraw = () => {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, r.cake.w, r.cake.h);
+    const c2 = live ? { ...cake, ops: [...cake.ops, live] } : cake;
+    geo = drawCake(g, r.cake.w, r.cake.h, c2, rot, performance.now() / 1000);
+  };
+  const loop = () => { raf = requestAnimationFrame(loop); if (Math.abs(spin) > 0.02) { rot = (rot + spin + 360) % 360; spin *= 0.95; } if (cake.ops.some((o) => o.t === 'topper' && TOPPERS[o.k] === 'candle') || Math.abs(spin) > 0.02 || live) redraw(); };
+  redraw();
+  raf = requestAnimationFrame(loop);
+
+  const persist = () => { save.free.draft = cleanCake({ ...cake, id: editing }, editing); save.free.draft.id = editing; app.touch(); app.bump(); };
+  const commit = (op) => {
+    hist.push(JSON.stringify(cake.ops));
+    cake.ops.push(op);
+    if (cake.ops.length > 160) cake.ops.shift();
+    redraw();
+    persist();
+  };
+
+  // --- the studio's pointer work ---
+  const local = (e) => { const b = canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  let st = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (step !== 2 || st) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* mouse */ }
+    const p = local(e);
+    const hit = unproject(cake, geo, rot, p.x, p.y);
+    const onPlate = !hit && Math.abs(p.x - geo.cx) <= geo.plateR && Math.abs(p.y - geo.plateY) <= geo.plateR * K * 1.3;
+    st = { id: e.pointerId, p0: p, last: p, hit, rotating: !hit && onPlate, pts: [], travel: 0, angle: Math.atan2(p.x - geo.cx, p.y - geo.plateY), topper: null };
+    if (hit && tool === 'topper') {
+      // grab an existing topper
+      let best = null; let bd = 34;
+      cake.ops.forEach((op, i) => { if (op.t !== 'topper') return; const q = project(cake, op, geo, rot); const dd = Math.hypot(q.x - p.x, q.y - p.y + 18); if (q.front && dd < bd) { bd = dd; best = i; } });
+      if (best != null) st.topper = best;
+    }
+    if (hit && ['pipe', 'sprinkle'].includes(tool)) { st.pts = [[hit.a, hit.r]]; live = { t: tool, c: color, s: hit.s, a: hit.a, r: hit.r, w: width, p: st.pts }; }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    const p = local(e);
+    if (st.rotating) {
+      const a = Math.atan2(p.x - geo.cx, p.y - geo.plateY);
+      let da = ((a - st.angle) * 180) / Math.PI;
+      da = ((da + 540) % 360) - 180;
+      rot = (rot - da + 360) % 360;
+      spin = -da;
+      st.angle = a;
+      redraw();
+      return;
+    }
+    st.travel += Math.hypot(p.x - st.last.x, p.y - st.last.y);
+    st.last = p;
+    if (st.topper != null) {
+      const h = unproject(cake, geo, rot, p.x, p.y + 18);
+      if (h) { const op = cake.ops[st.topper]; op.s = h.s; op.a = h.a; op.r = h.r; redraw(); }
+      st.moved = true;
+      return;
+    }
+    if (live && st.hit) {
+      const h = unproject(cake, geo, rot, p.x, p.y);
+      if (h && h.s === live.s) {
+        const prev = st.pts[st.pts.length - 1];
+        const q = project(cake, { ...live, a: prev[0], r: prev[1] }, geo, rot);
+        if (Math.hypot(q.x - p.x, q.y - p.y) > (tool === 'pipe' ? 9 : 40) && st.pts.length < 80) {
+          if (tool === 'sprinkle') { const n = 4 + Math.floor(Math.random() * 3); for (let k = 0; k < n && st.pts.length < 80; k++) st.pts.push([(h.a + Math.floor(Math.random() * 14 - 7) + 360) % 360, Math.max(0, Math.min(100, h.r + Math.floor(Math.random() * 14 - 7)))]); app.score.sprinkle(); } else { st.pts.push([h.a, h.r]); app.score.bead(); }
+          redraw();
+        }
+      }
+    }
+  });
+  const end = (e, cancel) => {
+    if (!st || e.pointerId !== st.id) return;
+    const s2 = st;
+    st = null;
+    const p = local(e);
+    if (cancel) { live = null; redraw(); return; }
+    if (s2.rotating) return;
+    if (s2.topper != null) {
+      const op = cake.ops[s2.topper];
+      const h = unproject(cake, geo, rot, p.x, p.y + 18);
+      if (s2.moved && !h) { hist.push(JSON.stringify(cake.ops)); cake.ops.splice(s2.topper, 1); }
+      redraw(); persist();
+      return;
+    }
+    if (live) {
+      const op = live;
+      live = null;
+      if (op.p.length > 1 || tool === 'sprinkle') { op.a = op.p[0][0]; op.r = op.p[0][1]; commit({ ...op, p: op.p.slice(0, 80) }); }
+      else if (tool === 'pipe') commit({ ...op, t: 'dot' });
+      redraw();
+      return;
+    }
+    const h = s2.hit;
+    if (!h) return;
+    if (tool === 'glaze') { if (h.s === 0) { commit({ t: 'glaze', c: color, s: 0, a: h.a, r: h.r }); app.score.glaze(); } }
+    else if (tool === 'rosette') { if (h.s === 0) { commit({ t: 'rosette', c: color, s: 0, a: h.a, r: h.r }); app.score.bead(); } }
+    else if (tool === 'dot') { commit({ t: 'dot', c: color, s: h.s, a: h.a, r: h.r }); app.score.bead(); }
+    else if (tool === 'topper') { commit({ t: 'topper', c: color, s: h.s, a: h.a, r: h.r, k: topperK }); app.score.accept(); }
+  };
+  canvas.addEventListener('pointerup', (e) => end(e, false));
+  canvas.addEventListener('pointercancel', (e) => end(e, true));
+
+  // --- controls ---
+  const toolEls = [];
+  const swEls = [];
+  const ctxEls = [];
+  const controls = document.createElement('div');
+  controls.className = 'studio-controls';
+  ui.append(controls);
+  TOOLS.forEach(([k, label, ic], i) => {
+    const b = gumdrop({ role: 'mint', shape: 'pill', label, icon: ic, test: `tool-${k}`, at: r.tools[i], size: 'small', onPress: () => { tool = k; paint(); app.bump(); } });
+    controls.append(b);
+    toolEls.push([k, b]);
+  });
+  ICING.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.dataset.test = `swatch-${i}`;
+    b.setAttribute('aria-label', `${ICING_NAMES[i]} icing`);
+    place(b, r.swatches[i]);
+    b.style.setProperty('--sw', c);
+    bindPress(b, () => { color = i; paint(); app.score.press(); app.bump(); });
+    controls.append(b);
+    swEls.push(b);
+  });
+  const ctxBar = document.createElement('div');
+  ctxBar.className = 'ctxbar';
+  place(ctxBar, r.ctx);
+  controls.append(ctxBar);
+  function paintCtx() {
+    ctxBar.innerHTML = '';
+    if (tool === 'pipe') {
+      [['S', 0], ['M', 1], ['L', 2]].forEach(([lab, w]) => { const b = document.createElement('button'); b.type = 'button'; b.className = `wbtn${width === w ? ' on' : ''}`; b.dataset.test = `width-${w}`; b.setAttribute('aria-label', `${['Small', 'Medium', 'Large'][w]} pipe`); b.style.width = b.style.height = '64px'; b.innerHTML = `<i style="width:${10 + w * 8}px;height:${10 + w * 8}px"></i>`; bindPress(b, () => { width = w; paintCtx(); app.score.press(); }); ctxBar.append(b); });
+    } else if (tool === 'topper') {
+      TOPPERS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = `wbtn tp${topperK === i ? ' on' : ''}`; b.dataset.test = `topper-${i}`; b.setAttribute('aria-label', TOPPER_NAMES[i]); b.style.width = b.style.height = '64px'; const c = document.createElement('canvas'); c.width = c.height = 56; c.style.cssText = 'width:44px;height:44px;pointer-events:none'; const gg = c.getContext('2d'); drawTopper(gg, i, 28, 48, 0.9, 0); b.append(c); bindPress(b, () => { topperK = i; paintCtx(); app.score.press(); }); ctxBar.append(b); });
+    }
+  }
+  function paint() {
+    toolEls.forEach(([k, b]) => b.classList.toggle('on', k === tool));
+    swEls.forEach((b, i) => b.classList.toggle('on', i === color));
+    paintCtx();
+  }
+  const undo = gumdrop({ role: 'mint', shape: 'round', label: 'Undo', icon: 'undo', test: 'undo', at: r.undo, repeat: true, onPress: () => { if (!hist.length) return; cake.ops = JSON.parse(hist.pop()); redraw(); persist(); app.score.press(); } });
+  const clear = gumdrop({ role: 'cocoa', shape: 'round', label: 'Clear', icon: 'trash', test: 'clear', at: r.clear, onPress: () => { if (!cake.ops.length) return; hist.push(JSON.stringify(cake.ops)); cake.ops = []; redraw(); persist(); app.score.press(); } });
+  const keep = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Keep', icon: 'keep', test: 'keep', at: r.keep, onPress: () => keepIt() });
+  const cakes = gumdrop({ role: 'berry', shape: 'pill', size: 'main', label: 'My cakes', icon: 'window', test: 'mycakes', at: r.cakes, onPress: () => app.go('cakes', {}, { from: { view: 'studio', params: {} } }) });
+  controls.append(undo, clear, keep, cakes);
+  function keepIt() {
+    app.score.window();
+    const out = cleanCake({ ...cake, id: editing || save.free.nextId }, save.free.nextId);
+    if (editing && save.free.cakes.some((c) => c.id === editing)) {
+      save.free.cakes = save.free.cakes.map((c) => (c.id === editing ? { ...out, id: editing } : c));
+    } else if (save.free.cakes.length >= 24) {
+      save.free.draft = { ...out, id: 0 };
+      app.touch();
+      return app.go('cakes', { replace: true }, { from: { view: 'studio', params: {} } });
+    } else {
+      out.id = save.free.nextId;
+      save.free.nextId += 1;
+      save.free.cakes.push(out);
+    }
+    save.free.draft = null;
+    app.touch();
+    app.say(SYS.kept[1], 'narrator');
+    cake = { id: 0, base: cake.base, sponge: cake.sponge, ops: [] };
+    editing = 0;
+    hist.length = 0;
+    redraw();
+  }
+
+  // --- step 1: pick a cake ---
+  let pickEl = null;
+  function showPick() {
+    pickEl?.remove();
+    const p = document.createElement('div');
+    p.className = 'glass pick';
+    const land2 = W >= H;
+    const w = land2 ? r.cake.w : W - 24;
+    const h = Math.min(land2 ? 560 : 600, H - 200);
+    place(p, { x: land2 ? r.cake.x : 12, y: 100, w, h });
+    pickEl = p;
+    const bases = [['round', 'Round'], ['tall', 'Tall'], ['square', 'Square'], ['cupcake', 'Cupcake']];
+    const sponges = [['vanilla', 'Vanilla'], ['cocoa', 'Cocoa'], ['strawberry', 'Strawberry']];
+    p.innerHTML = '<h2>Choose a cake</h2><div class="pick-row bases"></div><div class="pick-row sponges"></div>';
+    const bRow = p.querySelector('.bases');
+    const sRow = p.querySelector('.sponges');
+    const bw = Math.min(150, (w - 60) / 4);
+    bases.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `pickbtn${cake.base === k ? ' on' : ''}`;
+      b.dataset.test = `base-${k}`;
+      b.setAttribute('aria-label', label);
+      b.style.width = `${bw}px`;
+      const c = document.createElement('canvas'); c.width = 240; c.height = 200; c.style.cssText = `width:${bw - 12}px;height:${(bw - 12) * 0.83}px`;
+      const gg = c.getContext('2d'); gg.scale(1, 1);
+      drawCake(gg, 240, 200, { base: k, sponge: cake.sponge, ops: [] }, 20, 0, { noPlate: true });
+      b.append(c, Object.assign(document.createElement('span'), { textContent: label }));
+      bindPress(b, () => { cake.base = k; geo = geometry(cake, r.cake.w, r.cake.h); showPick(); });
+      bRow.append(b);
+    });
+    sponges.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `pickbtn sp${cake.sponge === k ? ' on' : ''}`;
+      b.dataset.test = `sponge-${k}`;
+      b.setAttribute('aria-label', `${label} sponge`);
+      b.style.cssText = `width:${Math.min(200, (w - 60) / 3)}px`;
+      b.innerHTML = `<i style="background:${SPONGE[k]}"></i><span>${label}</span>`;
+      bindPress(b, () => { cake.sponge = k; showPick(); });
+      sRow.append(b);
+    });
+    const go = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Decorate', icon: 'brush', test: 'startdeco', at: { x: w / 2 - 130, y: h - 100, w: 260, h: 84 }, onPress: () => { step = 2; p.remove(); pickEl = null; app.say(SYS.freeIntro[1], 'narrator'); redraw(); persist(); } });
+    p.append(go);
+    ui.append(p);
+    app.bump();
+  }
+  if (step === 1) showPick(); else { const first = !app.sitting.said.has('freeIntro'); app.sitting.said.add('freeIntro'); app.say(SYS.freeIntro[1], 'narrator', { silent: !first }); }
+  paint();
+  return {
+    view: 'studio', L,
+    destroy() { cancelAnimationFrame(raf); scene.destroy(); app.ribbon = null; },
+    label: () => 'studio',
+  };
+}
+
+export async function openCakes(app, host, params = {}) {
+  const L = app.layout();
+  const { W, H } = L;
+  const scene = await mountScene(host, 'studio', W, H, { bakeOpts: { key: 'cases' } });
+  const ui = document.createElement('div');
+  ui.className = 'ui';
+  host.append(ui);
+  app.chrome(ui, L);
+  const ribbon = createRibbon(L.ribbon, () => app.speech.speak(app.lastLine, 'narrator'));
+  ui.append(ribbon.el);
+  app.ribbon = ribbon;
+  const save = app.save;
+  const land = W >= H;
+  const cols = land ? 8 : 4;
+  const rows = 3 * (land ? 1 : 2);
+  const caseR = land ? R(L.ins.left + 24, 100, W - 48 - L.ins.left - L.ins.right, H - 100 - 130 - L.ins.bottom) : R(L.ins.left + 12, 190, W - 24, H - 190 - 120 - L.ins.bottom);
+  const panel = document.createElement('div');
+  panel.className = 'case';
+  place(panel, caseR);
+  ui.append(panel);
+  const cw = caseR.w / cols;
+  const ch = caseR.h / rows;
+  const sz = Math.min(cw - 8, ch - 8, 118);
+  for (let i = 0; i < 24; i++) {
+    const c = save.free.cakes[i];
+    const x = (i % cols) * cw + (cw - sz) / 2;
+    const y = Math.floor(i / cols) * ch + (ch - sz) / 2;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `slot${c ? '' : ' empty'}`;
+    b.dataset.test = `slot-${i}`;
+    b.setAttribute('aria-label', c ? `Cake ${i + 1}${params.replace ? ', replace this one' : ''}` : 'Empty place');
+    Object.assign(b.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(64, sz)}px`, height: `${Math.max(64, sz)}px` });
+    if (c) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = Math.round(sz * 2);
+      cv.style.cssText = `width:${sz}px;height:${sz}px`;
+      drawCake(cv.getContext('2d'), sz * 2, sz * 2, c, 15, 0, { noPlate: true });
+      b.append(cv);
+      bindPress(b, () => {
+        app.score.press();
+        if (params.replace) {
+          const draft = save.free.draft ? { ...save.free.draft, id: c.id } : null;
+          if (draft) { save.free.cakes[i] = draft; save.free.draft = null; app.touch(); return app.go('studio', {}, { from: null }); }
+        }
+        app.go('studio', { edit: c.id }, { from: { view: 'cakes', params: {} } });
+      });
+    } else b.disabled = true;
+    panel.append(b);
+  }
+  if (params.replace) app.say(SYS.freeFull[1], 'narrator'); else app.say(save.free.cakes.length ? 'Tap a cake to decorate it more.' : 'Cakes you keep will wait here.', 'narrator', { silent: true });
+  const newBtn = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'New cake', icon: 'plus', test: 'newcake', at: R(W / 2 - 110, H - L.ins.bottom - 100, 220, 84), onPress: () => { save.free.draft = null; app.touch(); app.go('studio', {}, { from: null }); } });
+  ui.append(newBtn);
+  return { view: 'cakes', L, destroy() { scene.destroy(); app.ribbon = null; } };
+}

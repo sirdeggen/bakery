@@ -274,3 +274,51 @@
 .gd.on { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .board.panel { border-radius: 28px; background: rgba(12, 22, 51, 0.5); border: 3px solid rgba(232, 243, 255, 0.35); }
+
+/* ---- studio ---- */
+.cake-canvas { z-index: 2; }
+.studio-controls > * { position: absolute; }
+.gd.on { outline: 3px solid var(--gold); outline-offset: 2px; }
+.swatch { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--sw) 45%, rgba(0,0,0,.35) 140%); box-shadow: inset 0 -5px 8px rgba(0,0,0,.25), 0 5px 7px rgba(8,16,40,.45); border: 3px solid rgba(255,255,255,.4); }
+.swatch.on { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold), 0 5px 7px rgba(8,16,40,.45); }
+.ctxbar { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; justify-content: flex-start; }
+.wbtn { position: relative; display: grid; place-items: center; border-radius: 20px; background: var(--glass); border: 3px solid var(--glass-edge); flex: none; }
+.wbtn.on { border-color: var(--gold); box-shadow: 0 0 10px rgba(255,196,107,.7); }
+.wbtn i { display: block; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--pink)); }
+.pick { padding: 18px 24px; z-index: 6; background-color: rgba(20, 36, 79, 0.92); }
+.pick h2 { margin: 0 0 10px; font: 700 40px "Lobster Two", cursive; color: var(--pink-light); text-align: center; }
+.pick-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 14px; }
+.pickbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: rgba(20,36,79,.6); border: 3px solid rgba(232,243,255,.4); font: 700 20px Andika, sans-serif; color: var(--snow-white); }
+.pickbtn.on { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,196,107,.7); }
+.pickbtn.sp i { width: 60px; height: 60px; border-radius: 50%; box-shadow: inset 0 -6px 8px rgba(0,0,0,.25), inset 0 4px 5px rgba(255,255,255,.4); }
+.case { border-radius: 26px; background: linear-gradient(rgba(190,215,250,.22), rgba(190,215,250,.1)); border: 4px solid rgba(232,243,255,.6); box-shadow: inset 0 0 30px rgba(190,215,250,.25), 0 10px 16px rgba(8,16,40,.4); }
+.slot { position: absolute; border-radius: 16px; background: rgba(255,255,255,.07); border: 2px dashed rgba(232,243,255,.3); display: grid; place-items: center; }
+.slot:not(.empty) { border: 2px solid rgba(232,243,255,.45); background: rgba(255,255,255,.12); }
+
+/* ---- the recipe book ---- */
+.book { display: flex; gap: 0; }
+.bpage { flex: 1; background: linear-gradient(135deg, #F4F9FF, #E8F3FF); background-image: repeating-linear-gradient(transparent 0 33px, rgba(191,217,245,.7) 33px 34px), linear-gradient(135deg, #F4F9FF, #E8F3FF); color: #3E2014; padding: 22px 26px; overflow: hidden; font-family: Andika, sans-serif; box-shadow: inset 0 0 40px rgba(127,166,222,.25), 0 8px 14px rgba(8,16,40,.4); }
+.bpage.l { border-radius: 22px 0 0 22px; }
+.bpage.r { border-radius: 0 22px 22px 0; }
+.bpage.single { border-radius: 22px; }
+.spine { width: 14px; background: linear-gradient(90deg, rgba(60,80,140,.4), rgba(255,255,255,.6) 50%, rgba(60,80,140,.4)); }
+.bpage h2 { margin: 0 0 6px; font: 700 40px "Lobster Two", cursive; color: var(--cherry-deep); }
+.bpage .lead { font-size: 22px; line-height: 1.3; }
+.bpage .prod { width: 150px; margin: 4px auto 6px; }
+.bpage .prod svg { width: 100%; height: auto; }
+.bpage .place { font: 700 18px Andika, sans-serif; color: var(--berry-deep); margin-bottom: 6px; }
+.facts { margin: 0; padding-left: 22px; font-size: 20px; line-height: 1.3; }
+.soft { color: #7FA6DE; }
+.toc-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; text-align: left; font-size: 22px; padding: 4px 8px; border-radius: 14px; color: #3E2014; }
+.toc-row b { color: var(--cherry-deep); }
+.toc-pic { width: 66px; flex: none; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.pcard { position: relative; border: 3px solid #BFD9F5; border-radius: 16px; background: rgba(255,255,255,.7); padding: 6px 8px 6px; display: flex; flex-direction: column; min-height: 190px; }
+.pc-title { font: 700 17px "Lobster Two", Andika, cursive; color: var(--cherry-deep); }
+.pc-pic { flex: 1; min-height: 70px; }
+.empty-plate { width: 70px; height: 50px; margin: 10px auto; border-radius: 50%; border: 4px solid #BFD9F5; }
+.pc-measure { font-size: 14px; font-weight: 700; color: var(--berry-deep); }
+.pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.pc-btn { flex: none; min-width: 64px; min-height: 64px; padding: 0 10px; border-radius: 32px; background: radial-gradient(120% 140% at 30% 10%, var(--pink-light), var(--pink) 45%, var(--pink-deep)); color: #fff; font: 700 16px Andika, sans-serif; text-shadow: 0 1px 0 var(--pink-shadow); box-shadow: inset 0 3px 4px rgba(255,255,255,.5), 0 4px 6px rgba(8,16,40,.35); }
+.pc-btn.try { background: radial-gradient(120% 140% at 30% 10%, var(--gold-light), var(--gold) 45%, var(--gold-deep)); }
+.biscuit-note { margin-top: 18px; font-size: 20px; color: var(--berry-deep); }

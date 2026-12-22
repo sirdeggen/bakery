@@ -104,7 +104,7 @@ export async function open(app, host, params) {
       restored = true;
     }
   }
-  setStory(app, { puzzle: id, ...(app.save.story.at === 'puzzle' || app.save.story.at === 'intro' ? { at: 'puzzle' } : {}) });
+  if (!params.fromBook) setStory(app, { puzzle: id, ...(app.save.story.at === 'puzzle' || app.save.story.at === 'intro' ? { at: 'puzzle' } : {}) });
 
   let rung = 0;
   let rungAt = 0;

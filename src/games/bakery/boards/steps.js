@@ -4,7 +4,7 @@ import { PAL } from '../art/palette.js';
 import { createDnd, within, center, asPiece } from './dnd.js';
 import { doughStage } from '../rules/steps.js';
 
-const PICS = {
+export const PICS = {
   oven: '<path d="M10 26 H50 V52 H10 Z" fill="#9CB8E0"/><path d="M16 32 H44 V46 H16 Z" fill="#FF9E3F"/><path d="M30 6 C22 14 36 18 30 26 C42 22 44 12 34 4 Z" fill="#FF7A2A"/>',
   bake: '<path d="M8 28 H52 V52 H8 Z" fill="#9CB8E0"/><ellipse cx="30" cy="42" rx="14" ry="8" fill="#D98F3B"/><path d="M22 40 L26 44 M30 38 L34 44 M38 40 L40 44" stroke="#F4D9A3" stroke-width="2.4"/><path d="M14 14 Q20 6 26 14 M34 14 Q40 6 46 14" stroke="#FF9E3F" stroke-width="3" fill="none"/>',
   knead: '<ellipse cx="30" cy="40" rx="20" ry="10" fill="#F4D9A3"/><path d="M8 22 Q18 14 28 28 M52 22 Q42 14 32 28" stroke="#FFD0B0" stroke-width="9" fill="none" stroke-linecap="round"/>',

@@ -291,6 +291,8 @@ export const SCENES = {
   op1: (g, W, H) => drawTitle(g, W, H, { dark: true }),
   op2: rooms.drawOp2,
   window: rooms.drawWindow,
+  studio: rooms.drawStudio,
+  book: rooms.drawBook,
 };
 
 export function bakeScene(name, W, H, dpr = 1, opts = {}) {

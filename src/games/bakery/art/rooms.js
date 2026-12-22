@@ -785,3 +785,42 @@ export function drawWindow(g, W, H, o = {}) {
     fx: { flakes: 110, glows: [{ x: win.x + win.w / 2, y: win.y + win.h / 2, r: win.w * 0.55 }], twinkle: [] },
   };
 }
+
+// ---------- the studio and the book: the pastry counter at night ----------
+export function drawStudio(g, W, H, o = {}) {
+  const land = W >= H;
+  const rnd = rng(51);
+  const top = land ? H * 0.5 : H * 0.42;
+  wall(g, W, H, 0, top + 4, { stops: [[0, '#1B2D66'], [1, '#0C1633']], tile: 0.1 });
+  const win = land ? { x: W * 0.64, y: H * 0.1, w: W * 0.28, h: H * 0.26 } : { x: W * 0.52, y: H * 0.15, w: W * 0.4, h: H * 0.17 };
+  windowView(g, rnd, win.x, win.y, win.w, win.h, { sky: ['#0C1633', '#1E3470', '#4A74B8'], frost: 44, lit: true, lamp: false });
+  // a shelf with jars and a hanging lamp
+  jarsOn(g, land ? W * 0.06 : W * 0.04, land ? H * 0.2 : H * 0.28, land ? W * 0.3 : W * 0.4, rnd);
+  const lx = land ? W * 0.34 : W * 0.5;
+  g.strokeStyle = '#22100A'; g.lineWidth = 3; g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, top * 0.36); g.stroke();
+  const shade = polyPath([[lx - 40, top * 0.36 + 30], [lx - 14, top * 0.36], [lx + 14, top * 0.36], [lx + 40, top * 0.36 + 30]]);
+  candy(g, shade, { light: PAL.gold[0], base: PAL.gold[1], dark: PAL.gold[2], rim: 'rgba(255,255,255,.3)', bx: lx, by: top * 0.36, br: 44, gloss: 0.9 });
+  glow(g, lx, top * 0.36 + 30, W * 0.34, '255,196,107', 0.5);
+  counter(g, W, H, top, { lampX: land ? W * 0.34 : W * 0.5, lamp: '#FFC46B', seed: 14 });
+  grain(g, W, H, 0.05);
+  return { anchors: { counterTop: top, stool: { x: land ? W * 0.08 : W * 0.1, y: top + 4 } }, fx: { flakes: 90, glows: [], twinkle: [] } };
+}
+export function drawBook(g, W, H, o = {}) {
+  const land = W >= H;
+  const rnd = rng(61);
+  const top = land ? H * 0.22 : H * 0.18;
+  wall(g, W, H, 0, top + 4, { stops: [[0, '#1B2D66'], [1, '#0C1633']], tile: 0.0 });
+  stars(g, W, H, rnd, 40, top * 0.9);
+  jarsOn(g, W * 0.06, top - 26, W * 0.4, rnd);
+  jarsOn(g, W * 0.56, top - 26, W * 0.34, rnd);
+  glow(g, W * 0.5, top, W * 0.5, '255,196,107', 0.25);
+  counter(g, W, H, top, { lampX: W * 0.5, lamp: '#FFC46B', seed: 22 });
+  // a candle on the counter
+  const cx = W * (land ? 0.93 : 0.9); const cy = top + (land ? 90 : 70);
+  glow(g, cx, cy - 36, 90, '255,196,107', 0.5);
+  const cd = rectPath(cx - 12, cy - 30, 24, 44, 4);
+  candy(g, cd, { light: PAL.cream[0], base: PAL.cream[1], dark: PAL.cream[2], rim: 'rgba(0,0,0,0)', bx: cx, by: cy - 10, br: 30, gloss: 0.8 });
+  g.fillStyle = '#FFC46B'; g.beginPath(); g.ellipse(cx, cy - 40, 5, 11, 0, 0, 7); g.fill(); g.fillStyle = '#FFF6D6'; g.beginPath(); g.ellipse(cx, cy - 37, 2.4, 6, 0, 0, 7); g.fill();
+  grain(g, W, H, 0.05);
+  return { anchors: { counterTop: top }, fx: { flakes: 60, glows: [{ x: cx, y: cy - 38, r: 90 }], twinkle: [] } };
+}
