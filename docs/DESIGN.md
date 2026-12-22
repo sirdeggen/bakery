@@ -1243,22 +1243,18 @@ Build the art in this order, and after each round screenshot the scenes at 1024x
 
 ```
 index.html, public/ (favicon.svg, manifest, sw.js, icons, fonts/ 3 woff2 + 2 OFL files)
-scripts/make-icons.mjs  scripts/stamp-sw.mjs (unchanged)  scripts/play.mjs (new, for the gate)
-src/main.js (unchanged shape)  src/style.css (reset, @font-face x3, CSS variables from 6.1)
-src/kit/motion.js  src/kit/touch.js  (kept)   src/press.js (kept)
-src/games/registry.js  (unchanged)   src/games/bakery/
-  meta.js            the tile (the SVG in 6.9)
-  game.js            mount(root, api): creates the app, exposes dev jump (DEV only), returns { destroy }
-  app.js             the screen state machine: title, opening, beats, puzzle, bake, choice, rest, book, studio, cakes, grownups, confirm
-  data/puzzles.js    the data of docs/reference/puzzles-data.mjs (exact)       data/story.js (lines, chapters, captions, gifts)
-  rules/             pure logic, no DOM, fully tested: jugs.js steps.js shelves.js rods.js share.js tray.js cutters.js coins.js index.js (registry: init, apply, undo, check, nextMove, encode/decode, sanitize, thumbnail data)
-  solvers/           search code for hints and tests (the reference solvers)
-  boards/            DOM and canvas views, one per material: jugs.js steps.js shelves.js rods.js share.js tray.js cutters.js coins.js; each exports mount(host, puzzle, state, {onChange, onSolved, layout})
-  screens/           title.js opening.js beats.js strip.js choice.js rest.js book.js studio.js cakes.js grownups.js confirm.js
-  art/               palette.js candy.js (6.3) scenes.js (one baked draw function per scene) fx.js (snow, fire, steam, sparkles) people.js (figurines and poses) biscuit.js props.js icons.js buttons.js frames.js frost.js
-  hint.js            the ladder (3.3)       speech.js (kept, + mute)       sound/score.js sound/bed.js
-  layout.js          board rectangles, tap sizes, IPAD_VIEWS list (rewritten)       save.js (section 8)       testhook.js
-  game.css           only layout, typography and the hit-box rules; no colour literals except via variables
+scripts/make-icons.mjs (dependency-free, signed-distance shapes)  scripts/stamp-sw.mjs (unchanged)  scripts/play.mjs (for the gate)
+src/main.js (unchanged shape)  src/style.css (fonts, variables, reset)  src/kit/motion.js, touch.js, src/press.js (kept)
+src/games/registry.js (unchanged)   src/games/bakery/
+  meta.js game.js app.js (screen state machine, transitions, hook install)  testhook.js (window.__sparkleTest)
+  layout.js (screen rows)  save.js (version 2, sanitiser, migration, throttled saver)  seed.js (seeded saves for QA)  flow.js (where the story goes next)
+  scene.js (baked scene + overlay + actors)  ui.js (gumdrops, icons, ribbon)  hint.js (hint lines)  speech.js  game.css
+  data/puzzles.js story.js        rules/ one module per material + index.js         solvers/solvers.js (reference search code)
+  boards/ dnd.js and one board per material (jugs steps shelves rods share tray cutters coins) + index.js
+  screens/ title.js story.js (opening, beats, bake, choice, mend) puzzle.js window.js (rest and window) book.js studio.js (studio and My cakes)
+  art/ palette candy rng draw (helpers) scenes (title, lane) rooms (chapters, window, studio, book, counter props) bakeryfront  people  biscuit  actors  fx  svgkit  items  cake
+  sound/ score.js bed.js
+test/ puzzles rules hints save story lines-used layout art pwa, fixtures/puzzles.json, plus the kept kit, press, audio and voice tests
 ```
 
 **Dependencies.** Remove `matter-js` from `package.json` and the lockfile. Delete `src/kit/wood.js`, `src/kit/physics.js`, `src/games/bakery/{stage,view,art,logic,play,lines}.js` (old), `test/kit-wood.test.js`, `test/kit-physics.test.js`, `test/bakery.test.js`, `test/bakery-stage.test.js`. Keep voice and audio tests untouched. Update `README.md`. JS budget: the game itself (excluding the voice engine chunk) should be under 250 kB before gzip; first paint under 1.2 s on an iPad (the title scene bakes first, other scenes bake on entry; fonts swap).
@@ -1348,3 +1344,7 @@ The game was built from this document. Where building it showed a flaw or a gap,
 11. **Gate timing.** The play script waits up to 12 s for each state change (the four cells run side by side) and reports the number of puzzles it really solved.
 12. **Dev shortcut.** `?bake=` also opens `cakes`, and seeds a save by solving the earlier puzzles with the game's own rules.
 13. **Turn and Flip** repeat quickly (a 100 ms lock instead of 350 ms) because they are meant to be pressed again and again.
+14. **Cut on purpose.** The refusal line `tip.jugs.spill` never occurs: a pour only moves what fits, so nothing ever spills (the test `lines-used` lists it as cut). The recipe-book thumbnail for sharing shows each plate with its amount instead of drawing every piece.
+15. **Transitions are inert.** The screen that is fading out stops taking taps the moment the next one starts to fade in, so a quick second tap cannot reach a control that is leaving.
+16. **Story screens use a taller room.** The beats, the bake, the choice and the mend share the chapter's room but bake it with the counter lip lower (`story: true`), so the room and the figures fill the frame; the puzzle screens keep the high counter that the boards stand on.
+17. **Tap and tap** works for every material that places pieces (the walkers solve all 21 puzzles with drags and again with tap and tap); the only gestures that are always drags are the levelling swipe in 1.1, the stroke of a cut in the tray and the sideways slice.
