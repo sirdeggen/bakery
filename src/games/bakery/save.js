@@ -117,9 +117,9 @@ export function parseSave(raw) {
   }
 }
 
-export function loadSession(storage = globalThis.localStorage) {
+export function loadSession(storage) {
   try {
-    return parseSave(storage?.getItem(SAVE_KEY) ?? null);
+    return parseSave((storage ?? globalThis.localStorage)?.getItem(SAVE_KEY) ?? null);
   } catch {
     return freshSave();
   }
@@ -135,9 +135,9 @@ export function serialise(save) {
   return text;
 }
 
-export function saveSession(save, storage = globalThis.localStorage) {
+export function saveSession(save, storage) {
   try {
-    storage?.setItem(SAVE_KEY, serialise(save));
+    (storage ?? globalThis.localStorage)?.setItem(SAVE_KEY, serialise(save));
     return true;
   } catch {
     return false;
