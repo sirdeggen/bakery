@@ -150,6 +150,7 @@ export function createApp(root, api = {}) {
     app.view = handle?.view || view;
     app.params = params;
     host.dataset.view = app.view;
+    host.dataset.mode = (handle?.L || app.layout()).mode;
     app.readyAt = Infinity;
     app.markReady();
     app.bump();

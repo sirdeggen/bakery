@@ -91,10 +91,10 @@ export function mount(host, ctx) {
   const round = d.items.map((k) => ROUND.has(k));
   // item layout
   if (nItems === 1) {
-    const R = Math.min(board.w * 0.4, board.h * 0.4);
-    geo.items.push({ cx: board.x + board.w / 2, cy: board.y + board.h * 0.48, R });
+    const R = Math.min(board.w * 0.4, board.h * (land ? 0.4 : 0.3));
+    geo.items.push({ cx: board.x + board.w / 2, cy: board.y + board.h * 0.5, R });
   } else if (nItems === 3) {
-    const R = Math.min(board.w / (land ? 5.2 : 6.2), board.h * (land ? 0.27 : 0.34));
+    const R = Math.min(board.w / (land ? 5.2 : 6.2), board.h * (land ? 0.27 : 0.3));
     const pos = land ? [[0.27, 0.27], [0.73, 0.27], [0.5, 0.7]] : [[0.2, 0.5], [0.5, 0.5], [0.8, 0.5]];
     pos.forEach(([fx, fy]) => geo.items.push({ cx: board.x + board.w * fx, cy: board.y + board.h * fy, R }));
   } else {
@@ -108,11 +108,11 @@ export function mount(host, ctx) {
   const cw = plateReg.w / cols;
   const ch = plateReg.h / rowsN;
   const faceS = Math.min(46, cw * 0.3);
-  const pr = Math.max(34, Math.min(cw * 0.4, (ch - 150) / 1.6, 72));
+  const pr = Math.max(34, Math.min(cw * 0.4, (ch - 184) / 1.6, 72));
   d.plates.forEach((_, k) => {
     const c = k % cols; const r = Math.floor(k / cols);
     const top = plateReg.y + ch * r + 6;
-    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
+    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + 34 + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
   });
   const knife = { x: land ? board.x + 10 : board.x + 10, y: board.y + board.h - 62, w: 170, h: 62 };
   let sideways = false;

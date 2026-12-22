@@ -79,6 +79,7 @@ function build(app, host, scene, L, params) {
     sub: started ? stepLabel(save) : '', test: started ? 'continue' : 'begin', at: rects.main,
     onPress: () => { app.score.press(); app.bed.play('title'); resume(app); },
   });
+  if (started) { const th = chapterThumb(save.story.ch); th.className = 'cont-thumb'; main.prepend(th); main.querySelector('.gd-ico')?.remove(); }
   ui.append(main);
   if (started) {
     const ng = gumdrop({ role: 'cocoa', shape: 'pill', label: 'New game', icon: 'again', test: 'newgame', at: rects.newgame, size: 'small', onPress: () => openConfirm() });
@@ -199,4 +200,25 @@ function drawAskPicture(c) {
   g.fillStyle = '#E8F3FF'; g.beginPath(); g.moveTo(0, -52); g.lineTo(40, -42); g.lineTo(38, -4); g.lineTo(0, -8); g.closePath(); g.fill();
   g.restore();
   g.save(); g.translate(168, 108); drawBiscuit(g, 70, { mode: 'asleep', t: 1, eyes: 'closed' }); g.restore();
+}
+
+/** A small round glass picture of the chapter's place, for the Continue button. */
+function chapterThumb(ch) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 112;
+  const g = c.getContext('2d');
+  const sky = { 1: ['#2B3F86', '#8A7FC8', '#F2A27C'], 2: ['#0C1633', '#14244F', '#25407E'], 3: ['#3E67AE', '#9DB6E8', '#FFB3A8'], 4: ['#6E8FD8', '#C9A6E6', '#FFC2A0'], 5: ['#070D22', '#14244F', '#1F2F6B'] }[ch] || ['#0C1633', '#1E3470', '#4A74B8'];
+  g.save();
+  g.beginPath(); g.arc(56, 56, 54, 0, 7); g.clip();
+  const gr = g.createLinearGradient(0, 0, 0, 112);
+  gr.addColorStop(0, sky[0]); gr.addColorStop(0.6, sky[1]); gr.addColorStop(1, sky[2]);
+  g.fillStyle = gr; g.fillRect(0, 0, 112, 112);
+  g.fillStyle = '#E8F3FF'; g.beginPath(); g.ellipse(56, 100, 80, 26, 0, 0, 7); g.fill();
+  g.fillStyle = '#25407E'; g.fillRect(30, 56, 52, 40);
+  g.fillStyle = '#E8F3FF'; g.beginPath(); g.moveTo(24, 58); g.lineTo(56, 34); g.lineTo(88, 58); g.fill();
+  g.fillStyle = '#FFC46B'; g.fillRect(40, 66, 14, 14); g.fillRect(60, 66, 14, 14);
+  g.restore();
+  g.strokeStyle = 'rgba(232,243,255,.85)'; g.lineWidth = 5; g.beginPath(); g.arc(56, 56, 52, 0, 7); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(40, 28, 22, 8, -0.5, 0, 7); g.fill();
+  return c;
 }

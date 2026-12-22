@@ -322,3 +322,14 @@
 .pc-btn { flex: none; min-width: 64px; min-height: 64px; padding: 0 10px; border-radius: 32px; background: radial-gradient(120% 140% at 30% 10%, var(--pink-light), var(--pink) 45%, var(--pink-deep)); color: #fff; font: 700 16px Andika, sans-serif; text-shadow: 0 1px 0 var(--pink-shadow); box-shadow: inset 0 3px 4px rgba(255,255,255,.5), 0 4px 6px rgba(8,16,40,.35); }
 .pc-btn.try { background: radial-gradient(120% 140% at 30% 10%, var(--gold-light), var(--gold) 45%, var(--gold-deep)); }
 .biscuit-note { margin-top: 18px; font-size: 20px; color: var(--berry-deep); }
+
+/* phone: the same game, tighter */
+[data-mode='phone'] .rib-text { font-size: 17px; line-height: 1.1; }
+[data-mode='phone'] .rib-text[data-len='long'] { font-size: 15px; }
+[data-mode='phone'] .rib-speak { width: 48px; }
+[data-mode='phone'] .rest-bar .gd-ico { display: none; }
+[data-mode='phone'] .rest-bar .gd-lab { font-size: 19px; }
+[data-mode='phone'] .rest-bar .gd-lab small { display: none; }
+[data-mode='phone'] .gd-main .gd-lab { font-size: 26px; }
+[data-mode='phone'] .gd-lab { font-size: 22px; }
+.cont-thumb { width: 54px; height: 54px; flex: none; border-radius: 50%; filter: none; box-shadow: 0 3px 5px rgba(8,16,40,.4); }

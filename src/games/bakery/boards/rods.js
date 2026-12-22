@@ -48,20 +48,17 @@ export function mount(host, ctx) {
   const bw = Math.floor((W - 16 - labelW) / d.T);
   const headH = 38;
   const rackRows = (() => {
-    // pack trays into rack rows no wider than the lane area
+    // first-fit decreasing: the widest trays first, each into the first row that still has room
     const rowsOut = [];
-    let cur = [];
-    let curW = 0;
-    trays.forEach((t) => {
-      const tw = t.stages.reduce((n, x) => n + x.dur, 0) * bw + (t.stages.length - 1) * 8;
-      if (curW + tw + 16 > W - 24 && cur.length) { rowsOut.push(cur); cur = []; curW = 0; }
-      cur.push(t); curW += tw + 18;
+    const wOf = (t) => t.stages.reduce((n, x) => n + x.dur, 0) * bw + (t.stages.length - 1) * 8 + 18;
+    trays.slice().sort((a, b) => wOf(b) - wOf(a)).forEach((t) => {
+      const row = rowsOut.find((r) => r.w + wOf(t) <= W - 20);
+      if (row) { row.list.push(t); row.w += wOf(t); } else rowsOut.push({ list: [t], w: wOf(t) });
     });
-    if (cur.length) rowsOut.push(cur);
-    return rowsOut;
+    return rowsOut.map((r) => r.list);
   })();
   const avail = H - headH - 18 - rackRows.length * 12;
-  const rowH = Math.max(64, Math.min(76, Math.floor(avail / (rows + rackRows.length))));
+  const rowH = Math.max(64, Math.min(land ? 76 : 104, Math.floor(avail / (rows + rackRows.length))));
   const gridH = headH + rows * rowH;
   const geo = { gx: 8 + labelW, gy: 4, laneRows: {}, rack: {} };
   let rcount = 0;
@@ -83,7 +80,7 @@ export function mount(host, ctx) {
   const gridHit = { x: 0, y: geo.gy, w: W, h: gridH + 20 };
 
   function drawGrid(s) {
-    let g = `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="26" fill="rgba(20,10,6,.5)"/>`;
+    let g = `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="26" fill="rgba(20,10,6,.9)" stroke="rgba(232,243,255,.3)" stroke-width="3"/>`;
     let svgS = '';
     lanes.forEach((l) => {
       const r = geo.laneRows[l];
@@ -128,7 +125,7 @@ export function mount(host, ctx) {
       asPiece(el, { kind: 'rod', tray: t.id, k, placed: !!p, lane: st.lane }, `${t.label} ${KIND[st.lane]}, ${st.dur} ${st.dur === 1 ? 'beat' : 'beats'}${p ? `, from beat ${p.start}` : ''}`);
       el.dataset.test = `rod-${t.id}-${k}`;
       Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, pointerEvents: 'auto', minWidth: '0', minHeight: '0' });
-      el.innerHTML = rodSvg(r.w, r.h, st.lane, `${t.label}`, iconFor(st.lane, r.h));
+      el.innerHTML = rodSvg(r.w, r.h, st.lane, r.w >= 120 ? t.label : r.w >= 72 ? t.label.split(' ')[0] : '', iconFor(st.lane, r.h));
       front.append(el);
     }));
     // a ribbon joining the rods of a tray that are still in the rack
