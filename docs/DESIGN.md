@@ -1214,7 +1214,7 @@ Build the art in this order, and after each round screenshot the scenes at 1024x
   "solved": { "1.1": <solution>, "1.2": <solution> },
   "served": { "1": ["mommy", "hugh"], "2": ["daddy"] },
   "choices": { "1": "mommy", "2": "daddy" },
-  "run": { "id": "2.2", "state": <type-specific state> },
+  "run": { "id": "2.2", "state": <type-specific state>, "acts": [...], "done": true },
   "free": { "cakes": [ { "id": 1, "base": "round", "sponge": "cocoa", "ops": [ ... ] } ], "draft": null, "nextId": 2 },
   "prefs": { "voice": true, "sound": true },
   "legacy": { "loaves": 0 }
@@ -1224,7 +1224,7 @@ Build the art in this order, and after each round screenshot the scenes at 1024x
 - `story.ch` 1 to 5, `story.at` one of `intro`, `puzzle`, `bake`, `choice`, `mend`, `rest`, `done`; `story.puzzle` an id from the puzzle list or null; `story.ending` null, `"table"` or `"whole"`.
 - `solved[id]` holds the **solution she found**, encoded per type: jugs the list of moves `[["fill",0],["pour",0,1],...]`; steps the order `["yeast",...]`; shelves the bowl to slot map; rods a map tray to start beats; share `{cutSpec, assign}` as in the stored solutions; tray the list of cut segments as `[cellA,cellB]` pairs; cutters the list of `{id, cells}` placements; coins the list of coin indices. A stored solution is **validated by replaying it through the puzzle's own rules**; one that fails is dropped (the puzzle simply shows as unsolved) so a bad save can never crash the book.
 - `served[chapter]` is a list of cast ids, unique, only the two ids of that chapter's choice; lit windows and gifts are derived from it. `choices[chapter]` is the id she picked first, one of the two ids.
-- `run` is the unfinished puzzle for **reload restore**. `run.state` per type: jugs `{x:[...], b, undo:[...]}`, steps `{order:[...]}`, shelves `{map:{bowl:slot}}`, rods `{starts:{tray:[beats]}}`, share `{cuts:[...], pieces:[{id, plate|null}]}`, tray `{cuts:[[a,b],...]}`, cutters `{placed:[{id, x, y, rot, flip}]}`, coins `{placed:[coinIndex...]}`. Invalid state means `run` becomes null and the puzzle restarts fresh (the story position stays).
+- `run` is the unfinished puzzle for **reload restore**. `run.state` per type: jugs `{x:[...], b, undo:[...]}`, steps `{order:[...]}`, shelves `{map:{bowl:slot}}`, rods `{starts:{tray:[beats]}}`, share `{cuts:[...], pieces:[{id, plate|null}]}`, tray `{cuts:[[a,b],...]}`, cutters `{placed:[{id, x, y, rot, flip}]}`, coins `{placed:[coinIndex...]}`. Invalid state means `run` becomes null and the puzzle restarts fresh (the story position stays). `done: true` marks a solved board she has not left yet: it is kept until she presses Next, so a reload or a turn of the iPad shows the solved puzzle with its Next button instead of a fresh board.
 - `free.cakes` at most 24 (oldest dropped when cakes exceed 24 on load), each at most 160 `ops`; an op is `{t:'glaze'|'pipe'|'rosette'|'dot'|'sprinkle'|'topper', c: colourIndex 0-5, s: surface 0|1 (top|side), a: angle 0-359, r: 0-100 (radius or height percent), w?: 0-2, p?: [[a,r],...] (at most 80 points, 0 decimals), k?: topperIndex 0-7}`. `free.draft` has the same shape or null. `nextId` integer.
 - `prefs.voice`, `prefs.sound` booleans.
 - `legacy.loaves` 0 to 4 (from v1, see below).
@@ -1251,10 +1251,10 @@ src/games/registry.js (unchanged)   src/games/bakery/
   scene.js (baked scene + overlay + actors)  ui.js (gumdrops, icons, ribbon)  hint.js (hint lines)  speech.js  game.css
   data/puzzles.js story.js        rules/ one module per material + index.js         solvers/solvers.js (reference search code)
   boards/ dnd.js and one board per material (jugs steps shelves rods share tray cutters coins) + index.js
-  screens/ title.js story.js (opening, beats, bake, choice, mend) puzzle.js window.js (rest and window) book.js studio.js (studio and My cakes)
+  screens/ title.js story.js (opening, beats, bake, choice, mend) sequence.js (spoken lines she can watch or skip) puzzle.js window.js (rest and window) book.js studio.js (studio and My cakes)
   art/ palette candy rng draw (helpers) scenes (title, lane) rooms (chapters, window, studio, book, counter props) bakeryfront  people  biscuit  actors  fx  svgkit  items  cake
   sound/ score.js bed.js
-test/ puzzles rules hints save story lines-used layout art pwa, fixtures/puzzles.json, plus the kept kit, press, audio and voice tests
+test/ puzzles rules hints save solved-resume window story lines-used layout art pwa, fixtures/puzzles.json, plus the kept kit, press, audio and voice tests
 ```
 
 **Dependencies.** Remove `matter-js` from `package.json` and the lockfile. Delete `src/kit/wood.js`, `src/kit/physics.js`, `src/games/bakery/{stage,view,art,logic,play,lines}.js` (old), `test/kit-wood.test.js`, `test/kit-physics.test.js`, `test/bakery.test.js`, `test/bakery-stage.test.js`. Keep voice and audio tests untouched. Update `README.md`. JS budget: the game itself (excluding the voice engine chunk) should be under 250 kB before gzip; first paint under 1.2 s on an iPad (the title scene bakes first, other scenes bake on entry; fonts swap).
@@ -1301,6 +1301,8 @@ window.__sparkleTest = {
 6. Tap `back` (the script is inside puzzle 1.3 and must return to the title: Back, never Home; **the script must never tap Home**, because `onHome` navigates to the hub, which is an off-origin request that fails the gate). Wait for `view === 'title'`, then tap `newgame`, assert `state().view === 'confirm'` (and the `confirm-yes` and `confirm-no` buttons exist), tap `confirm-yes`; assert `state().solved.length === 0`, the title offers `begin`, and the save has `started: false`. Set `reset = true`.
 7. Return `{ solved: 2, continued: true, reset: true }`.
 
+Added in review round 1, all inside the same script: `chromeFree(where)` asserts that Home, Sound, Voice, Back, Next and Hint are the top element at their centre (nothing, such as a full-screen layer, eats their taps), at the first puzzle, after turning the iPad and on the window opened from the title; after solving 1.2 the script turns the viewport and asserts the puzzle is still solved with Next showing; it opens *The window* from the title, asserts its controls work and that Back returns to the title.
+
 **Pitfalls the script must respect.** The first tap after a screen opens can be hushed: always wait for `ready`. In portrait the drag targets differ: use `target()` and `next()` coordinates only, never fixed numbers. A drag is `mouse.move`, `down`, 12 steps, `up`, so every board must accept a pointer path of 12 intermediate moves and a drop within the 28 px snap radius. The New game confirm must be answerable with two plain taps. Close the second `page` the gate opens for broken-storage tests: `mount` must not throw when storage throws or contains junk (section 8).
 
 ### 9.4 Test plan (`npm test`, `node --test`)
@@ -1319,7 +1321,7 @@ window.__sparkleTest = {
 
 ### 9.5 Acceptance (what "done" means)
 
-`npm test` and `npm run build` pass; `node qa/gate.mjs bakery` passes (all four cells, the broken-storage cells, the offline reload, COEP header); no console errors, no 4xx, no external request; every control at least 64 px (the gate warns below 60); no page scroll at any gate size; screenshots in `shots/bakery/` show every scene and look like framed illustrations. Beyond the gate, a human check at 1366x1024, 744x1133 and 390x844. Dev-only shortcut (`import.meta.env.DEV`): `?bake=<puzzle id | rest1..rest5 | window | book | studio | title>` jumps straight to a screen with a seeded save, for art QA; production ignores it.
+`npm test` and `npm run build` pass; `node qa/gate.mjs bakery` passes (all four cells, the broken-storage cells, the offline reload, COEP header); no console errors, no 4xx, no external request; every control at least 64 px (the gate warns below 60); no page scroll at any gate size; screenshots in `shots/bakery/` show every scene and look like framed illustrations. Beyond the gate, a human check at 1366x1024, 744x1133 and 390x844. Dev-only shortcut (`import.meta.env.DEV`): `?bake=<puzzle id | rest1..rest5 | beat1..beat5 | bake1..bake4 | choice1..choice4 | window | book | studio | cakes | title>` jumps straight to a screen with a seeded save, for art QA; production ignores it.
 
 ### 9.6 Suggested build order (commit per finished step; each commit builds)
 
@@ -1348,3 +1350,23 @@ The game was built from this document. Where building it showed a flaw or a gap,
 15. **Transitions are inert.** The screen that is fading out stops taking taps the moment the next one starts to fade in, so a quick second tap cannot reach a control that is leaving.
 16. **Story screens use a taller room.** The beats, the bake, the choice and the mend share the chapter's room but bake it with the counter lip lower (`story: true`), so the room and the figures fill the frame; the puzzle screens keep the high counter that the boards stand on.
 17. **Tap and tap** works for every material that places pieces (the walkers solve all 21 puzzles with drags and again with tap and tap); the only gestures that are always drags are the levelling swipe in 1.1, the stroke of a cut in the tray and the sideways slice.
+
+### Review round 1 (two critics): what changed and why
+
+18. **Controls are never covered.** The window's full-screen layer is `pointer-events: none`; only the things in it (items, houses, waiting neighbours) take taps. The play script now checks that every chrome button is the top element at its centre.
+19. **A solved puzzle is remembered until Next.** `save.run` keeps the solved board with `done: true`; `resume()` opens it as it was (with Next) and skips a solved puzzle that has no kept board; a deliberate replay (the strip, the book) passes `fresh`.
+20. **Lines wait for the voice.** `screens/sequence.js` runs a list of lines: each waits for `speak()` to finish (or for a reading time when the voice is silent or blocked) and a **Next** button skips ahead. The mend, the *got* vignettes and chapter 5's walk use it; the beats and the bake cancel their first-line timer when she taps Next early. The ribbon always shows text at once (the chapter name, then the first line).
+21. **Lane house taps** follow the drawn houses (`houseBoxes`), far ones first so the near one wins; a box is widened to 64 px only where that does not reach into a nearer house.
+22. **Puzzle changes.** 4.1 is now price 8 with a purse of 5, 5, 2, 1 (only 5+2+1 works; the second 5 is refused); 4.3 is Luke paying twelve for a three-coin bun, with a till of 5, 2, 2, 2, 1, 1 (change nine: 5+2+2 or 5+2+1+1; counting up from three gives 2, 5, 2). 4.2 is *Cookie Cutters* and chapter 4's product *Shaped Cookies*. 2.1's fact is "Yeast is alive. Warm water wakes it." Facts for 5.1 to 5.3 were added. Hint lines say "the three-cup scoop", "on the middle shelf", "Start the loaf rising at beat 0."
+23. **First puzzle shows itself.** After 4.5 s without a touch on 1.1 (once per sitting) the ring and the paw carry the scoop to the barrel without making the move; a heaped scoop shows a swipe arrow across its rim.
+24. **Figures.** One smooth tapering sleeve (no joint line), a fluffy cuff, mittens with a thumb, gloves with three fingers and a thumb, bare red hands for Luke; heads are about a third of the height; every person has their own eye spacing and size, brow slant, nose, lashes, freckles or stubble (`FACE` in `art/people.js`). Audrey appears as a round portrait in the ribbon row of every puzzle and reacts (thinking, glad); boards that cover the room no longer show heads peeking out.
+25. **Counter and chapter card.** The dark foreground under the story counters is a berry cabinet under a cream marble lip. The chapter name is lettered in icing on the counter top, where nobody stands.
+26. **Chapter 2 boards.** Rods: a wooden proofing shelf, a brick oven with a glowing floor, a marble bench, dough-shaped rods (rise, bake, glaze), a ribbon of beats and a brass bell. Warm corner: a kitchen with a brick stove, shelves on brackets with brass name plates and glass thermometers (numerals on a pill, kept inside the board). Recipe cards: three arrangements (wide, one row of seven, two rows on a phone) with labels never smaller than 15 px.
+27. **Window.** Things on the shelves are about a fifth of the glass wide and sit on doily plates; pink lace hangs from the shelves; the sky follows the chapter's hour (dusk, night, dawn with a low sun, a violet afternoon sun, night). The title lights one more lane window for every neighbour served.
+28. **Studio.** Tools are a 3 by 2 grid of round buttons; the chooser is sugar paper; every new cake starts with a glaze so it looks good at once; a glaze works on any tap of the cake; *Keep* needs a cake with decoration; *My cakes* has **Tidy** (tap a cake, answer one question, it is thrown away).
+29. **Phone (390 x 844).** The title has the main button and three round ones, so the shop stays in view; round buttons put a 12.5 px word under a smaller picture; sharing plates drop the dial and the name (the face and the tipping pan say who); cutters in the tray shrink until they all fit; sacks scale to the board; the studio uses two tight rows.
+30. **Celebrations differ by chapter** and are drawn on a second overlay above the controls (`scene.topFx`): flour puffs, steam, sugar dust, coins, lantern light.
+31. **Recipe book.** The page arrows sit in the bottom corners outside the text; the picture is framed; cards share a height and titles clamp to two lines. The new-game question says what is kept (her cakes stay), and its panel has room for both buttons.
+
+Findings not taken as written: "show the served neighbours outside the glass in their glad pose" was met by the lit lane (every served neighbour's house window is lit and answers when tapped, and the title lights one window each); no extra figures were added to the window screen, because the waiting neighbours already stand there and more would cover the display.
+
