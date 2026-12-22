@@ -223,3 +223,56 @@ export function coinSets(coins, sum) {
   rec(0, sum, []); const uniq = new Set(out.map((s) => s.map((i) => coins[i]).sort((a, b) => b - a).join('+')));
   return { count: out.length, distinct: [...uniq] };
 }
+
+// ---- Checkers for stored solutions (the same rules the UI must apply) ----
+export function rodsCheck(d, starts) {
+  const use = {}; for (const l of Object.keys(d.lanes)) use[l] = Array(d.T).fill(0);
+  for (const t of d.trays) { const st = starts[t.id]; if (!st || st.length !== t.stages.length) return false; let prevEnd = 0;
+    for (let k = 0; k < t.stages.length; k++) { const s = st[k], dur = t.stages[k].dur; if (!Number.isInteger(s) || s < prevEnd || s + dur > d.T) return false; for (let b = s; b < s + dur; b++) use[t.stages[k].lane][b]++; prevEnd = s + dur; } }
+  return Object.entries(use).every(([l, arr]) => arr.every((n) => n <= d.lanes[l]));
+}
+export function sharePieces(items, cutSpec) {
+  const pcs = [];
+  cutSpec.forEach((c) => {
+    const ii = c.item;
+    if (items[ii] === 'roll') { const sizes = c.halve === 0 ? [16] : c.halve === 1 ? [8, 8] : c.halve === 2 ? [8, 4, 4] : [4, 4, 4, 4]; sizes.forEach((s, k) => pcs.push({ id: `${ii}.${k}`, s })); return; }
+    const angles = new Set(); (c.creases || []).forEach((a) => { angles.add(a); angles.add(a + 4); });
+    const A = [...angles].sort((x, y) => x - y); const sectors = A.length ? A.map((a, k) => ((k + 1 < A.length ? A[k + 1] : A[0] + 8) - a) * 2) : [16];
+    sectors.forEach((s, k) => { if (c.side) { pcs.push({ id: `${ii}.${k}.t`, s: s / 2 }); pcs.push({ id: `${ii}.${k}.b`, s: s / 2 }); } else pcs.push({ id: `${ii}.${k}`, s }); });
+  });
+  return pcs;
+}
+export function shareCheck(d, sol) {
+  const pcs = sharePieces(d.items, sol.cutSpec); const byId = Object.fromEntries(pcs.map((p) => [p.id, p.s]));
+  const target = (d.items.length * 16) / d.plates.length; const seen = new Set();
+  const cuts = sol.cutSpec.reduce((n, c) => n + (c.halve != null ? c.halve : (c.creases || []).length + (c.side ? 1 : 0)), 0);
+  if (d.strokes != null && cuts > d.strokes) return false;
+  if (sol.assign.length !== d.plates.length) return false;
+  for (const plate of sol.assign) { let sum = 0; for (const id of plate) { if (!(id in byId) || seen.has(id)) return false; seen.add(id); sum += byId[id]; } if (sum !== target) return false; }
+  return seen.size === pcs.length;
+}
+export function trayCheck(d, groups) {
+  const area = (d.W * d.H) / d.kids.length; const seen = new Set(); const cher = new Set((d.cherries || []).map(([x, y]) => y * d.W + x));
+  if (groups.length !== d.kids.length) return false;
+  for (const g of groups) { if (g.length !== area) return false; let ch = 0; for (const c of g) { if (seen.has(c)) return false; seen.add(c); if (cher.has(c)) ch++; }
+    if (d.cherries && ch !== 1) return false;
+    // connected
+    const set = new Set(g); const q = [g[0]]; const vis = new Set(q); while (q.length) { const c = q.pop(); const x = c % d.W, y = (c / d.W) | 0; for (const n of [x > 0 && c - 1, x < d.W - 1 && c + 1, y > 0 && c - d.W, y < d.H - 1 && c + d.W]) if (n !== false && set.has(n) && !vis.has(n)) { vis.add(n); q.push(n); } }
+    if (vis.size !== g.length) return false; }
+  return seen.size === d.W * d.H;
+}
+export function cuttersCheck(d, placed) {
+  const cov = new Set(); const need = d.pieces.slice().sort().join(',');
+  if (placed.map((p) => p.id).sort().join(',') !== need) return false;
+  for (const p of placed) { const orients = []; // the placed cells must be one of the shape's orientations
+    const base = SHAPES[p.id]; const norm = (cells) => { const mx = Math.min(...cells.map((c) => c[0])), my = Math.min(...cells.map((c) => c[1])); return cells.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]).map((c) => c.join(',')).join(';'); };
+    let cur = base; const ok = new Set(); for (let f = 0; f < 2; f++) { for (let r = 0; r < 4; r++) { ok.add(norm(cur)); cur = cur.map(([x, y]) => [-y, x]); } cur = cur.map(([x, y]) => [-x, y]); }
+    if (!ok.has(norm(p.cells))) return false;
+    for (const [x, y] of p.cells) { if (x < 0 || y < 0 || x >= d.W || y >= d.H) return false; const k = y * d.W + x; if (cov.has(k)) return false; cov.add(k); } }
+  return cov.size === d.W * d.H;
+}
+export function coinsCheck(d, setStr) {
+  const parts = String(setStr).split('+').map(Number); const pool = (d.mode === 'exact' ? d.purse : d.till).slice();
+  for (const v of parts) { const i = pool.indexOf(v); if (i < 0) return false; pool.splice(i, 1); }
+  const sum = parts.reduce((a, b) => a + b, 0); return d.mode === 'exact' ? sum === d.price : d.price + sum === d.paid;
+}

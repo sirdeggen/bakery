@@ -193,6 +193,15 @@
   "d": 3,
   "idea": "A recipe is a chain; some steps can move.",
   "data": {
+   "trayOrder": [
+    "oven",
+    "bake",
+    "knead",
+    "yeast",
+    "rise",
+    "flour",
+    "shape"
+   ],
    "cards": [
     {
      "id": "oven",

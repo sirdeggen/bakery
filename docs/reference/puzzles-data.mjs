@@ -7,7 +7,7 @@ export const PUZZLES = [
   { id: '1.3', ch: 1, type: 'jugs', title: 'The Leftover', d: 4, idea: 'Pour scoop into scoop: what is left is a measure.', data: { caps: [2, 3], barrel: true, target: 1, stuff: 'sugar' } },
   { id: '1.4', ch: 1, type: 'jugs', title: 'Exactly Four', d: 5, idea: 'Combine adding and the leftover trick.', data: { caps: [3, 5], barrel: true, target: 4, stuff: 'flour' } },
   // ---- Chapter 2 Slow and Warm ----
-  { id: '2.1', ch: 2, type: 'steps', title: 'The Recipe in Order', d: 3, idea: 'A recipe is a chain; some steps can move.', data: { cards: [
+  { id: '2.1', ch: 2, type: 'steps', title: 'The Recipe in Order', d: 3, idea: 'A recipe is a chain; some steps can move.', data: { trayOrder: ['oven', 'bake', 'knead', 'yeast', 'rise', 'flour', 'shape'], cards: [
     { id: 'oven', label: 'Warm the oven', needs: [] },
     { id: 'yeast', label: 'Wake the yeast', needs: [] },
     { id: 'flour', label: 'Stir in the flour', needs: ['yeast'] },
