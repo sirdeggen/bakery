@@ -435,3 +435,280 @@ Piece sizes use 1/16 of an item as the unit: a sector between creases that are k
 
 **H. Coins (puzzles 4.1, 4.3).** A shop counter with a till drawer. Coins are glossy discs whose size and rim notches show worth: 1 (small, pink-copper), 2 (medium, mint), 5 (large, cherry-gold), each with its numeral. *Exact mode* (4.1): the purse (open leather-look pouch, cocoa) lies bottom-left; the bun on a small plate has a price tag; drag coins onto the counter tray; the running total numeral shows beside the tag and the voice counts the total ("Five. Six."). When total equals price the bun is wrapped and the coins slide into the hanging jar. *Change mode* (4.3): the customer lays one 10-coin on the counter (animation); the bun costs 7; Audrey drags coins from the till into the customer's open hand; the running line reads the new total counting **up from the price** ("Eight. Ten.") and the puzzle is solved when price plus change equals what was paid. Coins can be tapped to return to their place. No coin is ever stored or kept: coins appear only inside these two puzzles.
 
+
+---
+
+## 4. The puzzles
+
+21 designed puzzles in 5 chapters; every one has exact data, a stored solution, and has been checked by `docs/reference/verify.mjs` (BFS or exhaustive search, not just the stored solution). Difficulty 1 means "a four-year-old can"; 10 means "an adult stops and thinks for a few minutes". Each puzzle isolates one new idea. Within a chapter difficulty rises; across chapters it dips when a new material appears and the ceiling climbs: 5, 6, 8, 7, 10.
+
+### 4.1 Rules of the eight puzzle types (the engine implements exactly these; the solvers in `solvers.mjs` are the reference)
+
+**jugs** `{caps[], barrel, target | start+goal, stuff}`. State: `x[i]` cups in scoop *i* (0 to `caps[i]`), `b` cups in the bowl. Moves: `fill i` (barrel present, scoop becomes full), `bowl i` (scoop i empties into the bowl, `b += x[i]`), `empty i` (back to the barrel), `pour i j` (moves `min(x[i], caps[j]-x[j])`), and `tip` (bowl back to barrel, `b = 0`, never needed by a solution, always available). Solved when `b == target`. Without a barrel (`barrel:false`, 5.1) there are only `pour` moves, the start is `start`, and it is solved when the sacks equal `goal` (null entries are free). The solver forbids `b > target` only to keep the state space finite; the UI allows overshoot and mends it with Tip out, so **no dead end exists for barrel puzzles**; for 5.1 every one of the 16 reachable states can still reach the goal (checked), and Undo exists anyway.
+
+**steps** `{cards[{id,label,needs[]}]}`. State: ordered list of placed card ids. A card can be appended only if all its `needs` are already placed. Solved when all cards are placed. Any linear extension of the needs graph is a solution (6 in 2.1). Removing a card removes it and every card after it.
+
+**shelves** `{slots[{id,label,temp}], bowls[{id,label,min,max}]}`. State: a map bowl to slot (one bowl per slot). Solved when every bowl sits in a slot whose `temp` is within `[min,max]` (degrees C). Bowl states for the art: below `min` by more than 6: asleep; within range: awake (bubbling), plus "lively" when within 3 of the middle of the range; above `max` by any amount for yeast doughs: tired; for butter pastry above `max`: melting.
+
+**rods** `{T, lanes{name:capacity}, trays[{id,label,stages[{lane,dur}]}]}`. State: a start beat for each stage placed. Stage *k+1* of a tray starts at or after the end of stage *k*. For every beat `0..T-1` and every lane, the number of stages occupying it is at most the lane capacity. Every stage ends at or before `T`. Solved when every stage is placed validly. (Stages are solved by exhaustive search; counts below.)
+
+**share** `{items[loaf|roll|pie|cake], plates[friend ids], strokes|null}`. Unit: 1/16 of one item. Piece ids: `item.sector` for a round item (sectors numbered clockwise from the first crease angle going round), `item.sector.t` and `item.sector.b` for top and bottom layers after a sideways cut, `item.k` for roll halves. A cut at crease *c* (c = 0, 1, 2, 3 for lines at 0, 45, 90, 135 degrees measured clockwise from 12 o'clock) splits every piece of that item still in place along that line. Solved when every piece lies on a plate and all plates hold `total units / plates` units. `strokes` limits the number of knife strokes (a sideways stroke counts as one stroke however many pieces it slices).
+
+**tray** `{W,H,kids[],cherries[[x,y]]|null}`. State: the set of cut segments between neighbouring squares (cell index = `y*W + x`). Groups are connected components over uncut edges. Solved when there are exactly `kids.length` groups, all of area `W*H/kids.length`, and (when cherries exist) each group holds exactly one cherry.
+
+**cutters** `{W,H,pieces[shape ids]}`. State: placed cutters with orientation and anchor. Solved when the placed cutters cover every square of the sheet exactly once. Each shape may be rotated in quarter turns and flipped.
+
+**coins** exact `{price, purse[]}`: solved when the sum of the coins placed on the counter equals the price; change `{price, paid, till[]}`: solved when `price + sum(coins given) == paid`.
+
+### 4.2 The list
+
+Statistics below are computed, not guessed. "Ways" counts all shortest solutions for jugs, valid orders, placements or schedules for the others.
+
+| id | type | d | title | the one new idea | solutions (verified) |
+|---|---|---|---|---|---|
+| 1.1 | jugs | 1 | Three Scoops | Scoop, level, tip: a level scoop is exact. | shortest 6 moves, 1 shortest way; dead ends: 0 |
+| 1.2 | jugs | 2 | Two Sizes | Different scoops: the big one makes fewer trips. | shortest 6 moves, 15 shortest ways; dead ends: 0 |
+| 1.3 | jugs | 4 | The Leftover | Pour scoop into scoop: what is left is a measure. | shortest 3 moves, 1 shortest way; dead ends: 0 |
+| 1.4 | jugs | 5 | Exactly Four | Combine adding and the leftover trick. | shortest 7 moves, 9 shortest ways; dead ends: 0 |
+| 2.1 | steps | 3 | The Recipe in Order | A recipe is a chain; some steps can move. | 6 valid orders |
+| 2.2 | shelves | 4 | The Warm Corner | Yeast wakes in warmth, sleeps in cold, tires in heat. | 4 valid placements |
+| 2.3 | rods | 5 | Out by the Bell | Time is a lane: rods show how long. Rise, then bake. | 9 valid schedules |
+| 2.4 | rods | 6 | Just in Time | A tight bell: the oven must never sit idle. | 1 valid schedule |
+| 3.1 | share | 2 | Half Each | Two equal halves: cut through the middle. | fewest cuts 1; 15 cut plans work |
+| 3.2 | tray | 3 | Shortbread for Four | Equal does not mean alike: any four shapes of four squares. | 117 valid partitions |
+| 3.3 | share | 5 | Six Rolls, Four Friends | Share what does not divide: a whole and a half each. | fewest cuts 2; 4077 cut plans work |
+| 3.4 | share | 6 | Three Pies, Four Friends | A half and a quarter make three quarters. | fewest cuts 4; 3119 cut plans work |
+| 3.5 | share | 8 | Eight Slices, Three Cuts | A cake is tall as well as wide: cut sideways. | fewest cuts 3; 2 cut plans work |
+| 4.1 | coins | 3 | Counting Out | Make an exact price from coins of different worth. | coin sets: 5+1, 2+2+1+1 |
+| 4.2 | cutters | 4 | Star Cutters | Shapes fit together with no gaps (turn them). | 16 tilings (counting board reflections) |
+| 4.3 | coins | 5 | Counting Up | Change: count up from the price to what they gave. | coin sets: 2+1, 1+1+1 |
+| 4.4 | tray | 6 | A Cherry Each | Equal pieces AND one cherry each: shapes must bend around them. | 3 valid partitions |
+| 4.5 | cutters | 7 | No Scraps | Odd shapes: place the awkward ones first. | 4 tilings (counting board reflections) |
+| 5.1 | jugs | 7 | Half and Half | No barrel: pour only. Nothing is added or lost. | shortest 7 moves, 1 shortest way; dead ends: 0 of 16 reachable states |
+| 5.2 | rods | 9 | The Long Evening | Three lanes, one pair of hands: find the bottleneck. | 1 valid schedule |
+| 5.3 | tray | 10 | The Supper Tart | Six equal pieces around six cherries: long thin shapes are forced. | 1 valid partition |
+
+#### Exact data and stored solution of every puzzle
+
+**1.1 Three Scoops** (jugs, difficulty 1)
+
+```json
+{"caps":[1],"barrel":true,"target":3,"stuff":"flour"}
+```
+Stored solution:
+```json
+[["fill",0],["bowl",0],["fill",0],["bowl",0],["fill",0],["bowl",0]]
+```
+
+**1.2 Two Sizes** (jugs, difficulty 2)
+
+```json
+{"caps":[1,3],"barrel":true,"target":7,"stuff":"flour"}
+```
+Stored solution:
+```json
+[["fill",0],["bowl",0],["fill",1],["bowl",1],["fill",1],["bowl",1]]
+```
+
+**1.3 The Leftover** (jugs, difficulty 4)
+
+```json
+{"caps":[2,3],"barrel":true,"target":1,"stuff":"sugar"}
+```
+Stored solution:
+```json
+[["fill",1],["pour",1,0],["bowl",1]]
+```
+
+**1.4 Exactly Four** (jugs, difficulty 5)
+
+```json
+{"caps":[3,5],"barrel":true,"target":4,"stuff":"flour"}
+```
+Stored solution:
+```json
+[["fill",0],["bowl",0],["fill",0],["pour",0,1],["fill",0],["pour",0,1],["bowl",0]]
+```
+
+**2.1 The Recipe in Order** (steps, difficulty 3)
+
+```json
+{"cards":[{"id":"oven","label":"Warm the oven","needs":[]},{"id":"yeast","label":"Wake the yeast","needs":[]},{"id":"flour","label":"Stir in the flour","needs":["yeast"]},{"id":"knead","label":"Knead","needs":["flour"]},{"id":"rise","label":"Let it rise","needs":["knead"]},{"id":"shape","label":"Shape the loaf","needs":["rise"]},{"id":"bake","label":"Bake","needs":["shape","oven"]}]}
+```
+Stored solution:
+```json
+["oven","yeast","flour","knead","rise","shape","bake"]
+```
+
+**2.2 The Warm Corner** (shelves, difficulty 4)
+
+```json
+{"slots":[{"id":"stovetop","label":"Above the stove","temp":52},{"id":"bystove","label":"Beside the stove","temp":36},{"id":"middle","label":"Middle shelf","temp":29},{"id":"table","label":"The table","temp":22},{"id":"window","label":"By the window","temp":11},{"id":"larder","label":"The larder","temp":5}],"bowls":[{"id":"bread","label":"Bread dough","min":25,"max":38},{"id":"buns","label":"Bun dough","min":25,"max":38},{"id":"pastry","label":"Butter pastry","min":3,"max":14},{"id":"slow","label":"Slow-rise dough","min":18,"max":26}]}
+```
+Stored solution:
+```json
+{"bread":"bystove","buns":"middle","pastry":"window","slow":"table"}
+```
+
+**2.3 Out by the Bell** (rods, difficulty 5)
+
+```json
+{"T":8,"lanes":{"shelf":2,"oven":1},"trays":[{"id":"loaf","label":"Loaf","stages":[{"lane":"shelf","dur":3},{"lane":"oven","dur":3}]},{"id":"rolls","label":"Rolls","stages":[{"lane":"shelf","dur":2},{"lane":"oven","dur":2}]},{"id":"buns","label":"Buns","stages":[{"lane":"shelf","dur":1},{"lane":"oven","dur":2}]}]}
+```
+Stored solution:
+```json
+{"loaf":[0,3],"rolls":[1,6],"buns":[0,1]}
+```
+
+**2.4 Just in Time** (rods, difficulty 6)
+
+```json
+{"T":7,"lanes":{"shelf":2,"oven":1},"trays":[{"id":"loaf","label":"Loaf","stages":[{"lane":"shelf","dur":3},{"lane":"oven","dur":3}]},{"id":"rolls","label":"Rolls","stages":[{"lane":"shelf","dur":2},{"lane":"oven","dur":2}]},{"id":"buns","label":"Buns","stages":[{"lane":"shelf","dur":1},{"lane":"oven","dur":1}]}]}
+```
+Stored solution:
+```json
+{"loaf":[1,4],"rolls":[0,2],"buns":[0,1]}
+```
+
+**3.1 Half Each** (share, difficulty 2)
+
+```json
+{"items":["loaf"],"plates":["hugh","olivia"],"strokes":null}
+```
+Stored solution:
+```json
+{"cuts":1,"cutSpec":[{"item":0,"creases":[0],"side":false}],"assign":[["0.0"],["0.1"]]}
+```
+
+**3.2 Shortbread for Four** (tray, difficulty 3)
+
+```json
+{"W":4,"H":4,"kids":["mia","olivia","bella","hugh"],"cherries":null}
+```
+Stored solution:
+```json
+[[0,1,2,4],[3,6,7,11],[5,8,9,10],[12,13,14,15]]
+```
+
+**3.3 Six Rolls, Four Friends** (share, difficulty 5)
+
+```json
+{"items":["roll","roll","roll","roll","roll","roll"],"plates":["mia","bella","hugh","luke"],"strokes":null}
+```
+Stored solution:
+```json
+{"cuts":2,"cutSpec":[{"item":0,"halve":0},{"item":1,"halve":0},{"item":2,"halve":0},{"item":3,"halve":0},{"item":4,"halve":1},{"item":5,"halve":1}],"assign":[["0.0","4.0"],["1.0","4.1"],["2.0","5.0"],["3.0","5.1"]]}
+```
+
+**3.4 Three Pies, Four Friends** (share, difficulty 6)
+
+```json
+{"items":["pie","pie","pie"],"plates":["olivia","mia","bella","luke"],"strokes":null}
+```
+Stored solution:
+```json
+{"cuts":4,"cutSpec":[{"item":0,"creases":[0],"side":false},{"item":1,"creases":[0],"side":false},{"item":2,"creases":[0,2],"side":false}],"assign":[["0.0","2.0"],["0.1","2.1"],["1.0","2.2"],["1.1","2.3"]]}
+```
+
+**3.5 Eight Slices, Three Cuts** (share, difficulty 8)
+
+```json
+{"items":["cake"],"plates":["mommy","daddy","mia","olivia","bella","hugh","luke","audrey"],"strokes":3}
+```
+Stored solution:
+```json
+{"cuts":3,"cutSpec":[{"item":0,"creases":[0,2],"side":true}],"assign":[["0.0.t"],["0.0.b"],["0.1.t"],["0.1.b"],["0.2.t"],["0.2.b"],["0.3.t"],["0.3.b"]]}
+```
+
+**4.1 Counting Out** (coins, difficulty 3)
+
+```json
+{"mode":"exact","price":6,"purse":[5,2,2,1,1,1]}
+```
+Stored solution:
+```json
+"5+1"
+```
+
+**4.2 Star Cutters** (cutters, difficulty 4)
+
+```json
+{"W":4,"H":3,"pieces":["L3","L3","I3","I3"]}
+```
+Stored solution:
+```json
+[{"id":"L3","cells":[[0,0],[0,1],[1,1]]},{"id":"L3","cells":[[1,0],[2,0],[2,1]]},{"id":"I3","cells":[[3,0],[3,1],[3,2]]},{"id":"I3","cells":[[0,2],[1,2],[2,2]]}]
+```
+
+**4.3 Counting Up** (coins, difficulty 5)
+
+```json
+{"mode":"change","price":7,"paid":10,"till":[5,2,2,1,1,1]}
+```
+Stored solution:
+```json
+"2+1"
+```
+
+**4.4 A Cherry Each** (tray, difficulty 6)
+
+```json
+{"W":4,"H":4,"kids":["mia","olivia","hugh","luke"],"cherries":[[0,1],[2,0],[0,2],[1,2]]}
+```
+Stored solution:
+```json
+[[0,1,4,5],[2,3,6,7],[8,12,13,14],[9,10,11,15]]
+```
+
+**4.5 No Scraps** (cutters, difficulty 7)
+
+```json
+{"W":5,"H":4,"pieces":["P5","F5","U5","Y5"]}
+```
+Stored solution:
+```json
+[{"id":"P5","cells":[[0,0],[1,0],[0,1],[1,1],[0,2]]},{"id":"U5","cells":[[2,0],[3,0],[4,0],[2,1],[4,1]]},{"id":"F5","cells":[[3,1],[2,2],[3,2],[4,2],[4,3]]},{"id":"Y5","cells":[[1,2],[0,3],[1,3],[2,3],[3,3]]}]
+```
+
+**5.1 Half and Half** (jugs, difficulty 7)
+
+```json
+{"caps":[8,5,3],"barrel":false,"start":[8,0,0],"goal":[4,4,0],"stuff":"flour"}
+```
+Stored solution:
+```json
+[["pour",0,1],["pour",1,2],["pour",2,0],["pour",1,2],["pour",0,1],["pour",1,2],["pour",2,0]]
+```
+
+**5.2 The Long Evening** (rods, difficulty 9)
+
+```json
+{"T":10,"lanes":{"shelf":2,"oven":1,"bench":1},"trays":[{"id":"big","label":"Big loaf","stages":[{"lane":"shelf","dur":3},{"lane":"oven","dur":3},{"lane":"bench","dur":2}]},{"id":"sweet","label":"Sweet buns","stages":[{"lane":"shelf","dur":1},{"lane":"oven","dur":2},{"lane":"bench","dur":2}]},{"id":"braid","label":"Braid","stages":[{"lane":"shelf","dur":4},{"lane":"oven","dur":1},{"lane":"bench","dur":2}]},{"id":"tarts","label":"Little tarts","stages":[{"lane":"shelf","dur":1},{"lane":"oven","dur":1},{"lane":"bench","dur":2}]}]}
+```
+Stored solution:
+```json
+{"big":[2,5,8],"sweet":[1,2,4],"braid":[0,4,6],"tarts":[0,1,2]}
+```
+
+**5.3 The Supper Tart** (tray, difficulty 10)
+
+```json
+{"W":6,"H":6,"kids":["mommy","daddy","mia","olivia","bella","hugh"],"cherries":[[3,0],[2,2],[0,0],[0,2],[0,1],[2,3]]}
+```
+Stored solution:
+```json
+[[0,1,2,8,9,10],[3,4,5,11,17,23],[6,7,13,19,25,26],[12,18,24,30,31,32],[14,15,16,22,28,29],[20,21,27,33,34,35]]
+```
+
+
+Notation: share pieces (3.1, 3.3, 3.4, 3.5) are listed with the cut plan and, for each plate (in the order of the `plates` array), the piece ids it holds; tray and cutters solutions are lists of groups of cell indices (`y*W+x`) or placed shapes with absolute cells `[x,y]`; rods give start beats per stage in lane order (rise, bake, glaze); shelves give bowl to slot; steps give the order.
+
+### 4.3 Why these puzzles are worth her time (design notes the engineer needs)
+
+- **Chapter 1** teaches that a measure is a physical thing. 1.1 is one idea only (scoop, level, tip). 1.2 gives a choice (three trips instead of seven: 15 different shortest ways, all fine). 1.3 is the first moment of discovery: nothing is the right size, but **what is left in the three after filling the two is one**. 1.4 asks her to combine both ideas; nine different shortest solutions begin in two different ways (bowl a full three first, or build a leftover first).
+- **Chapter 2.** 2.1 has six valid orders, so a recipe is a chain with some loose ends (warming the oven can float). 2.2 is a small science table: four placements are right, and the trap spots (above the stove, by the window for bread) teach by showing the dough sulk. 2.3 and 2.4 introduce time as a length: the rods are number rods in disguise. 2.3 has nine schedules and invites experiment; 2.4 has exactly one, and its tip ("the oven should never sit idle") is a real scheduling principle.
+- **Chapter 3.** 3.1 and 3.2 isolate "equal": the first is the circle cut through the middle, the second is any four shapes of four squares (117 of them) and she sees that equal does not mean alike. 3.3 is the first non-divisible share (six rolls, four friends: one whole and a half each; only two rolls need cutting but 4 077 plans work, so a lazy halve-everything works too and she can then try to use fewer cuts). 3.4 makes "a half and a quarter" into "three quarters" with pie slices (fewest cuts 4, 3 119 plans work). 3.5 asks eight friends to share one cake with only three cuts; the only way is two cuts at right angles **and one sideways cut**, because a cake is tall as well as wide. Many adults try four vertical cuts first.
+- **Chapter 4.** Coins are only counted, never kept. 4.2 is the first fitting puzzle (16 tilings, turning is the discovery). 4.3 shows "count up" as an honest shopkeeper's method. 4.4 is the first puzzle where equal is not enough: the cherries decide the shapes (three partitions, two pieces are fixed). 4.5 (difficulty 7) is a four-shape pentomino fill of a 5 x 4 sheet: one tiling up to reflection, found by putting the awkward shapes first.
+- **Chapter 5.** 5.1 is the classical 8-5-3 pouring puzzle without a barrel; shortest solution seven pours, unique, and sixteen reachable states, so a persistent child can find it by wandering. **5.2 (difficulty 9)**: four trays, rise on the warm shelf, bake in the one oven, glaze at the bench with one pair of hands, bell at beat 10. The bench lane has 8 beats of glazing and only 10 beats to do it in, so glazing must start by beat 2 and never pause; that forces the quick-rise trays first. The schedule is unique. **5.3 (difficulty 10)**: a 6 x 6 tart for six friends, equal pieces of six squares, one cherry each. Three cherries stand in a column in the left edge and force three long thin pieces; there is exactly one partition. An adult will need a few minutes.
+- **Replay and variation.** Replaying a puzzle from the recipe book uses the same data. When a puzzle has many solutions the game remembers the **last** one she found and offers **Another way?** after a solve.
+
