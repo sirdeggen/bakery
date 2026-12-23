@@ -185,9 +185,13 @@ export function drawTitle(g, W, H, o = {}) {
   }
 
   // the bakery
-  const bw = land ? W * 0.45 : W * 0.88;
-  const bx = land ? W * 0.468 : W * 0.06;
-  const base = land ? H * 0.725 : W < 600 ? H * 0.57 : H * 0.7;
+  // the bakery is sized by the window's height as well as its width, so that its sign is whole on a wide window and on
+  // a phone on its side; a phone on its side also puts it at the right edge, clear of the buttons
+  const side = land && H < 480;
+  const base = land ? H * (side ? 0.88 : 0.725) : W < 600 ? H * 0.57 : H * 0.7;
+  const bw = land ? Math.min(W * 0.45, (base - (side ? 80 : 96)) / 0.9555) : W * 0.88;
+  const bx = land ? (side ? W - 0.97 * bw - 14 - (o.ins?.right || 0) : W * 0.468) : W * 0.06;
+  const ub = land ? bw / (0.45 * 1024) : u;
   const anchors = bakeryFront(g, rnd, bx, base, bw, {
     wallH: land ? bw * 0.64 : bw * 0.36,
     roofH: land ? bw * 0.16 : bw * 0.08,
@@ -269,8 +273,8 @@ export function drawTitle(g, W, H, o = {}) {
   grain(g, W, H, 0.055);
   return {
     anchors: {
-      audrey: { x: anchors.door.x - 6 * u, y: base + 20, h: land ? 232 * u : Math.min(250 * u, H * 0.2) },
-      biscuit: { x: anchors.door.x - bw * 0.16, y: base + 26, s: land ? 110 * u : 100 * u },
+      audrey: { x: anchors.door.x - 6 * ub, y: base + 20, h: land ? 232 * ub : Math.min(250 * u, H * 0.2) },
+      biscuit: { x: anchors.door.x - bw * 0.16, y: base + 26, s: land ? 110 * ub : 100 * u },
       moon: moonPos,
       door: anchors.door,
       sign: anchors.sign,
