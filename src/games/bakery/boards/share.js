@@ -141,7 +141,8 @@ export function mount(host, ctx) {
       const ang = centroidAngle(p.mask);
       const cr = p.mask === 255 ? 0 : it.R * (cellsOf(p.mask).length >= 4 ? 0.25 : 0.55);
       const [cxl, cyl] = pt(it.R, ang, cr);
-      return { x: pl.cx + ox - cxl * f, y: pl.cy + oy - cyl * f - pl.R * 0.05, s: f, cx: pl.cx + ox, cy: pl.cy + oy };
+      // the element scales about its own centre, so the centroid lands at centre + (local - centre) * f
+      return { x: pl.cx + ox - it.R - (cxl - it.R) * f, y: pl.cy + oy - it.R - (cyl - it.R) * f - pl.R * 0.05, s: f, cx: pl.cx + ox, cy: pl.cy + oy };
     }
     if (p.kind === 'roll') {
       const mates = s.pcs.filter((q) => q.item === p.item && q.plate === -1);

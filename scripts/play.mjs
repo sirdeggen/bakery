@@ -47,6 +47,10 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
       await changed(s.beat);
     }
     assert((await st()).puzzle.solved, `${id} was not solved`);
+    // the line she hears is the line she reads: the ribbon must follow every screen, not only the first one
+    const ribbonOk = () => page.evaluate(() => { const r = document.querySelector('[data-test=ribbon]'); return !!r && r.textContent.replace(/\s+/g, ' ').trim() === window.__sparkleTest.speak().replace(/\s+/g, ' ').trim(); });
+    await page.waitForTimeout(300);
+    assert(await ribbonOk(), `${id}: the ribbon does not show the spoken line`);
     await shot(`puzzle-${id}-solved`);
     assert((await st()).solved.includes(id), `${id} missing from solved`);
   }
