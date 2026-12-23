@@ -3,7 +3,7 @@
   "id": "1.1",
   "ch": 1,
   "type": "jugs",
-  "title": "Three Scoops",
+  "title": "Two Scoops",
   "d": 1,
   "idea": "Scoop, level, tip: a level scoop is exact.",
   "data": {
@@ -11,7 +11,7 @@
     1
    ],
    "barrel": true,
-   "target": 3,
+   "target": 2,
    "stuff": "flour"
   },
   "solution": [
@@ -30,18 +30,10 @@
    [
     "bowl",
     0
-   ],
-   [
-    "fill",
-    0
-   ],
-   [
-    "bowl",
-    0
    ]
   ],
   "stats": {
-   "minMoves": 6,
+   "minMoves": 4,
    "shortest": 1,
    "dead": 0
   }

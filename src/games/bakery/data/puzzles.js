@@ -2,7 +2,7 @@
 const S = (r, b, i) => [{ lane: 'shelf', dur: r }, { lane: 'oven', dur: b }, ...(i ? [{ lane: 'bench', dur: i }] : [])];
 export const PUZZLES = [
   // ---- Chapter 1 The Flour Barrel (jugs) ----
-  { id: '1.1', ch: 1, type: 'jugs', title: 'Three Scoops', d: 1, idea: 'Scoop, level, tip: a level scoop is exact.', data: { caps: [1], barrel: true, target: 3, stuff: 'flour' } },
+  { id: '1.1', ch: 1, type: 'jugs', title: 'Two Scoops', d: 1, idea: 'Scoop, level, tip: a level scoop is exact.', data: { caps: [1], barrel: true, target: 2, stuff: 'flour' } },
   { id: '1.2', ch: 1, type: 'jugs', title: 'Two Sizes', d: 2, idea: 'Different scoops: the big one makes fewer trips.', data: { caps: [1, 3], barrel: true, target: 7, stuff: 'flour' } },
   { id: '1.3', ch: 1, type: 'jugs', title: 'The Leftover', d: 4, idea: 'Pour scoop into scoop: what is left is a measure.', data: { caps: [2, 3], barrel: true, target: 1, stuff: 'sugar' } },
   { id: '1.4', ch: 1, type: 'jugs', title: 'Exactly Four', d: 5, idea: 'Combine adding and the leftover trick.', data: { caps: [3, 5], barrel: true, target: 4, stuff: 'flour' } },

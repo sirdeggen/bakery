@@ -136,7 +136,7 @@ Puzzle lines (`say` is spoken on entry and shown on the line ribbon; `h1` is hin
 
 | puzzle | say | h1 | done | extra |
 |---|---|---|---|---|
-| 1.1 Three Scoops | Three cups of flour. Scoop, level, and tip it in. | Look at the scoop, then the barrel. | Three cups, and every one level. | tip: A heaped scoop is too much. Swipe across to level it. |
+| 1.1 Two Scoops | Two cups of flour. Scoop, level, and tip it in. | Look at the scoop, then the barrel. | Two cups, and every one level. | tip: A heaped scoop is too much. Swipe across to level it. |
 | 1.2 Two Sizes | Seven cups. You have a small scoop and a big one. | Which scoop makes fewer trips? | Seven cups, exactly right. | fact: A big scoop makes fewer trips. |
 | 1.3 The Leftover | Just one cup of sugar. The scoops hold two and three. | Pour one scoop into the other. | What was left over was exactly one. | fact: Leftovers can be measures too. |
 | 1.4 Exactly Four | Four cups exactly. The scoops hold three and five. | The leftover trick can help. Try it twice. | Four cups, exactly. The loaf can begin. |  |
@@ -485,7 +485,7 @@ Statistics below are computed, not guessed. "Ways" counts all shortest solutions
 
 | id | type | d | title | the one new idea | solutions (verified) |
 |---|---|---|---|---|---|
-| 1.1 | jugs | 1 | Three Scoops | Scoop, level, tip: a level scoop is exact. | shortest 6 moves, 1 shortest way; dead ends: 0 |
+| 1.1 | jugs | 1 | Two Scoops | Scoop, level, tip: a level scoop is exact. | shortest 4 moves, 1 shortest way; dead ends: 0 |
 | 1.2 | jugs | 2 | Two Sizes | Different scoops: the big one makes fewer trips. | shortest 6 moves, 15 shortest ways; dead ends: 0 |
 | 1.3 | jugs | 4 | The Leftover | Pour scoop into scoop: what is left is a measure. | shortest 3 moves, 1 shortest way; dead ends: 0 |
 | 1.4 | jugs | 5 | Exactly Four | Combine adding and the leftover trick. | shortest 7 moves, 9 shortest ways; dead ends: 0 |
@@ -509,14 +509,14 @@ Statistics below are computed, not guessed. "Ways" counts all shortest solutions
 
 #### Exact data and stored solution of every puzzle
 
-**1.1 Three Scoops** (jugs, difficulty 1)
+**1.1 Two Scoops** (jugs, difficulty 1)
 
 ```json
-{"caps":[1],"barrel":true,"target":3,"stuff":"flour"}
+{"caps":[1],"barrel":true,"target":2,"stuff":"flour"}
 ```
 Stored solution:
 ```json
-[["fill",0],["bowl",0],["fill",0],["bowl",0],["fill",0],["bowl",0]]
+[["fill",0],["bowl",0],["fill",0],["bowl",0]]
 ```
 
 **1.2 Two Sizes** (jugs, difficulty 2)

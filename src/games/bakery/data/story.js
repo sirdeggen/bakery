@@ -79,7 +79,7 @@ export const STORY = {
 };
 // Per-puzzle: say (spoken instruction, also shown), h1 (look here), done (effect praise), plus optional extras.
 export const P = {
-  '1.1': { say: 'Three cups of flour. Scoop, level, and tip it in.', h1: 'Look at the scoop, then the barrel.', done: 'Three cups, and every one level.', tip: 'A heaped scoop is too much. Swipe across to level it.' },
+  '1.1': { say: 'Two cups of flour. Scoop, level, and tip it in.', h1: 'Look at the scoop, then the barrel.', done: 'Two cups, and every one level.', tip: 'A heaped scoop is too much. Swipe across to level it.' },
   '1.2': { say: 'Seven cups. You have a small scoop and a big one.', h1: 'Which scoop makes fewer trips?', done: 'Seven cups, exactly right.', fact: 'A big scoop makes fewer trips.' },
   '1.3': { say: 'Just one cup of sugar. The scoops hold two and three.', h1: 'Pour one scoop into the other.', done: 'What was left over was exactly one.', fact: 'Leftovers can be measures too.' },
   '1.4': { say: 'Four cups exactly. The scoops hold three and five.', h1: 'The leftover trick can help. Try it twice.', done: 'Four cups, exactly. The loaf can begin.' },
