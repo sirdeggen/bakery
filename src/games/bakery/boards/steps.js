@@ -104,11 +104,11 @@ export function mount(host, ctx) {
     stripEl.setAttribute('role', 'button');
     stripEl.tabIndex = 0;
     stripEl.setAttribute('aria-label', 'Recipe strip');
-    Object.assign(stripEl.style, { left: `${geo.strip.x}px`, top: `${geo.strip.y}px`, width: `${geo.strip.w}px`, height: `${geo.strip.h}px`, borderRadius: '20px', background: 'linear-gradient(#5A2A3C,#3A1B2C)', border: '3px solid rgba(255,200,215,.4)', boxShadow: 'inset 0 4px 10px rgba(0,0,0,.35)', pointerEvents: 'auto' });
+    Object.assign(stripEl.style, { left: `${geo.strip.x}px`, top: `${geo.strip.y}px`, width: `${geo.strip.w}px`, height: `${geo.strip.h}px`, borderRadius: '22px', background: 'linear-gradient(160deg, #FFF3EC 0%, #F6DDE2 55%, #E4BFCD 100%)', border: '4px solid #fff', boxShadow: '0 10px 14px rgba(70,20,50,.4), 0 14px 0 -4px #A8587C, inset 0 0 0 2px rgba(201,143,170,.45), inset 0 8px 0 rgba(255,255,255,.55)', pointerEvents: 'auto' });
     let inner = '';
     for (let i = 0; i < 7; i++) {
       const r = slot(i);
-      inner += `<div style="position:absolute;left:${r.x - geo.strip.x}px;top:${r.y - geo.strip.y}px;width:${r.w}px;height:${r.h}px;border-radius:14px;border:3px dashed rgba(255,208,226,.5);display:grid;place-items:center;font:700 30px Andika;color:rgba(255,208,226,.6)">${i + 1}</div>`;
+      inner += `<div style="position:absolute;left:${r.x - geo.strip.x}px;top:${r.y - geo.strip.y}px;width:${r.w}px;height:${r.h}px;border-radius:14px;border:3px dashed rgba(158,42,92,.5);background:rgba(255,255,255,.35);display:grid;place-items:center;font:700 30px Andika;color:rgba(158,42,92,.65)">${i + 1}</div>`;
     }
     stripEl.innerHTML = inner;
     const trayEl = document.createElement('div');

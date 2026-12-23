@@ -86,8 +86,11 @@ export function mount(host, ctx) {
   const nItems = d.items.length;
   const nPlates = d.plates.length;
   // regions
-  const board = land ? { x: 6, y: 6, w: W * 0.5, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * (tiny ? 0.38 : 0.48) };
-  const plateReg = land ? { x: W * 0.52, y: 6, w: W * 0.47, h: H - 12 } : { x: 6, y: H * (tiny ? 0.4 : 0.5), w: W - 12, h: H * (tiny ? 0.6 : 0.5) - 6 };
+  // stacked in portrait: the cake or pies large on top, the plates below (one row of up to four needs less room than two rows)
+  const oneRow = nPlates <= 4;
+  const split = tiny ? 0.4 : oneRow ? 0.6 : 0.5;
+  const board = land ? { x: 6, y: 6, w: W * 0.5, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * split - 6 };
+  const plateReg = land ? { x: W * 0.52, y: 6, w: W * 0.47, h: H - 12 } : { x: 6, y: H * split, w: W - 12, h: H * (1 - split) - 6 };
   const geo = { items: [], plates: [] };
   const round = d.items.map((k) => ROUND.has(k));
   // item layout
