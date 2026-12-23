@@ -24,7 +24,7 @@ export function mount(host, ctx) {
   // the friends who will share it wait beside the tray, each in a glass ring with a name
   const kids = d.kids || [];
   const sideW = ox - 30;
-  const fs = 76;
+  const fs = ctx.side ? 60 : 76;
   const friends = (() => {
     if (!kids.length || sideW < fs + 16) return null;
     const half = Math.ceil(kids.length / 2);
@@ -33,8 +33,9 @@ export function mount(host, ctx) {
       const left = i < half;
       const idx = left ? i : i - half;
       const n = left ? half : kids.length - half;
-      const step = Math.min(fs + 58, (gh + 30) / Math.max(n, 1));
-      const y = oy + gh / 2 - (n * step) / 2 + idx * step + 4;
+      const step = Math.min(fs + 58, Math.max(ctx.side ? 90 : 108, (gh + 30) / Math.max(n, 1)));
+      // a ring, its name and the gap under it are 108 px: the last friend stays inside the board
+      const y = Math.max(4, Math.min(AH - (ctx.side ? 88 : 108), oy + gh / 2 - (n * step) / 2 + idx * step + 4));
       pos.push({ id, x: left ? (ox - 22 - fs) / 2 : ox + gw + 22 + (AW - (ox + gw + 22) - fs) / 2, y });
     });
     return pos;
@@ -55,7 +56,7 @@ export function mount(host, ctx) {
     drawFigure(gg, f.id, poseState('idle', 0), HH, { shadow: false });
     const name = document.createElement('div');
     name.textContent = CAST[f.id]?.name || '';
-    name.style.cssText = 'font:700 18px Andika,sans-serif;color:#6A1F46;margin-top:6px;text-shadow:0 1px 0 rgba(255,255,255,.8)';
+    name.style.cssText = `font:700 ${ctx.side ? 15 : 18}px Andika,sans-serif;color:#6A1F46;margin-top:${ctx.side ? 2 : 6}px;text-shadow:0 1px 0 rgba(255,255,255,.8)`;
     cell.append(c, name);
     fl.append(cell);
   });

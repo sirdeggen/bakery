@@ -7,7 +7,7 @@ import { pool, sumOf, goal } from '../rules/coins.js';
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const KIND = { 1: ['pink', 72], 2: ['mint', 84], 5: ['gold', 90] };
 /** A phone on its side has coins of 60 to 76 px, the smallest that can still be told apart and tapped. */
-const SIDE_K = 0.84;
+const SIDE_K = 0.78;
 
 function coinSvg(v, size) {
   const [k] = KIND[v] || KIND[1];
