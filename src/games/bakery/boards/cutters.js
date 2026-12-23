@@ -1,5 +1,5 @@
 // Cookie cutters (4.2, 4.5): turn the shapes and fit them on the dough with no scraps.
-import { installDefs, fill, lin, shadow, hi, svg } from '../art/svgkit.js';
+import { installDefs, fill, lin, shadow, hi, svg, slab } from '../art/svgkit.js';
 import { PAL } from '../art/palette.js';
 import { createDnd, within, center, asPiece } from './dnd.js';
 import { gumdrop } from '../ui.js';
@@ -38,30 +38,30 @@ export function mount(host, ctx) {
   const front = document.createElement('div');
   front.className = 'layer';
   host.append(back, front);
-  const ts = Math.floor(Math.min(84, land ? (AW * 0.5) / d.W : (AW * 0.92) / d.W, land ? (AH * 0.92) / d.H : (AH * 0.52) / d.H));
-  let cs = Math.min(72, ts);
-  const sheet = land ? { x: 24, y: Math.round((AH - ts * d.H) / 2), w: ts * d.W, h: ts * d.H } : { x: Math.round((AW - ts * d.W) / 2), y: 10, w: ts * d.W, h: ts * d.H };
-  const trayArea = land ? { x: sheet.x + sheet.w + 40, y: 10, w: AW - (sheet.x + sheet.w + 40) - 10, h: AH - 20 } : { x: 10, y: sheet.y + sheet.h + 26, w: AW - 20, h: AH - (sheet.y + sheet.h + 36) };
-  // cutters in the tray shrink until every one fits in the room under the sheet (a phone has little)
-  for (let c = Math.min(72, ts); c >= 34; c -= 2) {
-    let x = 0; let y = 0; let rowH = 0;
-    d.pieces.forEach((id) => { const [w, h] = sizeOf(oriented(id, 0, false)); const m = Math.max(w, h) * c; if (x + m > trayArea.w - 12) { x = 0; y += rowH + 16; rowH = 0; } x += m + 18; rowH = Math.max(rowH, m); });
-    cs = c;
-    if (y + rowH + 16 <= trayArea.h) break;
+  const ts = Math.floor(Math.min(112, land ? (AW * 0.44) / d.W : (AW * 0.86) / d.W, land ? (AH * 0.8) / d.H : (AH * 0.42) / d.H));
+  // the sheet and its cutters are one composition: the sheet left of centre, the cutters in the space right of it
+  const sheetX = land ? Math.round(Math.max(34, (AW - ts * d.W - AW * 0.38) / 2)) : Math.round((AW - ts * d.W) / 2);
+  const sheet = land ? { x: sheetX, y: Math.round((AH - 22 - ts * d.H) / 2), w: ts * d.W, h: ts * d.H } : { x: sheetX, y: 40, w: ts * d.W, h: ts * d.H };
+  const trayArea = land ? { x: sheet.x + sheet.w + 48, y: 28, w: AW - (sheet.x + sheet.w + 48) - 28, h: AH - 22 - 56 } : { x: 28, y: sheet.y + sheet.h + 44, w: AW - 56, h: AH - 22 - (sheet.y + sheet.h + 44) - 14 };
+  // the cutters sit in fixed slots of a grid (so nothing jumps when one is taken), as big as the room allows
+  const nCut = d.pieces.length;
+  const reach = Math.max(...d.pieces.map((id) => Math.max(...sizeOf(oriented(id, 0, false)))));
+  let grid = { cols: 1, rows: nCut, c: 0 };
+  for (let cols = 1; cols <= nCut; cols++) {
+    const rows = Math.ceil(nCut / cols);
+    const c = Math.floor(Math.min(trayArea.w / cols, trayArea.h / rows) / (reach + 0.5));
+    if (c > grid.c) grid = { cols, rows, c };
   }
-  // the tray lays unplaced cutters out in wrapping rows
+  const cs = Math.max(30, Math.min(grid.c, Math.round(ts * 0.8)));
   function trayHomes(s) {
     const homes = {};
-    let x = trayArea.x + 6; let y = trayArea.y + 8; let rowH = 0;
+    const sw = trayArea.w / grid.cols; const sh = trayArea.h / grid.rows;
     d.pieces.forEach((id, i) => {
       if (s.pl[i]) return;
       const o = s.or[i];
-      const cells = oriented(id, o.rot, o.flip);
-      const [w, h] = sizeOf(cells);
-      const bw = w * cs; const bh = h * cs;
-      if (x + bw > trayArea.x + trayArea.w) { x = trayArea.x + 6; y += rowH + 16; rowH = 0; }
-      homes[i] = { x, y, w: bw, h: bh };
-      x += bw + 18; rowH = Math.max(rowH, bh);
+      const [w, h] = sizeOf(oriented(id, o.rot, o.flip));
+      const col = i % grid.cols; const row = Math.floor(i / grid.cols);
+      homes[i] = { x: trayArea.x + col * sw + (sw - w * cs) / 2, y: trayArea.y + row * sh + (sh - h * cs) / 2, w: w * cs, h: h * cs };
     });
     return homes;
   }
@@ -88,7 +88,9 @@ export function mount(host, ctx) {
     back.innerHTML = '';
     front.innerHTML = '';
     // the dough sheet
-    let g = `<rect x="${sheet.x - 16}" y="${sheet.y - 16}" width="${sheet.w + 32}" height="${sheet.h + 32}" rx="22" fill="${lin('cocoa')}"/><rect x="${sheet.x - 8}" y="${sheet.y - 8}" width="${sheet.w + 16}" height="${sheet.h + 16}" rx="16" fill="#22100A" fill-opacity=".5"/>`;
+    let g = slab(4, 4, AW - 8, AH - 26, { r: 34, seed: 4, light: 0.2 });
+    g += shadow(sheet.x + sheet.w / 2, sheet.y + sheet.h + 22, sheet.w * 0.6, 14);
+    g += `<rect x="${sheet.x - 16}" y="${sheet.y - 16}" width="${sheet.w + 32}" height="${sheet.h + 32}" rx="22" fill="${lin('cocoa')}"/><rect x="${sheet.x - 8}" y="${sheet.y - 8}" width="${sheet.w + 16}" height="${sheet.h + 16}" rx="16" fill="#3A1D10" fill-opacity=".75"/><rect x="${sheet.x - 16}" y="${sheet.y - 16}" width="${sheet.w + 32}" height="8" rx="4" fill="#fff" fill-opacity=".3"/>`;
     const occ = new Set();
     s.pl.forEach((p, i) => { if (p) cellsOf(d, s, i).forEach(([x, y]) => occ.add(y * d.W + x)); });
     for (let r = 0; r < d.H; r++) for (let c = 0; c < d.W; c++) {
@@ -119,7 +121,7 @@ export function mount(host, ctx) {
       const el = document.createElement('div');
       asPiece(el, { kind: 'cutter', i, id }, `${SHAPE_NAMES[id]} cutter${p ? ', placed' : ''}`);
       el.dataset.test = `cutter-${i}`;
-      Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${art.w}px`, height: `${art.h}px`, minWidth: '0', minHeight: '0', pointerEvents: 'auto' });
+      Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${art.w}px`, height: `${art.h}px`, minWidth: '0', minHeight: '0', pointerEvents: 'auto', filter: 'drop-shadow(0 7px 5px rgba(80,30,60,.38))' });
       el.innerHTML = art.html;
       front.append(el);
     });

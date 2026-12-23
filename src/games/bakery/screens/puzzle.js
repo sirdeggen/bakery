@@ -99,7 +99,6 @@ export async function open(app, host, params) {
   if (dockNeeded) area.h = Math.min(area.h, L.area.y + L.area.h - area.y);
   const bhost = document.createElement('div');
   bhost.className = 'board';
-  if (['cutters', 'tray'].includes(P0.type)) bhost.classList.add('panel');
   place(bhost, area);
   ui.append(bhost);
   let dock = null;

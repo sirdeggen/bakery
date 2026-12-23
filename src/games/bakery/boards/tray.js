@@ -1,5 +1,5 @@
 // The grid tray (3.2, 4.4, 5.3): cut along the lines with a finger so every piece is the same size.
-import { installDefs, fill, lin, shadow, hi, svg } from '../art/svgkit.js';
+import { installDefs, fill, lin, shadow, hi, svg, slab } from '../art/svgkit.js';
 import { PAL } from '../art/palette.js';
 import { groups, edgeKey, solved as traySolved } from '../rules/tray.js';
 import { drawFigure, poseState } from '../art/people.js';
@@ -16,11 +16,11 @@ export function mount(host, ctx) {
   layer.className = 'layer';
   layer.style.pointerEvents = 'none';
   host.append(layer);
-  const ts = Math.floor(Math.min((AW * 0.92) / d.W, (AH * 0.9) / d.H, d.W <= 4 ? 108 : 84));
+  const ts = Math.floor(Math.min((AW * 0.92) / d.W, (AH - 78) / d.H, d.W <= 4 ? 108 : 84));
   const gw = ts * d.W;
   const gh = ts * d.H;
   const ox = Math.round((AW - gw) / 2);
-  const oy = Math.round((AH - gh) / 2);
+  const oy = Math.round((AH - 22 - gh) / 2) + 4;
   // the friends who will share it wait beside the tray, each in a glass ring with a name
   const kids = d.kids || [];
   const sideW = ox - 30;
@@ -41,7 +41,7 @@ export function mount(host, ctx) {
   })();
   const fl = document.createElement('div');
   fl.className = 'layer';
-  host.prepend(fl);
+  host.append(fl);
   if (friends) friends.forEach((f) => {
     const cell = document.createElement('div');
     cell.style.cssText = `position:absolute;left:${f.x - 14}px;top:${f.y}px;width:${fs + 28}px;text-align:center;pointer-events:none`;
@@ -55,7 +55,7 @@ export function mount(host, ctx) {
     drawFigure(gg, f.id, poseState('idle', 0), HH, { shadow: false });
     const name = document.createElement('div');
     name.textContent = CAST[f.id]?.name || '';
-    name.style.cssText = 'font:700 18px Andika,sans-serif;color:#FFD0E2;margin-top:6px;text-shadow:0 1px 0 #22100A';
+    name.style.cssText = 'font:700 18px Andika,sans-serif;color:#6A1F46;margin-top:6px;text-shadow:0 1px 0 rgba(255,255,255,.8)';
     cell.append(c, name);
     fl.append(cell);
   });
@@ -65,7 +65,10 @@ export function mount(host, ctx) {
   function render(s) {
     const gs = groups(d, s);
     const isSolved = traySolved(d, s);
-    let g = `<rect x="${ox - 22}" y="${oy - 22}" width="${gw + 44}" height="${gh + 44}" rx="26" fill="${lin('cocoa')}"/><rect x="${ox - 12}" y="${oy - 12}" width="${gw + 24}" height="${gh + 24}" rx="18" fill="#22100A" fill-opacity=".7"/>`;
+    const slabW = friends ? AW - 8 : Math.min(AW - 8, gw + 150);
+    let g = slab(friends ? 4 : (AW - slabW) / 2, 4, slabW, AH - 26, { r: 34, seed: d.W * 3 + d.H, light: 0.78 });
+    g += shadow(ox + gw / 2, oy + gh + 30, gw * 0.62, 16);
+    g += `<rect x="${ox - 22}" y="${oy - 22}" width="${gw + 44}" height="${gh + 44}" rx="26" fill="${lin('cocoa')}"/><rect x="${ox - 12}" y="${oy - 12}" width="${gw + 24}" height="${gh + 24}" rx="18" fill="#22100A" fill-opacity=".7"/>`;
     g += `<rect x="${ox - 22}" y="${oy - 22}" width="${gw + 44}" height="9" rx="4" fill="#fff" fill-opacity=".25"/>`;
     const groupOf = {};
     gs.forEach((gr, i) => gr.cells.forEach((c) => (groupOf[c] = i)));
@@ -77,7 +80,7 @@ export function mount(host, ctx) {
       const gi = groupOf[c];
       const sx = isSolved ? ((gi % 3) - 1) * gap : 0;
       const sy = isSolved ? ((gi % 2) - 0.5) * gap : 0;
-      g += `<g transform="translate(${sx} ${sy})"><rect x="${x + 3}" y="${y + 3}" width="${ts - 6}" height="${ts - 6}" rx="${ts * 0.12}" fill="${isSolved ? TINTS[gi % TINTS.length] : fill(tile)}"/><rect x="${x + 6}" y="${y + 5}" width="${ts - 12}" height="${ts * 0.2}" rx="${ts * 0.08}" fill="#fff" fill-opacity="${isSolved ? 0.5 : 0.28}"/>`;
+      g += `<g transform="translate(${sx} ${sy})"><rect x="${x + 3}" y="${y + 6}" width="${ts - 6}" height="${ts - 6}" rx="${ts * 0.12}" fill="#7A3E12" fill-opacity=".55"/><rect x="${x + 3}" y="${y + 3}" width="${ts - 6}" height="${ts - 6}" rx="${ts * 0.12}" fill="${isSolved ? TINTS[gi % TINTS.length] : fill(tile)}"/><rect x="${x + 6}" y="${y + 5}" width="${ts - 12}" height="${ts * 0.2}" rx="${ts * 0.08}" fill="#fff" fill-opacity="${isSolved ? 0.5 : 0.28}"/>`;
       if (!d.cherries) for (let k = 0; k < 6; k++) g += `<circle cx="${x + ts * (0.2 + ((k * 37) % 60) / 100)}" cy="${y + ts * (0.3 + ((k * 53) % 50) / 100)}" r="1.6" fill="#fff" fill-opacity=".7"/>`;
       g += '</g>';
     }
@@ -98,8 +101,13 @@ export function mount(host, ctx) {
     });
     // each piece shows its own number of squares, and how many cherries it holds
     gs.forEach((gr, i) => {
-      const cx = gr.cells.reduce((n, c) => n + (c % d.W), 0) / gr.cells.length;
-      const cy = gr.cells.reduce((n, c) => n + Math.floor(c / d.W), 0) / gr.cells.length;
+      let cx = gr.cells.reduce((n, c) => n + (c % d.W), 0) / gr.cells.length;
+      let cy = gr.cells.reduce((n, c) => n + Math.floor(c / d.W), 0) / gr.cells.length;
+      // the number sits on a square without a cherry: the one nearest the middle of the piece
+      if (d.cherries) {
+        const free = gr.cells.filter((c) => !cherries.has(c));
+        if (free.length) { free.sort((a, b) => Math.hypot((a % d.W) - cx, Math.floor(a / d.W) - cy) - Math.hypot((b % d.W) - cx, Math.floor(b / d.W) - cy)); cx = free[0] % d.W; cy = Math.floor(free[0] / d.W) - 0.12; }
+      }
       const mismatch = !isSolved && gs.length > 1 && gs.some((o) => o.area !== gr.area);
       const x = ox + (cx + 0.5) * ts + (isSolved ? ((i % 3) - 1) * gap : 0);
       const y = oy + (cy + 0.5) * ts - (d.cherries ? ts * 0.06 : 0);
