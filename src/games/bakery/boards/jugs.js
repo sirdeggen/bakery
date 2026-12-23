@@ -201,7 +201,12 @@ export function mount(host, ctx) {
     let x = (W - sum - 2 * gapS) / 2;
     geo.sacks = widths.map((w, i) => { const r = { x, y: Math.max(8, H - w * 1.42 - 52), w, h: w * 1.42 + 40 }; x += w + gapS; return r; });
   } else {
-    if (land) {
+    if (land && ctx.side) {
+      // a phone on its side: a slimmer barrel and bowl, and the scoops get the wider rack
+      geo.barrel = { x: W * 0.02, y: H * 0.04, w: Math.min(W * 0.2, H * 0.85 * 0.78), h: H * 0.92 };
+      geo.bowl = { x: W * 0.25, y: H * 0.3, w: Math.min(W * 0.3, 330), h: H * 0.62 };
+      geo.rack = { x: W * 0.58, y: H * 0.08, w: W * 0.41, h: H * 0.86 };
+    } else if (land) {
       geo.barrel = { x: W * 0.075, y: H * 0.1, w: Math.min(W * 0.21, H * 0.85 * 0.78), h: H * 0.86 };
       geo.bowl = { x: W * 0.35, y: H * 0.3, w: Math.min(W * 0.29, 330), h: H * 0.6 };
       geo.rack = { x: W * 0.74, y: H * 0.1, w: W * 0.24, h: H * 0.82 };
@@ -299,7 +304,7 @@ export function mount(host, ctx) {
   let tipBtn = null;
   if (!closed) {
     const bx = geo.bowl.x + geo.bowl.w + 4;
-    tipBtn = gumdrop({ role: 'berry', shape: 'round', label: 'Tip out', icon: 'tipout', test: 'tipout', at: { x: Math.min(bx, W - 76), y: geo.bowl.y + geo.bowl.h * 0.4, w: 72, h: 72 }, onPress: () => ctx.dispatch({ t: 'tip' }) });
+    tipBtn = gumdrop({ role: 'berry', shape: 'round', label: 'Tip out', icon: 'tipout', test: 'tipout', at: { x: Math.min(bx, W - 76), y: geo.bowl.y + geo.bowl.h * 0.4, w: ctx.side ? 64 : 72, h: ctx.side ? 64 : 72 }, onPress: () => ctx.dispatch({ t: 'tip' }) });
     tipBtn.style.display = 'none';
     tipBtn.classList.add('tool');
     host.append(tipBtn);

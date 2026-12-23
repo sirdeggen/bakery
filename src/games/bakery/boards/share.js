@@ -381,14 +381,14 @@ export function mount(host, ctx) {
   // the Sideways tool for the layered cake
   let sideBtn = null;
   if (ctx.dock && d.items.includes('cake')) {
-    sideBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Sideways', icon: 'sideways', test: 'sideways', at: { x: 0, y: 4, w: tiny ? 156 : 210, h: 72 }, onPress: () => { sideways = !sideways; sideBtn.classList.toggle('on', sideways); sideBtn.setAttribute('aria-pressed', String(sideways)); ctx.bump(); } });
+    sideBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Sideways', icon: 'sideways', test: 'sideways', at: { x: 0, y: 4, w: tiny || ctx.side ? 156 : 210, h: ctx.side ? 60 : 72 }, onPress: () => { sideways = !sideways; sideBtn.classList.toggle('on', sideways); sideBtn.setAttribute('aria-pressed', String(sideways)); ctx.bump(); } });
     sideBtn.setAttribute('aria-pressed', 'false');
     ctx.dock.append(sideBtn);
     // three little knives show how many cuts are left
     const kl = document.createElement('div');
     kl.className = 'knives-left';
     kl.dataset.test = 'cuts-left';
-    kl.style.cssText = `position:absolute;left:${tiny ? 164 : 230}px;top:14px;display:flex;gap:${tiny ? 3 : 8}px;align-items:center`;
+    kl.style.cssText = `position:absolute;left:${tiny || ctx.side ? 164 : 230}px;top:${ctx.side ? 10 : 14}px;display:flex;gap:${tiny ? 3 : 8}px;align-items:center`;
     ctx.dock.append(kl);
     var knivesEl = kl;
   }

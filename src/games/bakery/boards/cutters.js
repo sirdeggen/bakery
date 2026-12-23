@@ -68,8 +68,8 @@ export function mount(host, ctx) {
   const sheetCell = (c, r) => ({ x: sheet.x + c * ts, y: sheet.y + r * ts, w: ts, h: ts });
   let turnBtn = null; let flipBtn = null;
   if (ctx.dock) {
-    turnBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Turn', icon: 'turn', test: 'turn', at: { x: 0, y: 4, w: 170, h: 72 }, onPress: () => orient('turn'), repeat: true });
-    flipBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Flip', icon: 'flip', test: 'flip', at: { x: 182, y: 4, w: 170, h: 72 }, onPress: () => orient('flip'), repeat: true });
+    turnBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Turn', icon: 'turn', test: 'turn', at: { x: 0, y: 4, w: ctx.side ? 140 : 170, h: ctx.side ? 60 : 72 }, onPress: () => orient('turn'), repeat: true });
+    flipBtn = gumdrop({ role: 'berry', shape: 'pill', label: 'Flip', icon: 'flip', test: 'flip', at: { x: ctx.side ? 148 : 182, y: 4, w: ctx.side ? 140 : 170, h: ctx.side ? 60 : 72 }, onPress: () => orient('flip'), repeat: true });
     ctx.dock.append(turnBtn, flipBtn);
   }
   function orient(kind) {

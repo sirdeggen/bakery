@@ -96,7 +96,8 @@ export async function open(app, host, params) {
 
   // the board
   // the sacks of 5.1 stand tall, so their board starts above the counter's edge: they stand on the counter in front of the supper
-  const top0 = P0.type === 'jugs' && P0.data.barrel === false ? Math.max(L.board.y + 4, a.counterTop - Math.round(H * 0.17)) : Math.max(L.board.y, a.counterTop + 6);
+  // a phone on its side has no room to spare: the board starts where its rectangle starts
+  const top0 = L.side ? L.board.y : P0.type === 'jugs' && P0.data.barrel === false ? Math.max(L.board.y + 4, a.counterTop - Math.round(H * 0.17)) : Math.max(L.board.y, a.counterTop + 6);
   const area = FULL.has(P0.type) ? { ...L.board } : { x: L.board.x, y: top0, w: L.board.w, h: L.board.y + L.board.h - top0 };
   if (dockNeeded) area.h = Math.min(area.h, L.area.y + L.area.h - area.y);
   const bhost = document.createElement('div');
@@ -157,7 +158,7 @@ export async function open(app, host, params) {
   }
 
   const ctx = {
-    id, data: P0.data, area, dock,
+    id, data: P0.data, area, dock, side: !!L.side,
     state: () => s,
     bump: () => app.bump(),
     score: app.score,

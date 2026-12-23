@@ -407,3 +407,28 @@
 .bpage .prod { background: radial-gradient(circle at 50% 28%, #FFFDF8, #FFE3EE); box-shadow: 0 8px 12px rgba(110, 40, 70, .3), inset 0 0 0 2px #fff, 0 0 0 3px #F3CE85; }
 .bpage .prod::after { content: ''; display: block; height: 10px; margin: 4px 10% 0; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%); }
 .biscuit-note { padding-right: 130px; }
+
+/* a phone on its side: the same game in rails, with labels that stay inside their discs */
+[data-side='1'] .rib-text { font-size: 19px; line-height: 1.08; padding-bottom: 0; }
+[data-side='1'] .rib-text[data-len='long'] { font-size: 17px; }
+[data-side='1'] .rib-speak { height: 60px; }
+[data-side='1'] .ribbon { border-radius: 24px; padding-right: 12px; }
+[data-side='1'] .ribbon::after { display: none; }
+[data-side='1'] .gd-round .gd-lab, [data-side='1'] .gd-round.gd-main .gd-lab { font-size: 15px; margin-top: -3px; }
+[data-side='1'] .gd-round .gd-ico svg, [data-side='1'] .gd-round.gd-main .gd-ico svg { width: 26px; height: 26px; }
+[data-side='1'] .gd-pill .gd-ico svg { width: 28px; height: 28px; }
+[data-side='1'] .gd-pill { gap: 6px; }
+[data-side='1'] .gd-main .gd-lab { font-size: 26px; }
+[data-side='1'] .gd-small .gd-lab { font-size: 20px; }
+[data-side='1'] [data-test='another'] .gd-lab { white-space: normal; text-align: center; line-height: 1; font-size: 18px; }
+[data-side='1'] .note { font-size: 15px; padding: 12px 20px; line-height: 1.28; }
+[data-side='1'] .note h2 { font-size: 28px; margin-bottom: 2px; }
+[data-side='1'] .glass.ask { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 12px; padding: 14px 20px 0; }
+[data-side='1'] .ask-line { font-size: 22px; flex: 1 1 200px; text-align: left; }
+[data-side='1'] .gd-wrap .gd-lab { font-size: 19px; line-height: 1.02; }
+[data-side='1'] .gd-wrap { padding: 0 12px; }
+[data-side='1'] .portrait-btn { padding: 6px 0 4px; gap: 2px; border-radius: 30px; }
+[data-side='1'] .portrait-btn span { font-size: 24px; }
+[data-side='1'] .rib-speak { width: 56px; min-width: 56px; }
+[data-side='1'] .pc { min-width: 56px; min-height: 56px; }
+.win-item .wi-art { pointer-events: none; }
