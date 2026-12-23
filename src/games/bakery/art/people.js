@@ -662,6 +662,16 @@ function drawProp(g, prop, H, L, R, st) {
     g.strokeStyle = rgba(CRUMB, 0.7); g.lineWidth = 0.012 * H; g.lineCap = 'round';
     for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(cx + i * 0.06 * H - 0.02 * H, cy - 0.04 * H); g.lineTo(cx + i * 0.06 * H + 0.02 * H, cy - 0.015 * H); g.stroke(); }
     spec(g, cx - 0.05 * H, cy - 0.045 * H, 0.03 * H, 0.012 * H, -0.2);
+  } else if (prop === 'cup') {
+    // a steaming mug held in both hands
+    const w = 0.07 * H; const h = 0.085 * H;
+    g.strokeStyle = PAL.pink[2]; g.lineWidth = 0.014 * H;
+    g.beginPath(); g.arc(cx + w * 0.55, cy - h * 0.35, h * 0.28, -Math.PI / 2, Math.PI / 2); g.stroke();
+    const body = new Path2D();
+    body.roundRect ? body.roundRect(cx - w / 2, cy - h * 0.8, w, h, 0.016 * H) : body.rect(cx - w / 2, cy - h * 0.8, w, h);
+    glossy(g, body, PAL.pink, cx - w * 0.15, cy - h * 0.6, w * 1.3, 1);
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.008 * H; g.lineCap = 'round';
+    [-0.18, 0.12].forEach((o) => { g.beginPath(); g.moveTo(cx + o * w, cy - h * 0.9); g.bezierCurveTo(cx + (o + 0.25) * w, cy - h * 1.15, cx + (o - 0.25) * w, cy - h * 1.35, cx + o * w, cy - h * 1.6); g.stroke(); });
   } else if (prop === 'tray') {
     const t = new Path2D();
     t.roundRect ? t.roundRect(cx - 0.17 * H, cy, 0.34 * H, 0.03 * H, 0.014 * H) : t.rect(cx - 0.17 * H, cy, 0.34 * H, 0.03 * H);
