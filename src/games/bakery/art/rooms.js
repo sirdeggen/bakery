@@ -5,6 +5,7 @@ import { candy, spec, glow, contact, rectPath, polyPath, ellipsePath, bead } fro
 import { rng } from './rng.js';
 import { vgrad, skyFill, stars, moon, hills, snowGround, laneHouse, pine, lampPost, grain, dripCap, windowSpill, litWindow, ridge, fillRidge, footprints } from './draw.js';
 import { laneWithHouses } from './scenes.js';
+import { sideColumn, SIDE_MAX_H } from '../layout.js';
 
 /** A glossy cocoa counter from `top` down to the lip. */
 export function counter(g, W, H, top, o = {}) {
@@ -725,6 +726,15 @@ export function windowGeometry(W, H, ins = {}) {
   const land = W >= H;
   const top = ins.top || 0;
   const bottom = ins.bottom || 0;
+  // a phone on its side: the display fills the middle column between the rails, with a strip for the lamp at its right;
+  // the neighbours stand in a row on the snow under it
+  if (land && H < SIDE_MAX_H) {
+    const col = sideColumn(W, ins);
+    const wallTop = H * 0.27;
+    const y = wallTop + 30;
+    const h = H - bottom - 8 - 70 - 44 - y;
+    return { x: col.cx + 12, y, w: col.w - 12 - 50, h, wallTop, gap: H * 0.17, side: true };
+  }
   // the window leaves a strip each side: the waiting neighbours on the left, Audrey and the lamp on the right
   if (land) {
     const w = W * 0.56;
@@ -751,25 +761,36 @@ export function windowGeometry(W, H, ins = {}) {
  * of its own inside the safe area. Faces stay clear because the back row stands between the front figures.
  */
 export function waitingSlots(W, H, ins, land, n = 4) {
+  const BOX = 60;
+  if (land && H < SIDE_MAX_H) {
+    // a phone on its side: one row on the snow under the window, each figure with a 64 px slot of its own
+    const col = sideColumn(W, ins);
+    const hF = Math.min(H * 0.2, 80);
+    const out = [];
+    for (let i = 0; i < n; i++) out.push({ x: col.cx + 8 + 32 + i * 66, y: H - (ins.bottom || 0) - 10, h: hF, back: false, bw: 64 });
+    return out;
+  }
   const phone = W < 600;
   const feet = H - (ins.bottom || 0) - 112;
   const hF = H * (phone ? 0.15 : land ? 0.25 : 0.16) * (n <= 2 ? 1 : 0.9);
   const wf = hF * 0.56;
-  let x0; let x1;
-  if (phone) { x1 = W - 12; x0 = W * 0.42; } else { x0 = (ins.left || 0) + 14; x1 = windowGeometry(W, H, ins).x - 22; }
   const out = [];
-  if (n <= 2 || phone) {
-    const step = n > 1 ? Math.min(wf * 1.08, (x1 - x0 - wf) / (n - 1)) : 0;
-    for (let i = 0; i < n; i++) out.push({ x: phone ? x1 - wf / 2 - i * step : x0 + wf / 2 + i * step, y: feet, h: hF, back: false });
+  // every neighbour has a box of its own, at least 62 px apart, so that each can be tapped
+  if (phone) {
+    const x1 = W - (ins.right || 0) - 8;
+    const x0 = W * 0.31;
+    const step = n > 1 ? Math.max(BOX + 2, Math.min(wf * 1.08, (x1 - x0 - BOX) / (n - 1))) : 0;
+    for (let i = 0; i < n; i++) out.push({ x: x1 - Math.max(BOX, wf) / 2 - i * step, y: feet, h: hF, back: false, bw: BOX });
     return out;
   }
-  // three at most: two in front and one behind them in the gap
-  const fx0 = x0 + wf / 2; const fx1 = x1 - wf / 2;
-  const slots = [{ x: fx0, back: false }, { x: fx1, back: false }, { x: (fx0 + fx1) / 2, back: true }];
-  for (let i = 0; i < Math.min(n, 3); i++) out.push({ x: slots[i].x, y: slots[i].back ? feet - hF * 0.12 : feet, h: slots[i].back ? hF * 0.9 : hF, back: slots[i].back });
+  const x0 = (ins.left || 0) + 6;
+  const x1 = windowGeometry(W, H, ins).x - 12;
+  const step = n > 1 ? Math.max(BOX + 2, Math.min(wf * 1.08, (x1 - x0 - BOX) / (n - 1))) : 0;
+  for (let i = 0; i < n; i++) out.push({ x: x0 + Math.max(BOX, wf) / 2 + i * step, y: feet, h: hF, back: false, bw: BOX });
   return out;
 }
 export function audreySlot(W, H, ins, land) {
+  if (land && H < SIDE_MAX_H) { const col = sideColumn(W, ins); return { x: col.cx + col.w - 34, y: H - (ins.bottom || 0) - 8, h: Math.min(H * 0.24, 92) }; }
   const phone = W < 600;
   const feet = H - (ins.bottom || 0) - 110;
   if (phone) return { x: W * 0.2, y: feet + 6, h: H * 0.17 };
@@ -782,7 +803,7 @@ export function drawWindow(g, W, H, o = {}) {
   const kit = ch ? KITS[`c${ch}`] : KITS.window;
   const lit = new Set(o.lit || []);
   const win = windowGeometry(W, H, o.ins || {});
-  const horizon = win.wallTop - H * 0.07;
+  const horizon = win.wallTop - (win.gap ?? H * 0.07);
   skyFill(g, W, horizon + 40, kit.sky);
   // the sky follows the hour of the chapter: dusk, deep night, dawn, a low violet afternoon, night again
   if (ch !== 3 && ch !== 4) stars(g, W, H, rnd, ch === 1 ? 50 : 150, horizon);
@@ -872,7 +893,8 @@ export function drawWindow(g, W, H, o = {}) {
   for (let yy = win.y + 14; yy < win.y + win.h; yy += 34) for (let xx = win.x + ((yy / 34) % 2) * 17; xx < win.x + win.w; xx += 34) { g.beginPath(); g.arc(xx, yy, 3, 0, 7); g.fill(); }
   [0.25, 0.75].forEach((t) => { const lx = win.x + win.w * t; g.strokeStyle = 'rgba(62,32,20,.6)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(lx, win.y); g.lineTo(lx, win.y + win.h * 0.1); g.stroke(); glow(g, lx, win.y + win.h * 0.13, 50, '255,250,225', 0.9); g.fillStyle = '#FFF6D6'; g.beginPath(); g.arc(lx, win.y + win.h * 0.13, 7, 0, 7); g.fill(); });
   // three shelves
-  const shelves = [0.34, 0.62, 0.9].map((f) => win.y + win.h * f);
+  // two shelves on a phone on its side, where three would be too low to hold anything
+  const shelves = (win.side ? [0.46, 0.92, 0.92] : [0.34, 0.62, 0.9]).map((f) => win.y + win.h * f);
   shelves.forEach((sy) => {
     const sh = rectPath(win.x - 2, sy, win.w + 4, 12, 3);
     candy(g, sh, { light: PAL.cocoa[0], base: PAL.cocoa[1], dark: PAL.cocoa[2], rim: 'rgba(255,200,150,.3)', bx: win.x + win.w / 2, by: sy, br: win.w * 0.5, gloss: 0.5 });
@@ -903,7 +925,7 @@ export function drawWindow(g, W, H, o = {}) {
   const sill = rectPath(win.x - fr - 14, win.y + win.h + fr, win.w + (fr + 14) * 2, 18, 8);
   candy(g, sill, { light: PAL.snow[0], base: PAL.snow[1], dark: PAL.snow[2], rim: 'rgba(255,255,255,0)', bx: win.x + win.w / 2, by: win.y + win.h, br: win.w * 0.6, gloss: 0.7 });
   // lamp post with the hook, right edge
-  const lpx = land ? W * 0.835 : W < 600 ? W * 0.975 : W * 0.815;
+  const lpx = win.side ? win.x + win.w + 30 : land ? W * 0.835 : W < 600 ? W * 0.975 : W * 0.815;
   lampPost(g, lpx, H - (o.ins?.bottom || 0) - 130, H * 0.5, { hook: true, glowR: 0.4 });
   // foreground snow
   const fy = H - (o.ins?.bottom || 0) - 128;
