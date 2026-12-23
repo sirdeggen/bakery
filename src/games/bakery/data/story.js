@@ -118,3 +118,9 @@ export const CAPTIONS = {
   bunting: 'Knitted bunting, from Mommy.', drawing: 'A drawing of the bakery, from Hugh.', wreath: 'A pine wreath, from Daddy.', snowflakes: 'Paper snowflakes, from Olivia.',
   'sugar-stars': 'Sugar stars, from Bella.', sled: 'A little red sled, from Luke.', lantern: 'A paper lantern, from Mia.', 'jar-candle': "A candle for Tristan's step, from Olivia.", 'big-lantern': "Tristan's lantern, shining at last.",
 };
+
+/** The seven neighbours at the supper table do not look alike: pose, prop, size and whether they sit (lowered behind the table). */
+export const SUPPER_LOOK = [
+  { pose: 'carry', prop: 'cup', k: 1.0, sit: 0 }, { pose: 'point', k: 1.06, sit: 0.22 }, { pose: 'carry', prop: 'lantern', k: 0.98, sit: 0 },
+  { pose: 'glad', k: 0.92, sit: 0.2 }, { pose: 'wave', k: 1.0, sit: 0 }, { pose: 'thinking', k: 0.9, sit: 0.2 }, { pose: 'carry', prop: 'cup', k: 1.03, sit: 0.05 },
+];

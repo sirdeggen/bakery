@@ -221,8 +221,10 @@
   text-align: center;
   font-family: "Lobster Two", cursive;
   font-weight: 700;
-  color: #FFF3DC;
-  text-shadow: 0 4px 0 var(--pink-deep), 0 8px 12px rgba(8, 16, 40, 0.5);
+  color: #FFFDF4;
+  -webkit-text-stroke: 8px #6A1F46;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #6A1F46, 0 10px 16px rgba(8, 16, 40, 0.6);
   pointer-events: none;
   z-index: 60;
 }

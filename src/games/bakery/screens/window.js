@@ -145,7 +145,8 @@ export async function open(app, host, params = {}) {
       case 'snowflakes': addItem(it, win.x + win.w * 0.8, win.y + win.h * 0.05, 74 * sc, 66 * sc, art(74 * sc, 66 * sc)); break;
       case 'lantern': addItem(it, win.x + win.w * 0.9, win.y + 4, 46 * sc, 70 * sc, art(46 * sc, 70 * sc)); break;
       case 'wreath': addItem(it, win.x + win.w + (land ? 20 : -8) - (land ? 0 : 64 * sc), win.y - (land ? 0 : 56 * sc) + (land ? 20 : 0), 62 * sc, 62 * sc, art(62 * sc, 62 * sc)); break;
-      case 'candle': addItem(it, win.x + win.w * 0.82, win.y + win.h + 8 - 8, 40 * sc, 60 * sc, art(40 * sc, 60 * sc)); break;
+      // the candle stands on the middle shelf, clear of the buttons under the window
+      case 'candle': addItem(it, win.x + win.w * 0.72, a.shelves[1] - 60 * sc + 2, 40 * sc, 60 * sc, art(40 * sc, 60 * sc)); break;
       case 'sled': addItem(it, land ? win.x + win.w + 24 : win.x + win.w - 130 * sc, win.y + win.h - (land ? 52 : -4), 112 * sc, 72 * sc, art(112 * sc, 72 * sc)); break;
       case 'big': addItem(it, a.lamp.x - 22 * sc, a.lamp.y - 12 * sc, 48 * sc, 70 * sc, art(48 * sc, 70 * sc)); break;
       case 'bunting': {

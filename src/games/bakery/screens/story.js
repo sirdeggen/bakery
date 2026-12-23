@@ -3,7 +3,7 @@ import { mountScene } from '../scene.js';
 import { gumdrop, createRibbon, place } from '../ui.js';
 import { Actor } from '../art/actors.js';
 import { drawFigure, poseState, sizeOf } from '../art/people.js';
-import { OPENING, STORY, CHAPTERS, SYS } from '../data/story.js';
+import { OPENING, STORY, CHAPTERS, SYS, SUPPER_LOOK } from '../data/story.js';
 import { CAST } from '../../../cast.js';
 import { firstUnsolved, setStory } from '../flow.js';
 import { CHOICE_PAIRS } from '../save.js';
@@ -49,11 +49,7 @@ export function storyCast(ch, a, L) {
   } else {
     const ids = ['mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke'];
     // seven neighbours who do not look alike: some stand, some sit, one has a lantern, two a mug
-    const look = [
-      { pose: 'carry', prop: 'cup', k: 1.0, sit: 0 }, { pose: 'point', k: 1.06, sit: 0.22 }, { pose: 'carry', prop: 'lantern', k: 0.98, sit: 0 },
-      { pose: 'glad', k: 0.92, sit: 0.2 }, { pose: 'wave', k: 1.0, sit: 0 }, { pose: 'thinking', k: 0.9, sit: 0.2 }, { pose: 'carry', prop: 'cup', k: 1.03, sit: 0.05 },
-    ];
-    ids.forEach((id, i) => { const s = a.seat[i]; const l = look[i]; out[id] = { x: s.x, y: s.y + s.h * (0.2 + l.sit), h: s.h * l.k, cutAt: a.table.y + 14, pose: l.pose, prop: l.prop }; });
+    ids.forEach((id, i) => { const s = a.seat[i]; const l = SUPPER_LOOK[i]; out[id] = { x: s.x, y: s.y + s.h * (0.2 + l.sit), h: s.h * l.k, cutAt: a.table.y + 14, pose: l.pose, prop: l.prop }; });
     out.biscuit = { x: W * 0.62, y: ct + 70, s: 80 };
   }
   return out;

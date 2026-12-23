@@ -4,7 +4,7 @@ import { gumdrop, createRibbon, hintButton, place } from '../ui.js';
 import { BY_ID, PUZZLE_LIST, initState, applyAction, isSolved, planFor, encodeSolution, sanitizeState } from '../rules/index.js';
 import { BOARDS, FULL, hasDock } from '../boards/index.js';
 import { hintLine } from '../hint.js';
-import { P, TIPS, SYS, CHAPTERS } from '../data/story.js';
+import { P, TIPS, SYS, CHAPTERS, SUPPER_LOOK } from '../data/story.js';
 import { CAST } from '../../../cast.js';
 import { afterPuzzle, chapterPuzzles, setStory } from '../flow.js';
 import { Actor } from '../art/actors.js';
@@ -31,7 +31,7 @@ function peopleFor(ch, a, L) {
     ];
     default: {
       const ids = ['mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke'];
-      return a.seat.map((s, i) => ({ key: ids[i], id: ids[i], pose: 'idle', at: [s.x, s.y + s.h * 0.2], h: s.h, cutAt: a.table.y + 14 }));
+      return a.seat.map((s, i) => ({ key: ids[i], id: ids[i], pose: SUPPER_LOOK[i].pose, prop: SUPPER_LOOK[i].prop, at: [s.x, s.y + s.h * (0.2 + SUPPER_LOOK[i].sit)], h: s.h * SUPPER_LOOK[i].k, cutAt: a.table.y + 14 }));
     }
   }
 }
@@ -72,7 +72,7 @@ export async function open(app, host, params) {
     // never taller than the room under the ribbon row: a head must not poke up behind it
     const room = p.at[1] - (L.ribbon.y + L.ribbon.h + 8);
     const hFit = Math.min(p.h, room / (0.97 * sizeOf(p.id)));
-    const act = new Actor({ kind: 'person', id: p.id, h: hFit, pose: p.pose });
+    const act = new Actor({ kind: 'person', id: p.id, h: hFit, pose: p.pose, prop: p.prop || null });
     scene.cast.add(p.key, act, p.at[0], p.at[1]);
     if (p.cutAt != null) act.el.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(p.at[1] + act.hh * 0.08 - p.cutAt))}px 0)`;
   });
@@ -95,7 +95,9 @@ export async function open(app, host, params) {
   const audrey = scene.cast.get('audrey');
 
   // the board
-  const area = FULL.has(P0.type) ? { ...L.board } : { x: L.board.x, y: Math.max(L.board.y, a.counterTop + 6), w: L.board.w, h: L.board.y + L.board.h - Math.max(L.board.y, a.counterTop + 6) };
+  // the sacks of 5.1 stand tall, so their board starts above the counter's edge: they stand on the counter in front of the supper
+  const top0 = P0.type === 'jugs' && P0.data.barrel === false ? Math.max(L.board.y + 4, a.counterTop - Math.round(H * 0.17)) : Math.max(L.board.y, a.counterTop + 6);
+  const area = FULL.has(P0.type) ? { ...L.board } : { x: L.board.x, y: top0, w: L.board.w, h: L.board.y + L.board.h - top0 };
   if (dockNeeded) area.h = Math.min(area.h, L.area.y + L.area.h - area.y);
   const bhost = document.createElement('div');
   bhost.className = 'board';
