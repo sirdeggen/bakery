@@ -8,6 +8,7 @@ import { CAST } from '../../../cast.js';
 import { firstUnsolved, setStory } from '../flow.js';
 import { CHOICE_PAIRS } from '../save.js';
 import { runSequence } from './sequence.js';
+import { chapterCardRect, choiceRects, mendRects } from '../geometry.js';
 
 const PRODUCT = { 1: 'loaf', 2: 'tray', 3: 'tray', 4: 'loaf', 5: 'loaf' };
 
@@ -89,7 +90,7 @@ function lineRunner(app, ui, L, lines, { onLine, done, skip = false, nextLabel =
   ui.append(next);
   let skipBtn = null;
   if (skip) {
-    skipBtn = gumdrop({ role: 'cocoa', shape: 'pill', size: 'small', label: 'Skip', icon: 'skip', test: 'skip', at: L.mode === 'phone' ? { x: L.undo.x, y: L.undo.y, w: 140, h: 64 } : L.another, onPress: () => { clearTimeout(timer); done(); } });
+    skipBtn = gumdrop({ role: 'cocoa', shape: 'pill', size: 'small', label: 'Skip', icon: 'skip', test: 'skip', at: L.mode === 'phone' && !L.side ? { x: L.undo.x, y: L.undo.y, w: 140, h: 64 } : L.another, onPress: () => { clearTimeout(timer); done(); } });
     ui.append(skipBtn);
   }
   function advance() {
@@ -108,13 +109,8 @@ function lineRunner(app, ui, L, lines, { onLine, done, skip = false, nextLabel =
 function chapterCard(host, ch, L, anchors, card) {
   const c = document.createElement('div');
   c.className = 'chapter-card';
-  const top = anchors.counterTop ?? L.H * 0.6;
-  const lip = L.H - 92 - L.ins.bottom;
-  const mid = top + (lip - top) * 0.6;
-  const land = L.W >= L.H;
-  const cx = L.W * (card ?? (land ? 0.62 : 0.6));
-  const w = Math.min(L.W * (land ? 0.6 : 0.78), 640);
-  Object.assign(c.style, { left: `${cx - w / 2}px`, width: `${w}px`, right: 'auto', top: `${mid - 84}px`, fontSize: `${16 * Math.max(0.6, Math.min(1, w / 600))}px` });
+  const g = chapterCardRect(L, anchors.counterTop, card);
+  Object.assign(c.style, { left: `${g.x}px`, width: `${g.w}px`, right: 'auto', top: `${g.y}px`, fontSize: `${g.fontSize}px` });
   c.innerHTML = `<div class="cc-num">Chapter ${ch}</div><div class="cc-name">${CHAPTERS[ch].name}</div>`;
   host.append(c);
   c.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 3600, easing: 'linear' }).onfinish = () => c.remove();
@@ -173,7 +169,7 @@ export async function openOpening(app, host) {
     app.go('beat', { ch: 1 }, { from: null });
   };
   const next = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Next', icon: 'next', test: 'next', at: L.next, onPress: () => advance() });
-  const skip = gumdrop({ role: 'cocoa', shape: 'pill', size: 'small', label: 'Skip', icon: 'skip', test: 'skip', at: L.mode === 'phone' ? { x: L.undo.x, y: L.undo.y, w: 140, h: 64 } : L.another, onPress: () => finish() });
+  const skip = gumdrop({ role: 'cocoa', shape: 'pill', size: 'small', label: 'Skip', icon: 'skip', test: 'skip', at: L.mode === 'phone' && !L.side ? { x: L.undo.x, y: L.undo.y, w: 140, h: 64 } : L.another, onPress: () => finish() });
   ui.append(next, skip);
   let busy = false;
   async function advance() {
@@ -295,10 +291,7 @@ export async function openChoice(app, host, params) {
   ui.append(group);
   const clear = () => { group.innerHTML = ''; };
 
-  const centerY = base.scene.anchors.counterTop + (land ? 24 : 30);
-  // the buttons stand where she does not: right of Audrey, or left of her when the chapter frames her at the right
-  const side = ch === 3 ? 'left' : 'right';
-  const cx0 = ch === 3 ? W * (land ? 0.32 : 0.34) : land ? W * 0.6 : W * 0.62;
+  const counterTop = base.scene.anchors.counterTop;
   let seq = null;
   function sequence(lines, then) {
     seq?.stop();
@@ -310,29 +303,28 @@ export async function openChoice(app, host, params) {
     app.say(S.prompt, 'narrator');
     app.speech.prepare([S.prompt]);
     if (ch === 5) {
-      const bw = Math.min(380, W - 40);
-      const a = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.a.label, icon: 'loaf', test: 'choose-a', at: { x: W / 2 - bw - 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('table') });
-      const b = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.b.label, icon: 'moon', test: 'choose-b', at: { x: W / 2 + 8, y: centerY + 60, w: bw, h: 96 }, onPress: () => pick5('lane') });
-      if (W < 2 * bw + 40 || land) { const w2 = Math.min(bw, W * (land ? 0.42 : 0.64)); [a, b].forEach((e) => { e.style.width = `${w2}px`; e.style.left = `${W - w2 - 24}px`; e.classList.add('gd-wrap'); }); a.style.top = `${centerY - 6}px`; b.style.top = `${centerY + 100}px`; }
+      const g = choiceRects(L, 5, counterTop);
+      const a = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.a.label, icon: 'loaf', test: 'choose-a', at: g.a, onPress: () => pick5('table') });
+      const b = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: S.opts.b.label, icon: 'moon', test: 'choose-b', at: g.b, onPress: () => pick5('lane') });
+      if (g.wrap) [a, b].forEach((e) => e.classList.add('gd-wrap'));
       group.append(a, b);
       return;
     }
+    const cr = choiceRects(L, ch, counterTop);
     const mk = (key, who, test) => {
       const bt = document.createElement('button');
       bt.type = 'button';
       bt.className = 'portrait-btn';
       bt.dataset.test = test;
       bt.setAttribute('aria-label', CAST[who].name);
-      bt.append(portrait(who), Object.assign(document.createElement('span'), { textContent: CAST[who].name }));
+      bt.append(portrait(who, cr.canvas), Object.assign(document.createElement('span'), { textContent: CAST[who].name }));
       import('../../../press.js').then(({ bindPress }) => bindPress(bt, () => pickPerson(who)));
       return bt;
     };
     const a = mk('a', S.opts.a.who, 'choose-a');
     const b = mk('b', S.opts.b.who, 'choose-b');
-    const gap = 40;
-    const bw = 150;
-    place(a, { x: cx0 - gap / 2 - bw, y: centerY, w: bw, h: 176 });
-    place(b, { x: cx0 + gap / 2, y: centerY, w: bw, h: 176 });
+    place(a, cr.a);
+    place(b, cr.b);
     group.append(a, b);
   }
   function pickPerson(who) {
@@ -353,11 +345,11 @@ export async function openChoice(app, host, params) {
     setStory(app, { at: 'mend' });
     const name = CAST[other].name;
     app.say(`${name} is still waiting.`, 'narrator');
-    const bw = Math.min(400, W * (land ? 0.46 : 0.7));
     // the two buttons are stacked at the side Audrey is not on, so neither covers her or the loaf she holds
-    const bx = side === 'left' ? 24 + L.ins.left : W - bw - 24 - L.ins.right;
-    const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: `Bake one more for ${name}`, icon: 'loaf', test: 'mend-yes', at: { x: bx, y: centerY - 6, w: bw, h: 96 }, onPress: () => mendIt(other) });
-    const no = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Not now', icon: 'moon', test: 'mend-no', at: { x: bx + (bw - 240) / 2, y: centerY + 100, w: 240, h: 84 }, onPress: () => rest() });
+    const mr = mendRects(L, ch, counterTop);
+    const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: `Bake one more for ${name}`, icon: 'loaf', test: 'mend-yes', at: mr.yes, onPress: () => mendIt(other) });
+    const no = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Not now', icon: 'moon', test: 'mend-no', at: mr.no, onPress: () => rest() });
+    if (L.side) yes.classList.add('gd-wrap');
     group.append(yes, no);
   }
   function mendIt(other) {
