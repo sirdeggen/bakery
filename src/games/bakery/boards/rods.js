@@ -40,7 +40,13 @@ function rodSvg(w, h, lane, label, icon) {
   s += `<rect x="2" y="${bot - 7}" width="${w - 4}" height="9" fill="#000" fill-opacity=".1"/>`;
   s += '</g>';
   s += icon;
-  s += `<text x="${w / 2 + (w < 130 ? 14 : 8)}" y="${h * 0.62}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${Math.min(20, h * 0.3)}" fill="#fff" stroke="${k.ink}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${label}</text>`;
+  // the words sit in the room right of the icon, and are shortened or dropped before they touch it
+  const fs = Math.min(20, h * 0.3);
+  const avail = w - 52;
+  const fit = (t) => t.length * fs * 0.58 <= avail;
+  const words = String(label).split(' ');
+  const shown = fit(label) ? label : fit(words[words.length - 1]) ? words[words.length - 1] : fit(words[0]) ? words[0] : '';
+  if (shown) s += `<text x="${46 + avail / 2}" y="${h * 0.62}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${fs}" fill="#fff" stroke="${k.ink}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">${shown}</text>`;
   return svg(w, h, s);
 }
 const iconFor = (lane, h) => {
@@ -110,14 +116,15 @@ export function mount(host, ctx) {
     const gw = d.T * bw;
     const rackTop = geo.gy + gridH + 8;
     let g = `<defs>
-      <linearGradient id="rw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2236"/><stop offset="1" stop-color="#2B1224"/></linearGradient>
+      <linearGradient id="rw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A3050"/><stop offset="1" stop-color="#3C1A30"/></linearGradient>
+      <radialGradient id="rw-lamp" cx=".3" cy=".1" r=".9"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".55"/><stop offset=".6" stop-color="#FFB05A" stop-opacity=".12"/><stop offset="1" stop-color="#FFB05A" stop-opacity="0"/></radialGradient>
       <linearGradient id="rw-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9753F"/><stop offset=".5" stop-color="#8A5028"/><stop offset="1" stop-color="#5E3419"/></linearGradient>
-      <linearGradient id="rw-wood-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2012"/><stop offset="1" stop-color="#5A3320"/></linearGradient>
+      <linearGradient id="rw-wood-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4A26"/><stop offset="1" stop-color="#A06A3A"/></linearGradient>
       <linearGradient id="rw-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C96A45"/><stop offset="1" stop-color="#8E3F2A"/></linearGradient>
-      <linearGradient id="rw-mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0A06"/><stop offset=".55" stop-color="#3B140A"/><stop offset="1" stop-color="#C2571C"/></linearGradient>
+      <linearGradient id="rw-mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A0E06"/><stop offset=".5" stop-color="#7A2A0C"/><stop offset="1" stop-color="#FFA23A"/></linearGradient>
       <radialGradient id="rw-fire" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#FFE3A8" stop-opacity=".95"/><stop offset=".45" stop-color="#FF9E3F" stop-opacity=".5"/><stop offset="1" stop-color="#FF9E3F" stop-opacity="0"/></radialGradient>
       <linearGradient id="rw-marble" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6EA"/><stop offset="1" stop-color="#D9BFA8"/></linearGradient>
-      <linearGradient id="rw-slate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3048"/><stop offset="1" stop-color="#7A4660"/></linearGradient>
+      <linearGradient id="rw-slate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79AB0"/><stop offset="1" stop-color="#E4C2D0"/></linearGradient>
       <linearGradient id="rw-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9791E"/><stop offset=".35" stop-color="#FFE3A8"/><stop offset=".6" stop-color="#FFC46B"/><stop offset="1" stop-color="#B9791E"/></linearGradient>
     </defs>`;
     g += `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="26" fill="url(#rw-wall)" stroke="rgba(232,243,255,.45)" stroke-width="3"/>`;
@@ -137,6 +144,7 @@ export function mount(host, ctx) {
         for (let i = 1; i < r.n; i++) g += `<rect x="${geo.gx - 4}" y="${r.y + i * rowH - 4}" width="${gw + 8}" height="8" rx="4" fill="url(#rw-wood)"/>`;
         for (let i = 0; i < 6; i++) g += `<path d="M${14 + i * 30} ${y + 9} q${labelW / 2} 4 ${labelW - 4} 0" stroke="#5E3419" stroke-opacity=".5" fill="none" stroke-width="1.4"/>`;
         g += `<rect x="${geo.gx - 4}" y="${y + h - 8}" width="${gw + 8}" height="8" rx="4" fill="#C98A52"/>`;
+        g += `<rect x="${geo.gx}" y="${y + 6}" width="${gw}" height="${h - 14}" rx="10" fill="url(#rw-lamp)"/><rect x="${geo.gx + 8}" y="${y + 9}" width="${gw - 16}" height="5" rx="2.5" fill="#fff" fill-opacity=".22"/>`;
       } else if (l === 'oven') {
         g += `<rect x="8" y="${y}" width="${labelW + gw + 4}" height="${h}" rx="16" fill="url(#rw-brick)"/>`;
         g += `<g stroke="#F0CDB0" stroke-opacity=".5" stroke-width="2">`;
@@ -144,7 +152,8 @@ export function mount(host, ctx) {
         for (let ry = 0, k2 = 0; y + ry < y + h; ry += 16, k2++) for (let bx = 10 + (k2 % 2) * 20; bx < labelW + gw + 10; bx += 40) g += `<line x1="${bx}" x2="${bx}" y1="${y + ry}" y2="${y + ry + 16}"/>`;
         g += '</g>';
         g += `<path d="M${geo.gx - 2} ${y + h - 6} V${y + 28} Q${geo.gx - 2} ${y + 4} ${geo.gx + 24} ${y + 4} H${geo.gx + gw - 24} Q${geo.gx + gw + 2} ${y + 4} ${geo.gx + gw + 2} ${y + 28} V${y + h - 6} Z" fill="url(#rw-mouth)" stroke="#5A2412" stroke-width="3"/>`;
-        g += `<rect x="${geo.gx - 2}" y="${y + h * 0.35}" width="${gw + 4}" height="${h * 0.62}" fill="url(#rw-fire)"/>`;
+        g += `<rect x="${geo.gx - 2}" y="${y + h * 0.2}" width="${gw + 4}" height="${h * 0.77}" fill="url(#rw-fire)"/>`;
+        for (let fi = 0; fi < 9; fi++) { const fx = geo.gx + gw * (0.06 + fi * 0.11); const fh = h * (0.28 + ((fi * 37) % 20) / 100); g += `<path d="M${fx - 14} ${y + h - 8} C${fx - 10} ${y + h - 8 - fh * 0.5} ${fx + 2} ${y + h - 8 - fh * 0.6} ${fx} ${y + h - 8 - fh} C${fx + 6} ${y + h - 8 - fh * 0.55} ${fx + 16} ${y + h - 8 - fh * 0.4} ${fx + 14} ${y + h - 8} Z" fill="#FFB347" fill-opacity=".75"/><path d="M${fx - 6} ${y + h - 8} C${fx - 4} ${y + h - 8 - fh * 0.3} ${fx} ${y + h - 8 - fh * 0.4} ${fx} ${y + h - 8 - fh * 0.6} C${fx + 4} ${y + h - 8 - fh * 0.3} ${fx + 7} ${y + h - 8 - fh * 0.2} ${fx + 6} ${y + h - 8} Z" fill="#FFE9A8" fill-opacity=".85"/>`; }
       } else {
         g += `<rect x="8" y="${y}" width="${labelW + gw + 4}" height="${h}" rx="16" fill="url(#rw-marble)"/>`;
         g += `<rect x="${geo.gx}" y="${y + 6}" width="${gw}" height="${h - 12}" rx="10" fill="url(#rw-slate)"/>`;
@@ -199,7 +208,7 @@ export function mount(host, ctx) {
       asPiece(el, { kind: 'rod', tray: t.id, k, placed: !!p, lane: st.lane }, `${t.label} ${KIND[st.lane]}, ${st.dur} ${st.dur === 1 ? 'beat' : 'beats'}${p ? `, from beat ${p.start}` : ''}`);
       el.dataset.test = `rod-${t.id}-${k}`;
       Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, pointerEvents: 'auto', minWidth: '0', minHeight: '0' });
-      el.innerHTML = rodSvg(r.w, r.h, st.lane, r.w >= 120 ? t.label : r.w >= 72 ? t.label.split(' ')[0] : '', iconFor(st.lane, r.h));
+      el.innerHTML = rodSvg(r.w, r.h, st.lane, t.label, iconFor(st.lane, r.h));
       front.append(el);
     }));
     // a ribbon joining the rods of a tray that are still in the rack
