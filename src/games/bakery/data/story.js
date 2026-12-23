@@ -12,6 +12,7 @@ export const SYS = {
   newPage: ['narrator', 'A new page was added to the recipe book.'],
   kept: ['narrator', 'Kept for the window shelf.'],
   hint3: ['narrator', 'Watch.'],
+  look: ['narrator', 'Look at the glowing spot.'],
   freeIntro: ['narrator', 'Choose a cake, then glaze, pipe and sprinkle.'],
   windowIntro: ['narrator', 'The window shows everything you have made.'],
   bookIntro: ['narrator', 'The recipe book keeps every way you solved it.'],
@@ -101,7 +102,7 @@ export const P = {
   '5.3': { say: 'A tart for six friends. Equal pieces, one cherry each.', h1: 'Cherries in a column need long, thin pieces.', done: 'Six equal pieces. Every friend has a cherry.', fact: 'Six equal pieces can be long and thin.' },
 };
 export const TIPS = {
-  jugs: { spill: 'A little spilled. Back into the barrel it goes.', over: 'The bowl has more than the recipe. Tip it out.', needBarrel: 'Pour from one scoop into another.' },
+  jugs: { spill: 'A little spilled. Back into the barrel it goes.', over: 'The bowl has more than the recipe. Tip it out.', needBarrel: 'Pour from one scoop into another.', full: 'The scoop is full. Tip it into the bowl.', empty: 'The scoop is empty. Dip it in the barrel.' },
   steps: { yeast: 'The yeast must wake first. It needs warm water.', flour: 'There is no flour in the bowl yet.', knead: 'Knead first. Kneading makes the dough stretchy.', rise: 'The dough has not risen yet.', shape: 'The loaf has no shape yet.', oven: 'The oven is cold. Warm it first.' },
   shelves: { asleep: 'Too cold. The yeast is sleepy.', sluggish: 'Slow. A little warmer would help.', awake: 'Bubbling nicely.', fast: 'Rising too fast. A cooler spot is better.', stopped: 'Too hot. This yeast has stopped.', mend: 'A fresh pinch of yeast mends it.', firm: 'Cool and firm.', soft: 'Getting soft. A cooler spot is better.', melt: 'Too warm. The butter is melting.', slow: 'Slow and steady.' },
   rods: { rising: 'That tray is still rising. It cannot bake yet.', ovenBusy: 'The oven holds one tray at a time.', shelfFull: 'The warm shelf holds two trays.', late: 'That would finish after the bell.', hands: 'Only one pair of hands. One glaze at a time.' },

@@ -136,16 +136,20 @@ export function createApp(root, api = {}) {
     el.style.opacity = '0';
     host.insertBefore(el, frost);
     let handle;
+    let mine = null;
+    app.ribbon = null;
     try {
       handle = await mod.open(app, el, params);
+      mine = app.ribbon;
     } catch (e) {
       el.remove();
       throw e;
     }
-    if (token !== app.navToken) { handle?.destroy?.(); el.remove(); return; }
+    if (token !== app.navToken) { handle?.destroy?.(); app.ribbon = null; el.remove(); return; }
     const old = { el: app.screenEl, handle: app.handle };
     if (old.el) { old.el.inert = true; old.el.style.pointerEvents = 'none'; old.el.querySelectorAll('.ui, .chapter-card').forEach((u) => { u.style.transition = 'opacity 140ms linear'; u.style.opacity = '0'; }); old.el.querySelectorAll('canvas,button,[data-test]').forEach((e) => { e.style.pointerEvents = 'none'; }); }
     old.handle?.destroy?.();
+    app.ribbon = mine; // every destroy() clears app.ribbon; the new screen's ribbon is the live one
     app.speech.cancel();
     app.handle = handle;
     app.screenEl = el;
@@ -181,7 +185,7 @@ export function createApp(root, api = {}) {
     return open('title', {});
   };
   /** Re-open the current screen (after a resize) without a transition. */
-  app.relayout = () => open(app.view === 'grownups' || app.view === 'confirm' ? 'title' : app.viewBase || app.view, app.params, { fade: false });
+  app.relayout = () => open(app.view === 'grownups' || app.view === 'confirm' ? 'title' : app.viewBase || app.view, { ...app.params, relayout: true }, { fade: false });
 
   app.chapterDone = () => { app.sitting.chapters += 1; };
 

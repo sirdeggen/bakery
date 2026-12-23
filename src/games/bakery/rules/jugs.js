@@ -41,7 +41,7 @@ export function apply(d, s, a, id) {
     }
     case 'bowl': {
       if (closed) return REFUSED('needBarrel');
-      if (t.x[a.i] <= 0) return REFUSED();
+      if (t.x[a.i] <= 0) return REFUSED('empty');
       if (t.lv && t.lv[a.i] === false) return REFUSED('level');
       t.b += t.x[a.i];
       const amount = t.x[a.i];
@@ -51,7 +51,7 @@ export function apply(d, s, a, id) {
     }
     case 'empty': {
       if (closed) return REFUSED('needBarrel');
-      if (t.x[a.i] <= 0) return REFUSED();
+      if (t.x[a.i] <= 0) return REFUSED('empty');
       t.x[a.i] = 0;
       log(['empty', a.i]);
       return { ok: true, s: t, fx: { empty: a.i } };

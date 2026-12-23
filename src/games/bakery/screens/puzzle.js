@@ -117,8 +117,9 @@ export async function open(app, host, params) {
   let acts = [];
   let solved = false;
   const replay = !!(params.fresh || params.fromBook);
-  if (replay && app.save.run?.id === id) app.save.run = null;
-  const run = app.save.run;
+  // a replay (Again from the recipe book, or a solved puzzle from the strip) lives in memory only: the real run is never touched
+  const run = replay ? (params.relayout && app.replayRun?.id === id ? app.replayRun : null) : app.save.run;
+  if (replay && !params.relayout) app.replayRun = null;
   let restored = false;
   if (run && run.id === id) {
     const st = sanitizeState(id, run.state);
@@ -133,7 +134,7 @@ export async function open(app, host, params) {
       restored = true;
     }
   }
-  if (!params.fromBook) setStory(app, { puzzle: id, ...(app.save.story.at === 'puzzle' || app.save.story.at === 'intro' ? { at: 'puzzle' } : {}) });
+  if (!replay) setStory(app, { puzzle: id, ...(app.save.story.at === 'puzzle' || app.save.story.at === 'intro' ? { at: 'puzzle' } : {}) });
 
   let rung = 0;
   let rungAt = 0;
@@ -143,7 +144,9 @@ export async function open(app, host, params) {
 
   const persist = () => {
     // a solved board is kept (marked done) so a reload or a turn of the iPad still shows it with Next
-    app.save.run = { id, state: s, acts: acts.slice(-400), ...(isSolved(id, s) ? { done: true } : {}) };
+    const rec = { id, state: s, acts: acts.slice(-400), ...(isSolved(id, s) ? { done: true } : {}) };
+    if (replay) { app.replayRun = rec; return; }
+    app.save.run = rec;
     app.touch();
   };
 
@@ -227,7 +230,13 @@ export async function open(app, host, params) {
     list.forEach((q, i) => {
       const reached = app.save.solved[q.id] || q === firstOpen || q.id === id;
       if (!reached) return;
-      const b = gumdrop({ role: app.save.solved[q.id] ? 'mint' : 'pink', shape: 'round', label: '', icon: '', test: `strip-${q.id}`, at: { x: L.strip.x + i * 72, y: L.strip.y, w: 64, h: 64 }, onPress: () => { if (q.id !== id) { setStory(app, { puzzle: q.id, at: 'puzzle' }); app.go('puzzle', { id: q.id, fresh: !!app.save.solved[q.id] }, { from: null }); } } });
+      const b = gumdrop({ role: app.save.solved[q.id] ? 'mint' : 'pink', shape: 'round', label: '', icon: '', test: `strip-${q.id}`, at: { x: L.strip.x + i * 72, y: L.strip.y, w: 64, h: 64 }, onPress: () => {
+        if (q.id === id) return;
+        // inside a replay the strip stays a replay: the story's own place is never rewritten
+        if (params.fromBook) return app.go('puzzle', { id: q.id, fromBook: true }, { from: app.cameFrom });
+        setStory(app, { puzzle: q.id, at: 'puzzle' });
+        app.go('puzzle', { id: q.id, fresh: !!app.save.solved[q.id] }, { from: null });
+      } });
       b.setAttribute('aria-label', `Puzzle ${q.id}${app.save.solved[q.id] ? ', solved' : ''}`);
       b.innerHTML = `<span class="strip-n">${i + 1}</span>`;
       if (q.id === id) b.classList.add('current');
@@ -236,6 +245,12 @@ export async function open(app, host, params) {
     });
   }
 
+  /** After Undo or Again the board may no longer be solved: Next and Another way go with it. */
+  function resolve() {
+    solved = isSolved(id, s);
+    host.classList.toggle('is-solved', solved);
+    if (!solved) { next.style.display = 'none'; another.style.display = 'none'; }
+  }
   function syncButtons() {
     undo.style.visibility = hist.length ? 'visible' : 'hidden';
     undo.style.pointerEvents = hist.length ? 'auto' : 'none';
@@ -246,6 +261,7 @@ export async function open(app, host, params) {
     s = hist.pop();
     acts.pop();
     board.render(s, null);
+    resolve();
     persist();
     syncButtons();
     app.score.press();
@@ -259,6 +275,7 @@ export async function open(app, host, params) {
     // an Again is one undoable step: the history keeps the state before it
     acts.pop();
     board.render(s, null);
+    resolve();
     persist();
     syncButtons();
     app.score.press();
@@ -274,7 +291,8 @@ export async function open(app, host, params) {
   }
   function goNext() {
     app.score.press();
-    app.save.run = null;
+    if (!replay) app.save.run = null;
+    app.replayRun = null;
     if (params.fromBook) return app.go('book', {}, { from: null });
     return afterPuzzle(app, id);
   }
@@ -287,9 +305,10 @@ export async function open(app, host, params) {
     lastInput = now;
     rung = Math.min(3, rung + 1);
     app.bump();
-    const plan = solved ? null : planFor(id, s);
+    if (solved) { app.say(P[id].done); return; }
+    const plan = planFor(id, s);
     if (rung === 1) {
-      app.say(P[id].h1);
+      app.say(acts.length === 0 ? P[id].h1 : SYS.look[1]);
       const r = plan?.[0] ? board.rects(plan[0]) : null;
       if (r?.from) ring(r.from);
       biscuit?.setPose('thinking');

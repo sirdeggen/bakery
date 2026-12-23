@@ -291,8 +291,12 @@ export async function open(app, host, params = {}) {
     if (W < 520) carry.style.width = `${W - 24}px`;
     ui.append(carry);
   }
-  // opening lines
-  if (params.fresh && params.ch) {
+  // opening lines (a turn of the iPad reopens this screen: the chapter is counted once, and the line only shows)
+  if (params.fresh && params.ch && params.relayout) {
+    const S = STORY[params.ch];
+    app.say(params.ch === 5 ? (save.story.ending === 'whole' ? S.restB : S.restA) : S.rest, 'narrator', { silent: true });
+    if (app.sitting.paused) cat.setPose('asleep');
+  } else if (params.fresh && params.ch) {
     const S = STORY[params.ch];
     const line = params.ch === 5 ? (save.story.ending === 'whole' ? S.restB : S.restA) : S[`rest`];
     app.say(line, 'narrator');

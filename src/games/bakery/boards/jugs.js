@@ -327,7 +327,7 @@ export function mount(host, ctx) {
       if (target.kind === 'barrel') {
         if (s.x[i] === 0) return ctx.dispatch({ t: 'fill', i }).ok;
         if (s.x[i] < d.caps[i]) return ctx.dispatch({ t: 'empty', i }).ok;
-        ctx.tip('jugs', 'full');
+        if (s.lv && s.lv[i] === false) ctx.sayTip('1.1.tip', P['1.1'].tip); else ctx.tip('jugs', 'full');
         return false;
       }
       if (target.kind === 'bowl') {

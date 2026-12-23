@@ -343,6 +343,7 @@ export async function openChoice(app, host, params) {
     clear();
     setStory(app, { at: 'mend' });
     const name = CAST[other].name;
+    app.say(`${name} is still waiting.`, 'narrator');
     const bw = Math.min(400, W - 40);
     const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: `Bake one more for ${name}`, icon: 'loaf', test: 'mend-yes', at: { x: cx0 - bw + 60, y: centerY + 20, w: bw, h: 96 }, onPress: () => mendIt(other) });
     const no = gumdrop({ role: 'cocoa', shape: 'pill', size: 'main', label: 'Not now', icon: 'moon', test: 'mend-no', at: { x: cx0 + 70, y: centerY + 20, w: 220, h: 96 }, onPress: () => rest() });
@@ -384,6 +385,7 @@ export async function openChoice(app, host, params) {
     const other = ids.find((k) => k !== done);
     acts[done].setPose('glad');
     if (!(app.save.served[ch] || []).includes(other)) showMend(other); else later(rest, 300);
-  } else later(showChoice, 400);
+  } else if (ch === 5 && app.save.choices[5]) later(rest, 300);
+  else later(showChoice, 400);
   return { view: 'choice', L, destroy() { clearAll(); seq?.stop(); base.scene.destroy(); app.ribbon = null; } };
 }

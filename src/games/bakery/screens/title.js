@@ -180,6 +180,7 @@ function build(app, host, scene, L, params) {
     const old = app.save;
     const fresh = freshSave();
     fresh.free = old.free;
+    fresh.legacy = old.legacy;
     fresh.prefs = old.prefs;
     app.save = fresh;
     app.touch();
