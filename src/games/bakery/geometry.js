@@ -244,7 +244,9 @@ export function placeHotspots(list, blockers, bounds, min = 60) {
   const placed = [];
   const out = {};
   [...list].sort((p, q) => q.prio - p.prio).forEach((h) => {
-    let r = { ...h.rect };
+    // a box may grow a little, where nothing is in the way, so that a thing that is only just too small can be tapped
+    const grow = h.grow ?? 0;
+    let r = { x: h.rect.x - grow, y: h.rect.y - grow, w: h.rect.w + 2 * grow, h: h.rect.h + 2 * grow };
     // stay inside the window
     const w = Math.min(r.w, bounds.w);
     const hh = Math.min(r.h, bounds.h);

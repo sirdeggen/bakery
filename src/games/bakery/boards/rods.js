@@ -90,7 +90,7 @@ export function mount(host, ctx) {
     return rowsOut.map((r) => r.list);
   })();
   const avail = H - headH - 18 - rackRows.length * 12;
-  const rowH = Math.max(64, Math.min(land ? 118 : 140, Math.floor(avail / (rows + rackRows.length))));
+  const rowH = Math.max(ctx.side ? 64 : 68, Math.min(land ? 118 : 140, Math.floor(avail / (rows + rackRows.length))));
   const gridH = headH + rows * rowH;
   const geo = { gx: 8 + labelW, gy: 4, laneRows: {}, rack: {} };
   let rcount = 0;

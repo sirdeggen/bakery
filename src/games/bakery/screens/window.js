@@ -170,7 +170,7 @@ export async function open(app, host, params = {}) {
           s += `<path d="M${x} ${6 + sag} L${x + 40} ${6 + sag} L${x + 20} ${40 + sag} Z" fill="${col}" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>`;
         }
         // its tap box reaches above the flags, where nothing else stands
-        addItem(it, win.x, win.y - 52, win.w, 62, `<svg viewBox="0 0 ${win.w} 62" width="${win.w}" height="62" aria-hidden="true"><path d="M0 8 Q${win.w / 2} 30 ${win.w} 8" stroke="#E8F3FF" stroke-width="2" fill="none" opacity=".0"/>${s}</svg>`, 20, { x: win.x, y: win.y - 52 - 40, w: win.w, h: 102 });
+        addItem(it, win.x, win.y - 52, win.w, 62, `<svg viewBox="0 0 ${win.w} 62" width="${win.w}" height="62" aria-hidden="true"><path d="M0 8 Q${win.w / 2} 30 ${win.w} 8" stroke="#E8F3FF" stroke-width="2" fill="none" opacity=".0"/>${s}</svg>`, 55, { x: win.x, y: win.y - 52 - 16, w: win.w, h: 78 });
         break;
       }
       default: break;
@@ -332,7 +332,7 @@ export async function open(app, host, params = {}) {
   // give every tappable thing in the picture its box
   {
     const bounds = { x: L.ins.left, y: L.ins.top, w: W - L.ins.left - L.ins.right, h: H - L.ins.top - L.ins.bottom };
-    const placed = placeHotspots(spots.map((p) => ({ id: p.id, rect: p.rect, prio: p.prio })), blockers, bounds, MIN);
+    const placed = placeHotspots(spots.map((p) => ({ id: p.id, rect: p.rect, prio: p.prio, grow: p.grow ?? 8 })), blockers, bounds, MIN);
     spots.forEach((p) => {
       const r = placed[p.id];
       if (!r.inert) Object.assign(p.el.style, { left: `${r.rect.x}px`, top: `${r.rect.y}px`, width: `${r.rect.w}px`, height: `${r.rect.h}px` });

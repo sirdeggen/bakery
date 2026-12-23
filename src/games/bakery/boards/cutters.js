@@ -38,21 +38,27 @@ export function mount(host, ctx) {
   const front = document.createElement('div');
   front.className = 'layer';
   host.append(back, front);
-  const ts = Math.floor(Math.min(112, land ? (AW * 0.44) / d.W : (AW * 0.86) / d.W, land ? (AH * 0.8) / d.H : (AH * 0.42) / d.H));
-  // the sheet and its cutters are one composition: the sheet left of centre, the cutters in the space right of it
-  const sheetX = land ? Math.round(Math.max(34, (AW - ts * d.W - AW * 0.38) / 2)) : Math.round((AW - ts * d.W) / 2);
-  const sheet = land ? { x: sheetX, y: Math.round((AH - 22 - ts * d.H) / 2), w: ts * d.W, h: ts * d.H } : { x: sheetX, y: 40, w: ts * d.W, h: ts * d.H };
-  const trayArea = land ? { x: sheet.x + sheet.w + 48, y: 28, w: AW - (sheet.x + sheet.w + 48) - 28, h: AH - 22 - 56 } : { x: 28, y: sheet.y + sheet.h + 44, w: AW - 56, h: AH - 22 - (sheet.y + sheet.h + 44) - 14 };
-  // the cutters sit in fixed slots of a grid (so nothing jumps when one is taken), as big as the room allows
   const nCut = d.pieces.length;
   const reach = Math.max(...d.pieces.map((id) => Math.max(...sizeOf(oriented(id, 0, false)))));
-  let grid = { cols: 1, rows: nCut, c: 0 };
-  for (let cols = 1; cols <= nCut; cols++) {
-    const rows = Math.ceil(nCut / cols);
-    const c = Math.floor(Math.min(trayArea.w / cols, trayArea.h / rows) / (reach + 0.5));
-    if (c > grid.c) grid = { cols, rows, c };
+  // the sheet and its cutters are one composition: the sheet left of centre, the cutters in the space right of it.
+  // The cutters are as big as the room allows, and the sheet gives up room until a one-cell cutter is a full 60 px
+  const want = ctx.side ? 56 : 60;
+  function compose(ts) {
+    const sheetX = land ? Math.round(Math.max(34, (AW - ts * d.W - AW * 0.38) / 2)) : Math.round((AW - ts * d.W) / 2);
+    const sheet = land ? { x: sheetX, y: Math.round((AH - 22 - ts * d.H) / 2), w: ts * d.W, h: ts * d.H } : { x: sheetX, y: 40, w: ts * d.W, h: ts * d.H };
+    const trayArea = land ? { x: sheet.x + sheet.w + 48, y: 28, w: AW - (sheet.x + sheet.w + 48) - 28, h: AH - 22 - 56 } : { x: 28, y: sheet.y + sheet.h + 44, w: AW - 56, h: AH - 22 - (sheet.y + sheet.h + 44) - 14 };
+    // the cutters sit in fixed slots of a grid (so nothing jumps when one is taken)
+    let grid = { cols: 1, rows: nCut, c: 0 };
+    for (let cols = 1; cols <= nCut; cols++) {
+      const rows = Math.ceil(nCut / cols);
+      const c = Math.floor(Math.min(trayArea.w / cols, trayArea.h / rows) / (reach + 0.5));
+      if (c > grid.c) grid = { cols, rows, c };
+    }
+    return { ts, sheet, trayArea, grid };
   }
-  // a phone on its side has little room: the cutters keep whatever the tray allows, so that none lies over another
+  let comp = compose(Math.floor(Math.min(112, land ? (AW * 0.44) / d.W : (AW * 0.86) / d.W, land ? (AH * 0.8) / d.H : (AH * 0.42) / d.H)));
+  for (let t = comp.ts - 4; t >= 48 && Math.min(comp.grid.c, Math.round(comp.ts * 0.8)) < want; t -= 4) { const c2 = compose(t); if (c2.grid.c > comp.grid.c) comp = c2; }
+  const { ts, sheet, trayArea, grid } = comp;
   const cs = Math.max(ctx.side ? 20 : 30, Math.min(grid.c, Math.round(ts * 0.8)));
   function trayHomes(s) {
     const homes = {};
