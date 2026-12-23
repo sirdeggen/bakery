@@ -260,3 +260,146 @@ export function placeHotspots(list, blockers, bounds, min = 60) {
   });
   return out;
 }
+
+/** The decorating studio: the cake, six tools, six colours, the options bar and the buttons, for every window shape. */
+export function studioRects(L) {
+  const { W, H, ins, mode } = L;
+  const left = ins.left; const right = W - ins.right; const bottom = H - ins.bottom;
+  const out = { ribbon: L.ribbon };
+  const T = 84;
+  if (L.side) {
+    // under the ribbon: the cake with the colours below it, and the tools with their options beside it
+    const rx = right - 6 - 126;
+    const cx = left + 74;
+    const top = L.board.y;
+    const floor = bottom - 6;
+    const colW = rx - 8 - cx;
+    const sz = colW >= 560 ? 64 : 56;
+    const tw = 4 * sz + 12;
+    const cakeW = colW - tw - 8;
+    const cols = clamp(Math.floor((cakeW + 4) / (sz + 4)), 3, 6);
+    const rows = Math.ceil(6 / cols);
+    const swH = rows * (sz + 4) - 4;
+    out.cake = R(cx, top, cakeW, floor - top - swH - 6);
+    const sx0 = cx + (cakeW - (cols * (sz + 4) - 4)) / 2;
+    out.swatches = Array.from({ length: 6 }, (_, i) => R(sx0 + (i % cols) * (sz + 4), floor - swH + Math.floor(i / cols) * (sz + 4), sz, sz));
+    const tx = cx + cakeW + 8;
+    out.tools = Array.from({ length: 6 }, (_, i) => R(tx + (i % 4) * (sz + 4), top + Math.floor(i / 4) * (sz + 4), sz, sz));
+    out.ctx = R(tx, top + 2 * (sz + 4), tw, 2 * sz + 4);
+    out.sz = sz;
+    out.undo = R(left + 6, floor - 126, 60, 60);
+    out.clear = R(left + 6, floor - 60, 60, 60);
+    out.newcake = R(rx, L.voice.y + L.voice.h + 8, 126, 60);
+    out.cakes = R(rx, floor - 60, 126, 60);
+    out.keep = R(rx, floor - 126, 126, 60);
+    out.pick = R(cx, top, colW, floor - top);
+    return out;
+  }
+  if (mode === 'land') {
+    out.cake = R(left + 24, 96, 650, bottom - 96 - 104);
+    const tx = left + 704;
+    // six tools in a 3 x 2 grid with room between them, then the extras, then the colours
+    out.tools = Array.from({ length: 6 }, (_, i) => R(tx + (i % 3) * (T + 14), 98 + Math.floor(i / 3) * (T + 12), T, T));
+    out.ctx = R(tx, 98 + 2 * (T + 12) + 4, 3 * T + 28, 72);
+    out.swatches = Array.from({ length: 6 }, (_, i) => R(tx + 6 + (i % 3) * (T + 14), 98 + 2 * (T + 12) + 88 + Math.floor(i / 3) * 80, 72, 72));
+    out.undo = R(left + 24, bottom - 96, 72, 84);
+    out.clear = R(left + 108, bottom - 96, 72, 84);
+    out.keep = R(left + 196, bottom - 96, 196, 84);
+    out.cakes = R(left + 404, bottom - 96, 190, 84);
+    out.newcake = R(out.cake.x + 6, out.cake.y + 4, 72, 84);
+    out.pick = R(out.tools[0].x - 6, 96, W - (out.tools[0].x - 6) - 12 - ins.right, out.keep.y - 12 - 96);
+  } else if (mode === 'port') {
+    out.cake = R(left + 12, 100, W - 24, H * 0.5);
+    const ty = 100 + H * 0.5 + 6;
+    const tw = Math.min(T, (W - 24 - 5 * 10) / 6);
+    const x0 = left + (W - (6 * tw + 5 * 10)) / 2;
+    out.tools = Array.from({ length: 6 }, (_, i) => R(x0 + i * (tw + 10), ty, tw, tw));
+    out.swatches = Array.from({ length: 6 }, (_, i) => R(x0 + i * (tw + 10) + (tw - 72) / 2, ty + tw + 10, 72, 72));
+    out.ctx = R(left + 12, ty + tw + 92, W - 24, 72);
+    out.undo = R(left + 24, bottom - 96, 72, 84);
+    out.clear = R(left + 108, bottom - 96, 72, 84);
+    out.keep = R(right - 24 - 190 - 12 - 196, bottom - 96, 196, 84);
+    out.cakes = R(right - 24 - 190, bottom - 96, 190, 84);
+    out.newcake = R(out.cake.x + out.cake.w - 80, out.cake.y + out.cake.h - 92, 72, 84);
+    out.pick = R(12 + ins.left, out.tools[0].y - 8, W - 24 - ins.left - ins.right, out.keep.y - 12 - (out.tools[0].y - 8));
+  } else {
+    // phone: small cake, tools and colours in two tight rows, controls along the bottom
+    const top = L.ribbon.y + L.ribbon.h + 8;
+    out.cake = R(left + 6, top, W - 12, H * 0.36);
+    const ty = top + H * 0.36 + 4;
+    const gp = 3;
+    const tw = Math.floor((W - ins.left - ins.right - 12 - 5 * gp) / 6);
+    out.tools = Array.from({ length: 6 }, (_, i) => R(left + 6 + i * (tw + gp), ty, tw, tw));
+    const sw = tw;
+    out.swatches = Array.from({ length: 6 }, (_, i) => R(left + 6 + i * (sw + gp), ty + tw + 8, sw, sw));
+    out.ctx = R(left + 6, ty + tw + sw + 16, W - 12, 64);
+    out.undo = R(left + 8, bottom - 76, 64, 72);
+    out.clear = R(left + 80, bottom - 76, 64, 72);
+    out.keep = R(left + 152, bottom - 80, 112, 76);
+    out.cakes = R(left + 272, bottom - 80, W - 280 - ins.right, 76);
+    out.newcake = R(out.cake.x + out.cake.w - 80, out.cake.y + out.cake.h - 92, 72, 84);
+    out.pick = R(12 + ins.left, out.tools[0].y - 8, W - 24 - ins.left - ins.right, out.keep.y - 12 - (out.tools[0].y - 8));
+  }
+  return out;
+}
+
+/** The case of kept cakes: the shelves, and the New cake and Tidy buttons under them (or in the rail on a phone on its side). */
+export function cakesRects(L, hasCakes) {
+  const { W, H, ins } = L;
+  const land = W >= H;
+  if (L.side) {
+    const rx = W - ins.right - 6 - 126;
+    const cx = ins.left + 74;
+    const floor = H - ins.bottom - 6;
+    return { case: R(cx, L.board.y, rx - 8 - cx, floor - L.board.y), cols: 6, rows: 4, newcake: R(rx, floor - 60, 126, 60), tidy: R(rx, floor - 126, 126, 60) };
+  }
+  const cols = land ? 8 : 4;
+  const rows = 3 * (land ? 1 : 2);
+  const caseR = land ? R(ins.left + 24, 100, W - 48 - ins.left - ins.right, H - 100 - 130 - ins.bottom) : R(ins.left + 12, 190, W - 24, H - 190 - 120 - ins.bottom);
+  const y = H - ins.bottom - 100;
+  const room = W - ins.left - ins.right - 24;
+  if (room >= 640) return { case: caseR, cols, rows, newcake: R(W / 2 - 120 - (hasCakes ? 80 : 0), y, 220, 84), tidy: R(W / 2 + 130, y, 180, 84) };
+  // a narrow window: the two buttons share the row
+  const bw = hasCakes ? (room - 12) / 2 : Math.min(260, room);
+  const x0 = ins.left + (W - ins.left - ins.right - (hasCakes ? room : bw)) / 2;
+  return { case: caseR, cols, rows, newcake: R(x0, y, bw, 84), tidy: R(x0 + bw + 12, y, bw, 84) };
+}
+
+/** The two questions of the case (replace a cake, throw a cake away): the sheet and its answers, local to the sheet. */
+export function askRects(L, caseR, kind) {
+  const { W, H, ins } = L;
+  const replace = kind === 'replace';
+  if (L.side) {
+    const cx = ins.left + 74;
+    const w = W - ins.left - ins.right - 148;
+    const h = replace ? 236 : 150;
+    const y = clamp(caseR.y + caseR.h / 2 - h / 2, ins.top + 6, H - ins.bottom - 6 - h);
+    const bw = (w - 40) / 2;
+    const by = h - 72;
+    return { panel: R(cx, y, w, h), yes: R(16, by, bw, 60), no: R(24 + bw, by, bw, 60), pic: 90 };
+  }
+  const w = Math.min(560, W - 24);
+  const narrow = w < 460;
+  const hBase = replace ? 260 : 180;
+  const h = narrow ? hBase + 96 : hBase;
+  const x = (W - w) / 2;
+  const y = clamp(caseR.y + caseR.h / 2 - h / 2, ins.top + 6, H - ins.bottom - 6 - h);
+  const by = replace ? 168 : 84;
+  if (narrow) return { panel: R(x, y, w, h), yes: R(16, by, w - 32, 84), no: R(16, by + 96, w - 32, 84), pic: 100 };
+  return { panel: R(x, y, w, h), yes: R(16, by, w / 2 - 24, 84), no: R(w / 2 + 8, by, w / 2 - 24, 84), pic: 100 };
+}
+
+/** The recipe book: the book itself and its two page-turners. A phone on its side shows one page, the turners in the rail. */
+export function bookRects(L) {
+  const { W, H, ins } = L;
+  const land = W >= H;
+  if (L.side) {
+    const rx = W - ins.right - 6 - 126;
+    const cx = ins.left + 74;
+    const floor = H - ins.bottom - 6;
+    const book = R(cx, L.board.y, rx - 8 - cx, floor - L.board.y);
+    return { book, prev: R(rx, floor - 60, 60, 60), next: R(rx + 66, floor - 60, 60, 60), spread: false };
+  }
+  const book = land ? R(ins.left + 40, L.board.y + 4, W - 80 - ins.left - ins.right, H - L.board.y - 80 - ins.bottom) : R(ins.left + 20, L.board.y + 4, W - 40 - ins.left - ins.right, H - L.board.y - 80 - ins.bottom);
+  return { book, prev: R(book.x + 18, book.y + book.h - 92, 72, 72), next: R(book.x + book.w - 90, book.y + book.h - 92, 72, 72), spread: land };
+}

@@ -10,6 +10,7 @@ import * as tray from '../rules/tray.js';
 import * as cutters from '../rules/cutters.js';
 import * as coins from '../rules/coins.js';
 import { PICS } from '../boards/steps.js';
+import { bookRects } from '../geometry.js';
 import { CHAPTERS, P, SYS, CAPTIONS } from '../data/story.js';
 import { CAST } from '../../../cast.js';
 import { PAL } from '../art/palette.js';
@@ -115,7 +116,8 @@ export async function open(app, host, params = {}) {
   installDefs();
   const L = app.layout();
   const { W, H } = L;
-  const land = W >= H;
+  const br = bookRects(L);
+  const land = br.spread;
   const scene = await mountScene(host, 'book', W, H, { bakeOpts: { key: 'book' } });
   const ui = document.createElement('div');
   ui.className = 'ui';
@@ -135,11 +137,13 @@ export async function open(app, host, params = {}) {
   let page = 0; // portrait shows one page at a time: 0 left, 1 right
   const book = document.createElement('div');
   book.className = 'book';
-  const bookR = land ? { x: L.ins.left + 40, y: L.board.y + 4, w: W - 80 - L.ins.left - L.ins.right, h: H - L.board.y - 80 - L.ins.bottom } : { x: L.ins.left + 20, y: L.board.y + 4, w: W - 40 - L.ins.left - L.ins.right, h: H - L.board.y - 80 - L.ins.bottom };
+  const bookR = br.book;
   place(book, bookR);
   ui.append(book);
-  const prev = gumdrop({ role: 'berry', shape: 'round', label: 'Back page', icon: 'left', test: 'prev', at: { x: bookR.x + 18, y: bookR.y + bookR.h - 92, w: 72, h: 72 }, onPress: () => turn(-1), repeat: true });
-  const nextB = gumdrop({ role: 'berry', shape: 'round', label: 'Next page', icon: 'right', test: 'nextpage', at: { x: bookR.x + bookR.w - 90, y: bookR.y + bookR.h - 92, w: 72, h: 72 }, onPress: () => turn(1), repeat: true });
+  const prev = gumdrop({ role: 'berry', shape: 'round', label: L.side ? 'Prev' : 'Back page', icon: 'left', test: 'prev', at: br.prev, onPress: () => turn(-1), repeat: true });
+  prev.setAttribute('aria-label', 'Back page');
+  const nextB = gumdrop({ role: 'berry', shape: 'round', label: L.side ? 'Next' : 'Next page', icon: 'right', test: 'nextpage', at: br.next, onPress: () => turn(1), repeat: true });
+  nextB.setAttribute('aria-label', 'Next page');
   ui.append(prev, nextB);
   function turn(dir) {
     app.score.page();
