@@ -103,7 +103,7 @@ export function mount(host, ctx) {
     pos.forEach(([fx, fy]) => geo.items.push({ cx: board.x + board.w * fx, cy: board.y + board.h * fy, R }));
   } else {
     const cols = 3;
-    const rr = Math.min(board.w / (cols * 2.5), board.h / 5.2);
+    const rr = Math.min(board.w / (cols * 2.5), board.h / 5.6);
     d.items.forEach((_, i) => geo.items.push({ cx: board.x + board.w * (0.22 + (i % cols) * 0.28), cy: board.y + board.h * (0.28 + Math.floor(i / cols) * 0.36), R: rr, roll: true }));
   }
   // plate layout

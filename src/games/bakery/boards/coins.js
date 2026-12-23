@@ -38,12 +38,22 @@ export function mount(host, ctx) {
   host.append(back, front);
   const counter = land ? { x: W * 0.3, y: H * 0.12, w: W * 0.4, h: H * 0.66 } : { x: W * 0.06, y: H * 0.06, w: W * 0.88, h: H * 0.42 };
   const purse = land ? { x: W * 0.01, y: H * 0.12, w: W * 0.27, h: H * 0.84 } : { x: W * 0.04, y: H * 0.52, w: W * 0.92, h: H * 0.46 };
+  // the purse: coins in rows of as many as fit its width without touching; if the rows are too many for its height, every coin shrinks a little
+  // the purse's name is lettered above the coins (a smaller gap on a phone on its side)
+  const headOff = ctx.side ? 28 : land ? 70 : 44;
+  const baseMax = Math.max(...coins.map(sizeOfV));
+  // (the second row may hang a little below the purse's drawn edge, as it always has)
+  const plan = (per) => ({ per, k: Math.min(1, purse.w / per / (baseMax - 2), land ? (purse.h * 1.25 - headOff - 10) / (Math.ceil(coins.length / per) * (baseMax + 10)) : (purse.h - headOff - 10) / (Math.ceil(coins.length / per) * (baseMax + 14))) });
+  const best = (land ? [plan(3), plan(2)] : [plan(6), plan(3)]).reduce((a, b) => (b.k > a.k + 0.001 ? b : a));
+  const perRow = best.per;
+  const fitK = best.k;
+  const coinSz = (v) => Math.round(sizeOfV(v) * fitK);
+  const rowStep = Math.round((baseMax + (land ? 10 : 14)) * fitK);
   const homes = coins.map((v, i) => {
-    const sz = sizeOfV(v);
-    const per = land ? 3 : 6;
-    const col = i % per; const row = Math.floor(i / per);
-    const cellW = purse.w / per;
-    return { x: purse.x + cellW * col + (cellW - sz) / 2, y: purse.y + 70 + row * 104 + (land ? 0 : 0), w: sz, h: sz };
+    const sz = coinSz(v);
+    const col = i % perRow; const row = Math.floor(i / perRow);
+    const cellW = purse.w / perRow;
+    return { x: purse.x + cellW * col + (cellW - sz) / 2, y: purse.y + headOff + row * rowStep, w: sz, h: sz };
   });
   const placedPos = (s, k) => {
     const i = s.placed[k];
