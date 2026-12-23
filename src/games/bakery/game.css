@@ -98,9 +98,9 @@
   gap: 4px;
   padding: 0 18px 0 4px;
   border-radius: 30px;
-  background-color: var(--glass);
+  background: linear-gradient(180deg, #34509A 0%, #26397D 55%, #1E2E68 100%);
   border: 2.5px solid var(--glass-edge);
-  box-shadow: 0 6px 10px rgba(8, 16, 40, 0.35);
+  box-shadow: 0 6px 10px rgba(8, 16, 40, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.22);
 }
 .ribbon::after {
   content: '';
@@ -112,13 +112,14 @@
   background: radial-gradient(circle at 50% 3px, #FFFFFF 0 3.5px, #FFF3DC 4px 6px, rgba(226, 196, 140, 0) 6.5px) 0 0 / 16px 11px repeat-x;
   pointer-events: none;
 }
-.rib-speak { flex: none; width: 64px; height: 64px; display: grid; place-items: center; color: var(--gold-light); }
+.rib-speak { flex: none; min-width: 64px; width: 64px; height: 64px; display: grid; place-items: center; color: var(--gold-light); }
 .rib-text {
   flex: 1;
   font-family: Andika, sans-serif;
   font-weight: 700;
   font-size: 26px;
-  line-height: 1.12;
+  line-height: 1.08;
+  padding-bottom: 6px;
   color: var(--snow-white);
   text-shadow: 0 1px 0 rgba(7, 13, 34, 0.5);
   transition: opacity 120ms linear;
@@ -250,7 +251,8 @@
 .win-item .wi-art > svg { display: block; width: 100%; height: 100%; }
 .win-item:focus-visible, .win-house:focus-visible, .win-wait:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
 .win-wait { place-items: start center; }
-.loaf-out { opacity: 0.8; animation: bob 2.4s ease-in-out infinite; }
+.win-wait { position: absolute; }
+.loaf-out { position: absolute; left: 50%; top: 50%; margin-left: -27px; opacity: 0.9; filter: drop-shadow(0 0 6px rgba(255, 224, 160, .9)); animation: bob 2.4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-5px); } }
 .rest-bar > * { position: absolute; }
 
@@ -329,8 +331,9 @@
 [data-mode='phone'] .rib-text { font-size: 17px; line-height: 1.1; }
 [data-mode='phone'] .rib-text[data-len='long'] { font-size: 15px; }
 [data-mode='phone'] .rib-speak { width: 48px; }
-[data-mode='phone'] .rest-bar .gd-ico { display: none; }
-[data-mode='phone'] .rest-bar .gd-lab { font-size: 19px; }
+[data-mode='phone'] .rest-bar .gd { flex-direction: column; gap: 2px; padding: 0 2px; }
+[data-mode='phone'] .rest-bar .gd-ico svg { width: 30px; height: 30px; }
+[data-mode='phone'] .rest-bar .gd-lab { font-size: 16px; }
 [data-mode='phone'] .rest-bar .gd-lab small { display: none; }
 [data-mode='phone'] .gd-main .gd-lab { font-size: 26px; }
 [data-mode='phone'] .gd-lab { font-size: 22px; }
@@ -369,3 +372,8 @@
 @keyframes swipeAcross { 0% { transform: translateX(-22px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(26px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
 .screen canvas.fxtop { z-index: 45; }
+
+/* the rest buttons on a phone: icon over label, each in a third of the width */
+[data-mode='phone'] .rest-bar .gd.gd-main .gd-lab { font-size: 16px; }
+[data-mode='phone'] .rest-bar .gd.gd-main { gap: 0; }
+[data-test='carry'] .gd-lab { font-size: 24px; white-space: normal; text-align: center; line-height: 1.02; }

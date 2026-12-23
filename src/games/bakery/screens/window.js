@@ -3,6 +3,7 @@ import { mountScene } from '../scene.js';
 import { gumdrop, createRibbon, place } from '../ui.js';
 import { Actor } from '../art/actors.js';
 import { itemSvg } from '../art/items.js';
+import { waitingSlots } from '../art/rooms.js';
 import { installDefs } from '../art/svgkit.js';
 import { chapterComplete, nextChapter, setStory } from '../flow.js';
 import { CAPTIONS, CHAPTERS, STORY, SYS } from '../data/story.js';
@@ -162,6 +163,16 @@ export async function open(app, host, params = {}) {
       default: break;
     }
   });
+  // the shelves are laid with doily plates from the start, waiting for what she makes (no counters, no outlines of things to win)
+  [[0, 0.03], [0, 0.23], [0, 0.43], [1, 0.03], [1, 0.23], [1, 0.43]].forEach(([sh, fx]) => {
+    if (items.some((it) => it.shelf === sh && Math.abs(it.fx - fx) < 0.01)) return;
+    const d = document.createElement('div');
+    d.className = 'win-item on-shelf win-doily';
+    d.setAttribute('aria-hidden', 'true');
+    Object.assign(d.style, { left: `${win.x + win.w * fx + 4}px`, top: `${a.shelves[sh] - ih + 2}px`, width: `${iw}px`, height: `${ih}px`, pointerEvents: 'none' });
+    d.innerHTML = `<span class="wi-art" style="width:${iw}px;height:${ih}px"></span>`;
+    layer.prepend(d);
+  });
   // kept cakes get their own little drawing
   layer.querySelectorAll('[data-test="item-cake"]').forEach((b, i) => { const cake = items.filter((x) => x.k === 'cake')[i]?.cake; if (cake) b.setAttribute('aria-label', 'A cake you decorated'); });
 
@@ -200,20 +211,27 @@ export async function open(app, host, params = {}) {
     layer.append(b);
   }
 
-  // waiting neighbours stand at the left edge with a little loaf outline over their heads
+  // Audrey stands beside her window in the snow, glad of what she made
+  const au = a.audrey;
+  const audrey = new Actor({ kind: 'person', id: 'audrey', h: au.h, pose: 'glad', label: 'Audrey' });
+  scene.cast.add('audrey', audrey, au.x, au.y);
+  // waiting neighbours: each has a slot of its own (front row, then back row) with the loaf they wait for in their hands
   const waiting = waitingNeighbours(save);
-  const waitActors = [];
-  waiting.slice(-2).forEach((w, k) => {
-    const act = new Actor({ kind: 'person', id: w.who, h: a.waiting.h * (k ? 0.9 : 1), pose: 'waiting', label: `${CAST[w.who].name} is waiting` });
-    scene.cast.add(`wait-${w.who}`, act, a.waiting.x + k * W * 0.075, a.waiting.y);
-    waitActors.push(act);
+  // the oldest wait first: three stand at the window (four on a phone, where they stand in a row)
+  const shown = waiting.slice(0, W < 600 ? 4 : 3);
+  const slots = waitingSlots(W, H, L.ins, land, shown.length);
+  // the back row is added first so the front row stands in front of it
+  shown.map((w, k) => [w, k]).sort((p, q) => Number(slots[q[1]].back) - Number(slots[p[1]].back)).forEach(([w, k]) => {
+    const sl = slots[k];
+    const act = new Actor({ kind: 'person', id: w.who, h: sl.h, pose: 'waiting', label: `${CAST[w.who].name} is waiting` });
+    scene.cast.add(`wait-${w.who}`, act, sl.x, sl.y);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'win-wait';
     b.dataset.test = `wait-${w.who}`;
     b.setAttribute('aria-label', `${CAST[w.who].name} is waiting for a loaf. Tap to bake one more.`);
-    const hh = a.waiting.h * (k ? 0.9 : 1) * 1.18;
-    Object.assign(b.style, { left: `${a.waiting.x + k * W * 0.075 - 50}px`, top: `${a.waiting.y - hh}px`, width: '100px', height: `${hh}px` });
+    const hh = sl.h * 1.18;
+    Object.assign(b.style, { left: `${sl.x - 40}px`, top: `${sl.y - hh}px`, width: '80px', height: `${hh}px`, zIndex: String(10 + k) });
     b.innerHTML = `<span class="loaf-out">${itemSvg('loaf').replace(/width="\d+" height="\d+"/, 'width="54" height="38"')}</span>`;
     bindPress(b, () => playMend(w));
     layer.append(b);
@@ -281,14 +299,16 @@ export async function open(app, host, params = {}) {
   }
   // the carry button: Tristan's window is still dark and the story has reached its end
   if (!plain && save.story.ending === 'table' && !lit.includes('tristan') && (save.story.at === 'done' || save.story.at === 'rest' && ch >= 5)) {
-    const carry = gumdrop({ role: 'gold', shape: 'pill', size: 'main', label: STORY[5].carryLabel, icon: 'loaf', test: 'carry', at: { x: W - L.ins.right - 24 - 380, y: land ? win.y - 100 : win.y - 96, w: 380, h: 84 }, onPress: () => {
+    // the carry button sits in the empty half of the top shelf, clear of the lane and its houses
+    const cw = Math.min(300, win.w * 0.36);
+    const carry = gumdrop({ role: 'gold', shape: 'pill', size: 'main', label: STORY[5].carryLabel, icon: '', test: 'carry', at: { x: win.x + win.w - cw - 12, y: a.shelves[0] - 100, w: cw, h: 92 }, onPress: () => {
       carry.remove();
       const lines = [...STORY[5].go, ...STORY[5].goLate, ...STORY[5].end];
       app.save.served[5] = ['tristan'];
       setStory(app, { ending: 'whole' });
       sequence(lines, () => app.go(params.plain ? 'window' : 'rest', { ...params, fresh: false }, { fade: false, from: app.cameFrom }));
     } });
-    if (W < 520) carry.style.width = `${W - 24}px`;
+    carry.classList.add('gd-wrap');
     ui.append(carry);
   }
   // opening lines (a turn of the iPad reopens this screen: the chapter is counted once, and the line only shows)

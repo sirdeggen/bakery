@@ -65,7 +65,7 @@ export function mount(host, ctx) {
   const cols = land ? 3 : 2;
   const rows = land ? 2 : 3;
   const colX = land ? [0.245, 0.51, 0.775] : phone ? [0.3, 0.74] : [0.3, 0.72];
-  const Hu = H - bh - 44;
+  const Hu = H - bh - 68;
   const gap = Math.max(8, Math.min(22, (Hu - rows * U) / (rows + 1) / 2));
   const mt = Math.max(6, (Hu - rows * U - (rows - 1) * gap) / 2);
   const spot = {};
@@ -77,8 +77,8 @@ export function mount(host, ctx) {
     spot[sl.id] = { x: cx + (thW + 8) / 2, y: mt + row * (U + gap) + bh + 4, tx: cx - unitW / 2, sl, col, row };
   });
   const hit = (id) => ({ x: spot[id].x - wd / 2 - 8, y: spot[id].y - bh - 14, w: wd + 16, h: bh + 56 * k });
-  const trayRect = { x: 6, y: H - bh - 36, w: W - 12, h: bh + 32 };
-  const trayHome = (i) => ({ x: W / 2 - (4 * step) / 2 + i * step + (step - bw) / 2, y: H - bh - 22, w: bw, h: bh });
+  const trayRect = { x: 6, y: H - bh - 62, w: W - 12, h: bh + 56 };
+  const trayHome = (i) => ({ x: W / 2 - (4 * step) / 2 + i * step + (step - bw) / 2, y: H - bh - 38, w: bw, h: bh });
   const dockHome = (id, w = bw, h = bh) => ({ x: spot[id].x - w / 2, y: spot[id].y - h + 4, w, h });
   // the drawn wall: warm rose wallpaper lit by the stove, a picture rail, a frosty window and a cool larder door behind their shelves
   wall.innerHTML = '';
@@ -152,7 +152,7 @@ export function mount(host, ctx) {
   const slabEl = document.createElement('div');
   slabEl.className = 'layer';
   slabEl.style.pointerEvents = 'none';
-  slabEl.innerHTML = svg(W, H, slab(trayRect.x + 4, trayRect.y + 2, trayRect.w - 8, trayRect.h - 16, { r: 26, seed: 7, light: 0.5 }));
+  slabEl.innerHTML = svg(W, H, slab(trayRect.x + 4, trayRect.y + 2, trayRect.w - 8, trayRect.h - 18, { r: 26, seed: 7, light: 0.5 }));
   back.prepend(slabEl);
   const trayEl = document.createElement('div');
   trayEl.className = 'tgt';

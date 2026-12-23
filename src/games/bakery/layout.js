@@ -36,7 +36,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.sound = R(L.voice.x - 10 - 72, y0 + 2, 72, 72);
     L.biscuit = R(L.sound.x - 10 - 80, y0, 80, 80);
     if (bust) L.bust = R(L.biscuit.x - 6 - 80, y0, 80, 80);
-    L.ribbon = R(left + 176, y0, (L.bust || L.biscuit).x - 8 - (left + 176), 76);
+    L.ribbon = R(left + 176, y0, (L.bust || L.biscuit).x - 8 - (left + 176), 86);
     const rowY = bottom - 96;
     L.bottom = R(left + 24, rowY, right - left - 48, 84);
     L.undo = R(left + 24, rowY + 6, 72, 72);
@@ -45,7 +45,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.next = R(L.hint.x - 34 - 160, rowY, 160, 84);
     L.another = R(L.next.x - 12 - 150, rowY + 6, 150, 72);
     L.strip = R(left + 196, rowY + 10, 5 * 64 + 4 * 8, 64);
-    L.board = R(left + 24, y0 + 90, right - left - 48, rowY - 12 - (y0 + 90));
+    L.board = R(left + 24, y0 + 100, right - left - 48, rowY - 12 - (y0 + 100));
   } else if (mode === 'port') {
     const y0 = top + 10;
     L.home = R(left + 24, y0 + 2, 72, 72);
@@ -56,7 +56,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     const y1 = y0 + 84;
     L.biscuit = R(right - 24 - 100, y1, 100, 96);
     if (bust) L.bust = R(L.biscuit.x - 8 - 92, y1 + 2, 92, 92);
-    L.ribbon = R(left + 24, y1, (L.bust || L.biscuit).x - 12 - (left + 24), 92);
+    L.ribbon = R(left + 24, y1, (L.bust || L.biscuit).x - 12 - (left + 24), 98);
     const rowY = bottom - 96;
     L.bottom = R(left + 24, rowY, right - left - 48, 84);
     L.undo = R(left + 24, rowY + 6, 72, 72);
@@ -64,7 +64,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.hint = R(right - 24 - 84, rowY, 84, 84);
     L.next = R(L.hint.x - 34 - 160, rowY, 160, 84);
     L.another = R(L.next.x - 12 - 150, rowY + 6, 150, 72);
-    L.board = R(left + 24, y1 + 102, right - left - 48, rowY - 12 - (y1 + 102));
+    L.board = R(left + 24, y1 + 108, right - left - 48, rowY - 12 - (y1 + 108));
   } else {
     // phone: four 64 px buttons on top, the ribbon, the board, a bottom row of four
     const y0 = top + 8;
@@ -75,7 +75,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.sound = R(L.voice.x - gap - 64, y0, 64, 64);
     L.strip = null;
     L.biscuit = null;
-    L.ribbon = R(left + 8, y0 + 72, right - left - 16, 68);
+    L.ribbon = R(left + 8, y0 + 72, right - left - 16, 78);
     const rowY = bottom - 76;
     L.bottom = R(left + 8, rowY, right - left - 16, 72);
     L.undo = R(left + 8, rowY + 4, 64, 64);
@@ -83,7 +83,7 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.hint = R(right - 8 - 72, rowY, 72, 72);
     L.next = R(L.hint.x - 8 - 120, rowY + 4, 120, 64);
     L.another = R(left + 8, rowY - 72, 150, 64);
-    L.board = R(left + 8, y0 + 148, right - left - 16, rowY - 8 - (y0 + 148));
+    L.board = R(left + 8, y0 + 158, right - left - 16, rowY - 8 - (y0 + 158));
   }
   L.dock = dock ? R(L.board.x, L.board.y + L.board.h - 80, L.board.w, 80) : null;
   L.area = dock ? R(L.board.x, L.board.y, L.board.w, L.board.h - 84) : L.board;

@@ -725,18 +725,55 @@ export function windowGeometry(W, H, ins = {}) {
   const land = W >= H;
   const top = ins.top || 0;
   const bottom = ins.bottom || 0;
+  // the window leaves a strip each side: the waiting neighbours on the left, Audrey and the lamp on the right
   if (land) {
-    const w = W * 0.7;
-    const x = (W - w) / 2;
+    const w = W * 0.56;
+    const x = W * 0.2;
     const y = H * 0.4;
     const h = H - bottom - 118 - y;
     return { x, y, w, h, wallTop: H * 0.34 };
   }
-  const x = W * 0.06;
-  const w = W * 0.88;
+  if (W < 600) {
+    const x = W * 0.05;
+    const w = W * 0.9;
+    const y = H * 0.36;
+    const h = H * 0.34;
+    return { x, y, w, h, wallTop: H * 0.31 };
+  }
+  const x = W * 0.22;
+  const w = W * 0.56;
   const y = H * 0.38;
   const h = H * 0.4;
   return { x, y, w, h, wallTop: H * 0.32 };
+}
+/**
+ * Where the waiting neighbours stand: up to two in a front row and up to two behind them in the gaps, each with a slot
+ * of its own inside the safe area. Faces stay clear because the back row stands between the front figures.
+ */
+export function waitingSlots(W, H, ins, land, n = 4) {
+  const phone = W < 600;
+  const feet = H - (ins.bottom || 0) - 112;
+  const hF = H * (phone ? 0.15 : land ? 0.25 : 0.16) * (n <= 2 ? 1 : 0.9);
+  const wf = hF * 0.56;
+  let x0; let x1;
+  if (phone) { x1 = W - 12; x0 = W * 0.42; } else { x0 = (ins.left || 0) + 14; x1 = windowGeometry(W, H, ins).x - 22; }
+  const out = [];
+  if (n <= 2 || phone) {
+    const step = n > 1 ? Math.min(wf * 1.08, (x1 - x0 - wf) / (n - 1)) : 0;
+    for (let i = 0; i < n; i++) out.push({ x: phone ? x1 - wf / 2 - i * step : x0 + wf / 2 + i * step, y: feet, h: hF, back: false });
+    return out;
+  }
+  // three at most: two in front and one behind them in the gap
+  const fx0 = x0 + wf / 2; const fx1 = x1 - wf / 2;
+  const slots = [{ x: fx0, back: false }, { x: fx1, back: false }, { x: (fx0 + fx1) / 2, back: true }];
+  for (let i = 0; i < Math.min(n, 3); i++) out.push({ x: slots[i].x, y: slots[i].back ? feet - hF * 0.12 : feet, h: slots[i].back ? hF * 0.9 : hF, back: slots[i].back });
+  return out;
+}
+export function audreySlot(W, H, ins, land) {
+  const phone = W < 600;
+  const feet = H - (ins.bottom || 0) - 110;
+  if (phone) return { x: W * 0.2, y: feet + 6, h: H * 0.17 };
+  return { x: W * (land ? 0.915 : 0.895), y: feet, h: H * (land ? 0.27 : 0.2) };
 }
 export function drawWindow(g, W, H, o = {}) {
   const land = W >= H;
@@ -797,12 +834,14 @@ export function drawWindow(g, W, H, o = {}) {
   spots.slice().sort((p, q) => q[1] - p[1]).forEach(([name, t, side, w, h]) => {
     const lw = (land ? 190 : 170) * (1 - t * 0.9) * u;
     const s2 = 1 - t * 0.55;
-    const hw = w * u * s2;
-    const hh = h * u * s2;
+    const hw = w * u * s2 * 1.22;
+    const hh = h * u * s2 * 1.22;
     const hx = side < 0 ? laneX(t) - lw / 2 - hw - 14 * u : laneX(t) + lw / 2 + 14 * u;
     const base = laneY(t) + 4;
     const isLit = lit.has(name);
-    laneHouse(g, rnd, hx, base, hw, hh, { lit: isLit, windows: hw > 60 ? 2 : 1, spill: 0.4, chimneyAt: side < 0 ? 0.2 : 0.7 });
+    // a lit house pools warm light on the snow in front of it
+    if (isLit) { glow(g, hx + hw / 2, base + 6, hw * 1.25, '255,176,86', 0.62); glow(g, hx + hw / 2, base - hh * 0.4, hw * 0.8, '255,200,120', 0.35); }
+    laneHouse(g, rnd, hx, base, hw, hh, { lit: isLit, windows: hw > 60 ? 2 : 1, spill: isLit ? 0.9 : 0.25, chimneyAt: side < 0 ? 0.2 : 0.7 });
     houses.push({ name, x: hx, y: base - hh, w: hw, h: hh, base, lit: isLit });
   });
   const lane = { houses };
@@ -864,7 +903,7 @@ export function drawWindow(g, W, H, o = {}) {
   const sill = rectPath(win.x - fr - 14, win.y + win.h + fr, win.w + (fr + 14) * 2, 18, 8);
   candy(g, sill, { light: PAL.snow[0], base: PAL.snow[1], dark: PAL.snow[2], rim: 'rgba(255,255,255,0)', bx: win.x + win.w / 2, by: win.y + win.h, br: win.w * 0.6, gloss: 0.7 });
   // lamp post with the hook, right edge
-  const lpx = land ? W * 0.94 : W * 0.965;
+  const lpx = land ? W * 0.835 : W < 600 ? W * 0.975 : W * 0.815;
   lampPost(g, lpx, H - (o.ins?.bottom || 0) - 130, H * 0.5, { hook: true, glowR: 0.4 });
   // foreground snow
   const fy = H - (o.ins?.bottom || 0) - 128;
@@ -883,7 +922,7 @@ export function drawWindow(g, W, H, o = {}) {
   g.stroke();
   grain(g, W, H, 0.05);
   return {
-    anchors: { win, shelves, houses: lane.houses, lamp: { x: lpx, y: H - (o.ins?.bottom || 0) - 130 - H * 0.5 * 0.72 }, moon: mp, tristan: { x: hx + W * 0.02, y: horizon - 44, w: tw, h: 34 }, waiting: { x: W * (land ? 0.075 : 0.08), y: H - (o.ins?.bottom || 0) - 112, h: H * (land ? 0.34 : 0.26) }, cushion: { x: win.x + win.w * 0.86, y: shelves[2] - 4 } },
+    anchors: { win, shelves, houses: lane.houses, lamp: { x: lpx, y: H - (o.ins?.bottom || 0) - 130 - H * 0.5 * 0.72 }, moon: mp, tristan: { x: hx + W * 0.02, y: horizon - 44, w: tw, h: 34 }, audrey: audreySlot(W, H, o.ins || {}, land), cushion: { x: win.x + win.w * 0.86, y: shelves[2] - 4 } },
     fx: { flakes: 110, glows: [{ x: win.x + win.w / 2, y: win.y + win.h / 2, r: win.w * 0.55 }], twinkle: [] },
   };
 }
