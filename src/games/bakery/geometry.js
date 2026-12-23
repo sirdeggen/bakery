@@ -43,8 +43,9 @@ export function titleRects(L, hasSave) {
     r.decorate = R(left + 34, b, 196, 72);
     r.window = R(left + 34 + 208, b, 206, 72);
     r.book = R(left + 34 + 426, b, 224, 72);
-    r.grown = R(right - 12 - 72, bottom - 12 - 72, 72, 72);
+    r.grown = R(right - 12 - 172, bottom - 12 - 64, 172, 64);
     r.shape = 'pill';
+    r.grownPill = true;
   } else if (mode === 'port' && W >= 700) {
     const cx = W / 2;
     r.main = R(cx - 150, H * 0.735, 300, 84);
@@ -56,15 +57,17 @@ export function titleRects(L, hasSave) {
     r.window = R(x, y, wd[1], 72); x += wd[1] + 12;
     r.book = R(x, y, wd[2], 72);
     r.newgame = R(left + 24, bottom - 12 - 64, 176, 64);
-    r.grown = R(right - 24 - 64, L.sound.y + 72 + 12, 64, 64);
+    r.grown = R(right - 24 - 172, L.sound.y + 72 + 12, 172, 64);
     r.shape = 'pill';
+    r.grownPill = true;
   } else {
     // narrow and upright: the main button, then three round ones in a row, so the shop front stays in view above them
     const cx = W / 2;
     const bw = Math.min(300, W - 40);
     const y3 = bottom - 72;
     r.newgame = R(left + 8, y3, 150, 64);
-    r.grown = R(right - 8 - 64, y3, 64, 64);
+    r.grown = R(right - 8 - 172, y3, 172, 64);
+    r.grownPill = true;
     const y2 = y3 - 8 - 84;
     const gapX = (right - left - 3 * 84) / 4;
     r.decorate = R(left + gapX, y2, 84, 84);
