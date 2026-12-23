@@ -125,8 +125,9 @@ export async function open(app, host, params = {}) {
   ui.append(ribbon.el);
   app.ribbon = ribbon;
   app.bed.play('book');
-  const cat = new Actor({ kind: 'cat', id: 'biscuit', h: 90, pose: 'idle' });
-  scene.cast.add('biscuit', cat, W - L.ins.right - 60, H - L.ins.bottom - 6);
+  const cat = new Actor({ kind: 'cat', id: 'biscuit', h: 74, pose: 'idle' });
+  // Biscuit sits on the margin below the book's lower edge, wholly in view
+  scene.cast.add('biscuit', cat, W - L.ins.right - 70, H - L.ins.bottom - 4);
   const save = app.save;
   const reached = [1, 2, 3, 4, 5].filter((c) => c <= save.story.ch && save.story.started || PUZZLE_LIST.some((p) => p.ch === c && save.solved[p.id]));
   const spreads = [{ kind: 'contents' }, ...reached.map((ch) => ({ kind: 'chapter', ch }))];
@@ -134,7 +135,7 @@ export async function open(app, host, params = {}) {
   let page = 0; // portrait shows one page at a time: 0 left, 1 right
   const book = document.createElement('div');
   book.className = 'book';
-  const bookR = land ? { x: L.ins.left + 40, y: L.board.y + 4, w: W - 80 - L.ins.left - L.ins.right, h: H - L.board.y - 40 - L.ins.bottom } : { x: L.ins.left + 20, y: L.board.y + 4, w: W - 40 - L.ins.left - L.ins.right, h: H - L.board.y - 40 - L.ins.bottom };
+  const bookR = land ? { x: L.ins.left + 40, y: L.board.y + 4, w: W - 80 - L.ins.left - L.ins.right, h: H - L.board.y - 80 - L.ins.bottom } : { x: L.ins.left + 20, y: L.board.y + 4, w: W - 40 - L.ins.left - L.ins.right, h: H - L.board.y - 80 - L.ins.bottom };
   place(book, bookR);
   ui.append(book);
   const prev = gumdrop({ role: 'berry', shape: 'round', label: 'Back page', icon: 'left', test: 'prev', at: { x: bookR.x + 18, y: bookR.y + bookR.h - 92, w: 72, h: 72 }, onPress: () => turn(-1), repeat: true });
