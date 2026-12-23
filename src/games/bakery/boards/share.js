@@ -1,6 +1,6 @@
 // Knife and plates (3.1, 3.3, 3.4, 3.5): cut loaves, pies, rolls and a layered cake, and share the pieces
 // onto plates that sit on little balances.
-import { installDefs, fill, lin, shadow, hi, svg } from '../art/svgkit.js';
+import { installDefs, fill, lin, shadow, hi, svg, slab } from '../art/svgkit.js';
 import { PAL } from '../art/palette.js';
 import { createDnd, within, center, asPiece } from './dnd.js';
 import { gumdrop } from '../ui.js';
@@ -86,13 +86,13 @@ export function mount(host, ctx) {
   const nItems = d.items.length;
   const nPlates = d.plates.length;
   // regions
-  const board = land ? { x: 6, y: 6, w: W * 0.56, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * (tiny ? 0.38 : 0.48) };
-  const plateReg = land ? { x: W * 0.58, y: 6, w: W * 0.41, h: H - 12 } : { x: 6, y: H * (tiny ? 0.4 : 0.5), w: W - 12, h: H * (tiny ? 0.6 : 0.5) - 6 };
+  const board = land ? { x: 6, y: 6, w: W * 0.5, h: H - 12 } : { x: 6, y: 6, w: W - 12, h: H * (tiny ? 0.38 : 0.48) };
+  const plateReg = land ? { x: W * 0.52, y: 6, w: W * 0.47, h: H - 12 } : { x: 6, y: H * (tiny ? 0.4 : 0.5), w: W - 12, h: H * (tiny ? 0.6 : 0.5) - 6 };
   const geo = { items: [], plates: [] };
   const round = d.items.map((k) => ROUND.has(k));
   // item layout
   if (nItems === 1) {
-    const R = Math.min(board.w * 0.4, board.h * (land ? 0.4 : 0.3));
+    const R = Math.min(board.w * 0.4, board.h * (land ? 0.4 : 0.37));
     geo.items.push({ cx: board.x + board.w / 2, cy: board.y + board.h * 0.5, R });
   } else if (nItems === 3) {
     const R = Math.min(board.w / (land ? 5.2 : 6.2), board.h * (land ? 0.27 : 0.3));
@@ -108,18 +108,24 @@ export function mount(host, ctx) {
   const rowsN = Math.ceil(nPlates / cols);
   const cw = plateReg.w / cols;
   const ch = plateReg.h / rowsN;
-  // on a phone the balance dial and the name under it are dropped: the pan itself tips, the face above says whose it is
-  const faceS = tiny ? Math.min(40, cw * 0.4, ch * 0.24) : Math.min(46, cw * 0.3);
-  const pr = tiny ? Math.max(26, Math.min(cw * 0.4, (ch - faceS - 56) / 1.6, 72)) : Math.max(34, Math.min(cw * 0.4, (ch - 184) / 1.6, 72));
+  // each plate is one unit: the friend's face on top, the plate on its balance, the name under it (the pan itself tips)
+  const faceS = Math.min(46, cw * 0.4, ch * 0.22);
+  const pr = Math.max(24, Math.min(cw * 0.42, (ch - faceS - 76) / 1.6, 76));
   d.plates.forEach((_, k) => {
     const c = k % cols; const r = Math.floor(k / cols);
-    const top = plateReg.y + ch * r + 6;
-    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + (tiny ? 12 : 34) + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
+    const top = plateReg.y + ch * r + 8;
+    geo.plates.push({ cx: plateReg.x + cw * (c + 0.5), cy: top + faceS + 12 + pr * 0.95, R: pr, face: { x: plateReg.x + cw * (c + 0.5) - faceS / 2, y: top, s: faceS }, cell: { x: plateReg.x + cw * c, y: plateReg.y + ch * r, w: cw, h: ch } });
   });
   const knife = { x: land ? board.x + 10 : board.x + 10, y: board.y + board.h - 62, w: 170, h: 62 };
   let sideways = false;
   const tgt = target(d);
-  const pieceScale = (p) => (p.kind === 'roll' ? 1 : Math.min(0.46, (pr * 1.5) / geo.items[p.item].R));
+  // a piece on a plate is drawn small enough to sit inside it: a half is as wide as the item, an eighth a narrow sliver
+  const pieceScale = (p) => {
+    if (p.kind === 'roll') return 1;
+    const n = cellsOf(p.mask).length;
+    const reach = n >= 4 ? 0.95 : n >= 2 ? 1.3 : 1.7;
+    return Math.min(0.5, (pr * reach) / geo.items[p.item].R);
+  };
   const faces = {};
 
   const itemOf = (p) => geo.items[p.item];
@@ -162,12 +168,14 @@ export function mount(host, ctx) {
   function drawBack(s) {
     back.innerHTML = '';
     const sums_ = sums(d, s);
-    // the chopping board
-    let b = `<rect x="${board.x}" y="${board.y}" width="${board.w}" height="${board.h}" rx="30" fill="#2A1710"/>`;
-    b += `<rect x="${board.x + 8}" y="${board.y + 8}" width="${board.w - 16}" height="${board.h - 16}" rx="24" fill="${lin('cocoa')}"/>`;
-    for (let i = 1; i < 14; i++) b += `<path d="M${board.x + 16} ${board.y + i * (board.h / 14)} q${board.w * 0.25} 5 ${board.w * 0.5} 0 t${board.w * 0.46} 0" stroke="#22100A" stroke-opacity=".22" fill="none" stroke-width="2"/>`;
-    // the plates region
-    b += `<rect x="${plateReg.x}" y="${plateReg.y}" width="${plateReg.w}" height="${plateReg.h}" rx="30" fill="#33193A" fill-opacity=".96" stroke="#FFD0E2" stroke-opacity=".38" stroke-width="3"/>`;
+    // the chopping board: honey maple with a rim light, and the friends' plates on a marble slab
+    let b = `<defs><linearGradient id="shb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2AE72"/><stop offset=".55" stop-color="#C58A52"/><stop offset="1" stop-color="#9A6234"/></linearGradient></defs>`;
+    b += shadow(board.x + board.w / 2, board.y + board.h + 4, board.w * 0.5, 16);
+    b += `<rect x="${board.x}" y="${board.y + 8}" width="${board.w}" height="${board.h - 8}" rx="30" fill="#6B3C1C"/>`;
+    b += `<rect x="${board.x}" y="${board.y}" width="${board.w}" height="${board.h - 8}" rx="30" fill="url(#shb)"/>`;
+    for (let i = 1; i < 14; i++) b += `<path d="M${board.x + 16} ${board.y + i * (board.h / 14)} q${board.w * 0.25} 5 ${board.w * 0.5} 0 t${board.w * 0.46} 0" stroke="#7A4A22" stroke-opacity=".22" fill="none" stroke-width="2"/>`;
+    b += `<rect x="${board.x + 20}" y="${board.y + 5}" width="${board.w - 40}" height="7" rx="3.5" fill="#fff" fill-opacity=".45"/><rect x="${board.x + 2}" y="${board.y + 2}" width="${board.w - 4}" height="${board.h - 12}" rx="28" fill="none" stroke="#FFE9C8" stroke-opacity=".6" stroke-width="2.5"/>`;
+    b += slab(plateReg.x, plateReg.y, plateReg.w, plateReg.h - 10, { r: 30, seed: 11, light: 0.4 });
     // creases and rim dots on round items that are still whole enough to cut
     geo.items.forEach((it, i) => {
       if (!round[i]) return;
@@ -183,18 +191,14 @@ export function mount(host, ctx) {
       const R = pl.R;
       const ang = Math.max(-60, Math.min(60, diff * 12));
       let g = '';
-      // dial: a half-moon with a gold sweet spot
-      const dcx = pl.cx; const dcy = pl.cy + R * 0.62 + 22 + 40;
-      if (!tiny) g += `<path d="M${dcx - 34} ${dcy} A34 34 0 0 1 ${dcx + 34} ${dcy} Z" fill="#14244F" stroke="#E8F3FF" stroke-width="2.5"/>`;
-      if (!tiny) g += `<path d="M${dcx - 8} ${dcy - 32} A34 34 0 0 1 ${dcx + 8} ${dcy - 32}" fill="none" stroke="${PAL.gold[1]}" stroke-width="7" stroke-linecap="round" transform="translate(0 0)"/>`;
-      if (!tiny) g += `<line x1="${dcx}" y1="${dcy}" x2="${dcx + Math.sin(ang * DEG) * 30}" y2="${dcy - Math.cos(ang * DEG) * 30}" stroke="${level ? PAL.gold[0] : '#E8F3FF'}" stroke-width="4" stroke-linecap="round"/><circle cx="${dcx}" cy="${dcy}" r="5" fill="${PAL.gold[1]}"/>`;
+      const dcy = pl.cy + R * 0.62 + 8;
       // pan on its stalk
       g += `<rect x="${pl.cx - 5}" y="${pl.cy + R * 0.62 + dy}" width="10" height="${22 + 8 - dy}" fill="${PAL.gold[2]}"/>`;
       g += `<ellipse cx="${pl.cx}" cy="${pl.cy + R * 0.62 + dy}" rx="${R * 1.1}" ry="${R * 0.3}" fill="${fill('gold')}"/>`;
       // the plate
       g += `<ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R}" ry="${R * 0.78}" fill="${PAL.mint[1]}"/><ellipse cx="${pl.cx}" cy="${pl.cy + dy - 2}" rx="${R * 0.88}" ry="${R * 0.66}" fill="#E8F3FF"/><ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R * 0.62}" ry="${R * 0.44}" fill="#fff" fill-opacity=".6"/>`;
       if (level) g += `<ellipse cx="${pl.cx}" cy="${pl.cy + dy}" rx="${R * 1.12}" ry="${R * 0.88}" fill="none" stroke="${PAL.gold[1]}" stroke-width="5"/>`;
-      if (!tiny) g += `<text x="${pl.cx}" y="${dcy + 24}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="#E8F3FF">${CAST[d.plates[k]].name}</text>`;
+      g += `<text x="${pl.cx}" y="${pl.cy + R * 0.62 + 52}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${tiny ? 15 : 18}" fill="#5A1F3F" stroke="#fff" stroke-opacity=".8" stroke-width="3" paint-order="stroke">${CAST[d.plates[k]].name}</text>`;
       const el = document.createElement('div');
       el.className = 'tgt plate';
       el.dataset.test = `plate-${k}`;
