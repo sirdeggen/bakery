@@ -84,11 +84,14 @@ test('the studio, the case, its questions and the book are whole, big and apart'
     whole(L, s.cake, 'studio cake'); whole(L, s.ribbon, 'studio ribbon');
     [['cake', s.cake], ...list].forEach(([n, q]) => { if (n !== 'cake') assert.ok(!overlaps(q, s.cake) || n === 'newcake', `${W}x${H}: ${n} lies over the cake`); });
     list.forEach(([n, q]) => assert.ok(!overlaps(q, s.ribbon), `${W}x${H}: ${n} lies over the studio ribbon`));
+    assert.ok(!overlaps(s.cake, s.ribbon), `${W}x${H}: the cake lies over the studio ribbon`);
+    if (s.pick) { whole(L, s.pick, 'studio sheet'); assert.ok(L.mode !== 'land' || s.pick.w <= 600, `${W}x${H}: the chooser sheet is not wider than 600 px`); assert.ok(!overlaps(s.pick, s.ribbon), `${W}x${H}: the chooser lies over the ribbon`); }
     const k = cakesRects(L, true);
     const kl = [...chrome(L), ['back', L.back], ['newcake', k.newcake], ['tidy', k.tidy]];
     kl.forEach(([n, q]) => { whole(L, q, `case ${n}`); big(L, q, `case ${n}`); });
     apart(L, kl, 'case');
     whole(L, k.case, 'case');
+    assert.ok(!overlaps(k.case, L.ribbon), `${W}x${H}: the case lies over the ribbon`);
     [['newcake', k.newcake], ['tidy', k.tidy]].forEach(([n, q]) => assert.ok(!overlaps(q, k.case), `${W}x${H}: ${n} lies over the case`));
     for (const kind of ['replace', 'away']) {
       const a = askRects(L, k.case, kind);

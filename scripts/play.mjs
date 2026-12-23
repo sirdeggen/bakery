@@ -27,7 +27,16 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
     const hit = top?.closest?.('[data-test]')?.dataset.test;
     return hit === n ? '' : `${n} (under ${top ? `${top.tagName.toLowerCase()}.${String(top.className?.baseVal ?? top.className)}` : 'nothing'})`;
   }).filter(Boolean), names);
-  const chromeFree = async (where) => { const bad = await covered(['home', 'sound', 'voice', 'back', 'next', 'hint']); assert(!bad.length, `${where}: covered controls: ${bad.join(', ')}`); };
+  const CHROME = ['home', 'sound', 'voice', 'back', 'next', 'hint', 'undo', 'again', 'another', 'begin', 'continue', 'newgame', 'decorate', 'thewindow', 'book', 'grownups'];
+  const chromeFree = async (where) => { const bad = await covered(CHROME); assert(!bad.length, `${where}: covered controls: ${bad.join(', ')}`); await wholeAndBig(where); };
+  // every control that is on the screen is whole in the window and at least 60 px (56 px on a phone on its side)
+  const wholeAndBig = async (where) => {
+    const bad = await page.evaluate((list) => {
+      const W = innerWidth; const H = innerHeight; const floor = W > H && H < 480 ? 56 : 60;
+      return list.map((n) => { const t = window.__sparkleTest.target(n); if (!t) return ''; const l = t.x - t.w / 2; const r = t.x + t.w / 2; const tp = t.y - t.h / 2; const b = t.y + t.h / 2; if (l < -1 || tp < -1 || r > W + 1 || b > H + 1) return `${n} is cut by the window`; if (Math.min(t.w, t.h) < floor - 0.5) return `${n} is only ${Math.round(Math.min(t.w, t.h))} px`; return ''; }).filter(Boolean);
+    }, CHROME);
+    assert(!bad.length, `${where}: ${bad.join(', ')}`);
+  };
 
   // solve the current puzzle by following next(), one gesture at a time
   async function solveCurrent(id, label) {
@@ -57,6 +66,8 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
 
   await ready();
   assert((await st()).buttons.includes('begin'), 'the title should offer Begin on a fresh save');
+  await page.waitForTimeout(500);
+  await wholeAndBig('the title');
   await press('begin');
   assert((await st()).view === 'opening', 'Begin should open the opening');
   await shot('opening');

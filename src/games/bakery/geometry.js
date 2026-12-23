@@ -309,9 +309,11 @@ export function studioRects(L) {
     out.keep = R(left + 196, bottom - 96, 196, 84);
     out.cakes = R(left + 404, bottom - 96, 190, 84);
     out.newcake = R(out.cake.x + 6, out.cake.y + 4, 72, 84);
-    out.pick = R(out.tools[0].x - 6, 96 + ins.top, W - (out.tools[0].x - 6) - 12 - ins.right, out.keep.y - 12 - 96 - ins.top);
+    out.pick = R(out.tools[0].x - 6, 96 + ins.top, Math.min(600, W - (out.tools[0].x - 6) - 12 - ins.right), out.keep.y - 12 - 96 - ins.top);
   } else if (mode === 'port') {
-    out.cake = R(left + 12, 100 + ins.top, W - 24, H * 0.5);
+    // the cake starts under the ribbon (the ribbon is lower on a narrow window), the tools keep their place
+    const cakeTop = Math.max(100 + ins.top, L.ribbon.y + L.ribbon.h + 8);
+    out.cake = R(left + 12, cakeTop, W - 24, 100 + ins.top + H * 0.5 - cakeTop);
     const ty = 100 + ins.top + H * 0.5 + 6;
     const tw = Math.min(T, (W - 24 - 5 * 10) / 6);
     const x0 = left + (W - (6 * tw + 5 * 10)) / 2;
@@ -364,7 +366,8 @@ export function cakesRects(L, hasCakes) {
   }
   const cols = land ? 8 : 4;
   const rows = 3 * (land ? 1 : 2);
-  const caseR = land ? R(ins.left + 24, 100, W - 48 - ins.left - ins.right, H - 100 - 130 - ins.bottom) : R(ins.left + 12, 190, W - 24, H - 190 - 120 - ins.bottom);
+  const top = Math.max(land ? 100 : 190, L.ribbon.y + L.ribbon.h + 8);
+  const caseR = land ? R(ins.left + 24, top, W - 48 - ins.left - ins.right, H - top - 130 - ins.bottom) : R(ins.left + 12, top, W - 24, H - top - 120 - ins.bottom);
   const y = H - ins.bottom - 100;
   const room = W - ins.left - ins.right - 24;
   if (room >= 640) return { case: caseR, cols, rows, newcake: R(W / 2 - 120 - (hasCakes ? 80 : 0), y, 220, 84), tidy: R(W / 2 + 130, y, 180, 84) };

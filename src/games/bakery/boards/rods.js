@@ -76,9 +76,9 @@ export function mount(host, ctx) {
   const trays = d.trays;
   const stagesN = trays.reduce((n, t) => n + t.stages.length, 0);
   // geometry: label column, beat columns, sub-rows, then the rack below
-  const labelW = land ? 84 : 66;
+  const labelW = ctx.side ? 52 : land ? 84 : 66;
   const bw = Math.floor((W - 16 - labelW) / d.T);
-  const headH = 38;
+  const headH = ctx.side ? 30 : 38;
   const rackRows = (() => {
     // first-fit decreasing: the widest trays first, each into the first row that still has room
     const rowsOut = [];
@@ -90,7 +90,8 @@ export function mount(host, ctx) {
     return rowsOut.map((r) => r.list);
   })();
   const avail = H - headH - 18 - rackRows.length * 12;
-  const rowH = Math.max(ctx.side ? 64 : 68, Math.min(land ? 118 : 140, Math.floor(avail / (rows + rackRows.length))));
+  // a phone on its side cannot hold 64 px rows for three or four lanes and the rack: the rows shrink to fit, so that every rod is in the window
+  const rowH = Math.max(ctx.side ? 34 : 68, Math.min(land ? 118 : 140, Math.floor(avail / (rows + rackRows.length))));
   const gridH = headH + rows * rowH;
   const geo = { gx: 8 + labelW, gy: 4, laneRows: {}, rack: {} };
   let rcount = 0;
@@ -167,9 +168,10 @@ export function mount(host, ctx) {
       }
       // a brass plaque names the place
       const names = l === 'shelf' ? ['Warm', 'shelf'] : l === 'oven' ? ['Oven'] : ['Hands'];
-      const py = y + h / 2 - (names.length > 1 ? 25 : 18);
-      g += `<rect x="14" y="${py}" width="${labelW - 12}" height="${names.length > 1 ? 50 : 36}" rx="12" fill="url(#rw-brass)" stroke="#8A5A12" stroke-width="2"/>`;
-      names.forEach((n, i) => { g += `<text x="${14 + (labelW - 12) / 2}" y="${py + (names.length > 1 ? 21 : 24) + i * 20}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${land ? 16 : 14}" fill="#4A2008">${n}</text>`; });
+      const ph = Math.min(names.length > 1 ? 50 : 36, h - 6);
+      const py = y + h / 2 - ph / 2;
+      g += `<rect x="14" y="${py}" width="${labelW - 12}" height="${ph}" rx="12" fill="url(#rw-brass)" stroke="#8A5A12" stroke-width="2"/>`;
+      names.forEach((n, i) => { g += `<text x="${14 + (labelW - 12) / 2}" y="${py + ph / 2 + (names.length > 1 ? -4 : 6) + i * 20}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${ctx.side ? 13 : land ? 16 : 14}" fill="#4A2008">${n}</text>`; });
     });
     // the brass bell on its bracket at the end of the last beat
     const bx = geo.gx + gw + 2;
