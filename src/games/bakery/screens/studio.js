@@ -77,9 +77,10 @@ export async function open(app, host, params = {}) {
   let editing = 0;
   if (params.edit) { const c = save.free.cakes.find((x) => x.id === params.edit); if (c) { cake = JSON.parse(JSON.stringify(c)); editing = c.id; } }
   if (!cake && save.free.draft) { cake = JSON.parse(JSON.stringify(save.free.draft)); editing = cake.id || 0; }
-  let step = cake ? 2 : 1;
-  if (!cake) cake = { id: 0, base: 'round', sponge: 'vanilla', ops: [] };
   const DEFAULT_GLAZE = { vanilla: 0, cocoa: 4, strawberry: 4 };
+  // the studio opens on a cake she can decorate at once; 'New cake' opens the chooser as a sheet beside it
+  let step = 2;
+  if (!cake) cake = { id: 0, base: 'round', sponge: 'vanilla', ops: [{ t: 'glaze', c: DEFAULT_GLAZE.vanilla, s: 0, a: 0, r: 0 }] };
   let tool = 'glaze';
   let color = 0;
   let width = 1;
@@ -246,6 +247,10 @@ export async function open(app, host, params = {}) {
   function paint() {
     toolEls.forEach(([k, b]) => b.classList.toggle('on', k === tool));
     swEls.forEach((b, i) => b.classList.toggle('on', i === color));
+    // the topper grid takes two rows: the colours move down to make room instead of hiding under it
+    const roomy = tool === 'topper' && L.mode === 'land';
+    ctxBar.style.height = roomy ? '144px' : '';
+    swEls.forEach((b) => { b.style.transform = roomy ? 'translateY(72px)' : ''; });
     paintCtx();
   }
   const undo = gumdrop({ role: 'mint', shape: 'round', label: 'Undo', icon: 'undo', test: 'undo', at: r.undo, repeat: true, onPress: () => { if (!hist.length) return; cake.ops = JSON.parse(hist.pop()); redraw(); persist(); app.score.press(); } });
@@ -283,17 +288,24 @@ export async function open(app, host, params = {}) {
     pickEl?.remove();
     const p = document.createElement('div');
     p.className = 'glass pick';
-    const land2 = W >= H;
-    const w = land2 ? r.cake.w : W - 24;
-    const h = Math.min(land2 ? 560 : 600, H - 200);
-    place(p, { x: land2 ? r.cake.x : 12, y: 100, w, h });
+    const land2 = L.mode === 'land';
+    // a sheet over the tools, never over the cake: right column on a landscape iPad, bottom sheet otherwise
+    const sx = land2 ? r.tools[0].x - 6 : 12 + L.ins.left;
+    const sy = land2 ? 96 : r.tools[0].y - 8;
+    const w = land2 ? W - sx - 12 - L.ins.right : W - 24 - L.ins.left - L.ins.right;
+    const h = land2 ? r.keep.y - 12 - sy : r.keep.y - 12 - sy;
+    place(p, { x: sx, y: sy, w, h });
     pickEl = p;
     const bases = [['round', 'Round'], ['tall', 'Tall'], ['square', 'Square'], ['cupcake', 'Cupcake']];
     const sponges = [['vanilla', 'Vanilla'], ['cocoa', 'Cocoa'], ['strawberry', 'Strawberry']];
-    p.innerHTML = '<h2>Choose a cake</h2><div class="pick-row bases"></div><div class="pick-row sponges"></div>';
+    p.classList.add('compact');
+    p.setAttribute('role', 'group');
+    p.setAttribute('aria-label', 'Choose a cake');
+    p.innerHTML = '<div class="pick-row bases"></div><div class="pick-row sponges"></div>';
     const bRow = p.querySelector('.bases');
     const sRow = p.querySelector('.sponges');
-    const bw = Math.min(150, (w - 60) / 4);
+    const iw = w - 58;
+    const bw = land2 ? Math.floor((iw - 12 - 14) / 2) : Math.min(150, Math.floor((iw - 3 * 12 - 16) / 4));
     bases.forEach(([k, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -301,30 +313,46 @@ export async function open(app, host, params = {}) {
       b.dataset.test = `base-${k}`;
       b.setAttribute('aria-label', label);
       b.style.width = `${bw}px`;
-      const c = document.createElement('canvas'); c.width = 240; c.height = 200; c.style.cssText = `width:${bw - 12}px;height:${(bw - 12) * 0.83}px`;
-      const gg = c.getContext('2d'); gg.scale(1, 1);
+      const cw = bw - 14;
+      const c = document.createElement('canvas'); c.width = 240; c.height = 200; c.style.cssText = `width:${cw}px;height:${cw * 0.83}px`;
+      const gg = c.getContext('2d');
       drawCake(gg, 240, 200, { base: k, sponge: cake.sponge, ops: [] }, 20, 0, { noPlate: true });
       b.append(c, Object.assign(document.createElement('span'), { textContent: label }));
-      bindPress(b, () => { cake.base = k; geo = geometry(cake, r.cake.w, r.cake.h); showPick(); });
+      bindPress(b, () => { cake.base = k; geo = geometry(cake, r.cake.w, r.cake.h); redraw(); persist(); showPick(); });
       bRow.append(b);
     });
+    const spw = land2 ? Math.floor((iw - 2 * 10) / 3) : Math.min(150, Math.floor((iw - 2 * 10 - (w >= 600 ? 260 : 0)) / 3));
     sponges.forEach(([k, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `pickbtn sp${cake.sponge === k ? ' on' : ''}`;
+      b.className = `pickbtn sp${land2 ? ' stack' : ''}${cake.sponge === k ? ' on' : ''}`;
       b.dataset.test = `sponge-${k}`;
       b.setAttribute('aria-label', `${label} sponge`);
-      b.style.cssText = `width:${Math.min(200, (w - 60) / 3)}px`;
+      b.style.cssText = `width:${spw}px;min-height:64px`;
       b.innerHTML = `<i style="background:${SPONGE[k]}"></i><span>${label}</span>`;
-      bindPress(b, () => { cake.sponge = k; showPick(); });
+      bindPress(b, () => { cake.sponge = k; redraw(); persist(); showPick(); });
       sRow.append(b);
     });
-    const go = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Decorate', icon: 'brush', test: 'startdeco', at: { x: w / 2 - 130, y: h - 100, w: 260, h: 84 }, onPress: () => { step = 2; p.remove(); pickEl = null; if (!cake.ops.length) cake.ops.push({ t: 'glaze', c: DEFAULT_GLAZE[cake.sponge] ?? 0, s: 0, a: 0, r: 0 }); app.say(SYS.freeIntro[1], 'narrator'); redraw(); persist(); } });
-    p.append(go);
+    const go = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Decorate', icon: 'brush', test: 'startdeco', onPress: () => { step = 2; p.remove(); pickEl = null; if (!cake.ops.length) cake.ops.push({ t: 'glaze', c: DEFAULT_GLAZE[cake.sponge] ?? 0, s: 0, a: 0, r: 0 }); else if (cake.ops.length === 1 && cake.ops[0].t === 'glaze' && cake.ops[0].s === 0) cake.ops[0].c = DEFAULT_GLAZE[cake.sponge] ?? 0; app.say(SYS.freeIntro[1], 'narrator'); redraw(); persist(); } });
+    go.style.cssText = `position:relative;width:${w >= 600 || land2 ? 240 : 220}px;height:84px;flex:none`;
+    // wide sheets keep Decorate on the colours' row; narrow ones put it under them
+    (w >= 600 && !land2 ? sRow : p).append(go);
     ui.append(p);
     app.bump();
   }
-  if (step === 1) { showPick(); app.say('Choose a cake', 'narrator', { silent: true }); } else { const first = !app.sitting.said.has('freeIntro'); app.sitting.said.add('freeIntro'); app.say(SYS.freeIntro[1], 'narrator', { silent: !first }); }
+  // the 'New cake' tile sits on the corner of the cake itself
+  const fresh = gumdrop({ role: 'berry', shape: 'round', label: 'New cake', icon: 'plus', test: 'newcake', at: L.mode === 'land' ? { x: r.cake.x + 6, y: r.cake.y + 4, w: 72, h: 84 } : { x: r.cake.x + r.cake.w - 80, y: r.cake.y + r.cake.h - 92, w: 72, h: 84 }, onPress: () => {
+    if (pickEl) return;
+    if (cake.ops.length > 1) hist.push(JSON.stringify(cake.ops));
+    cake = { id: 0, base: cake.base, sponge: cake.sponge, ops: [{ t: 'glaze', c: DEFAULT_GLAZE[cake.sponge] ?? 0, s: 0, a: 0, r: 0 }] };
+    editing = 0;
+    redraw(); persist();
+    step = 1;
+    showPick();
+    app.say('Choose a cake', 'narrator');
+  } });
+  controls.append(fresh);
+  { const first = !app.sitting.said.has('freeIntro'); app.sitting.said.add('freeIntro'); app.say(SYS.freeIntro[1], 'narrator', { silent: !first }); }
   paint();
   return {
     view: 'studio', L,
@@ -357,13 +385,15 @@ export async function openCakes(app, host, params = {}) {
   const ch = caseR.h / rows;
   const sz = Math.min(cw - 8, ch - 8, 118);
   // a shelf board under each row, like the shop window
-  for (let r = 0; r < rows; r++) {
+  const placesShown = Math.min(24, Math.max(cols, save.free.cakes.length + 1));
+  const rowsShown = Math.ceil(placesShown / cols);
+  for (let r = 0; r < rowsShown; r++) {
     const shelf = document.createElement('div');
     shelf.className = 'case-shelf';
     Object.assign(shelf.style, { left: '0px', width: '100%', top: `${(r + 1) * ch - 14}px` });
     panel.append(shelf);
   }
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < placesShown; i++) {
     const c = save.free.cakes[i];
     const x = (i % cols) * cw + (cw - sz) / 2;
     const y = Math.floor(i / cols) * ch + ch - sz - 18;
@@ -384,7 +414,7 @@ export async function openCakes(app, host, params = {}) {
         if (tidy) { askAway(i, c); return; }
         if (params.replace) {
           const draft = save.free.draft ? { ...save.free.draft, id: c.id } : null;
-          if (draft) { save.free.cakes[i] = draft; save.free.draft = null; app.touch(); return app.go('studio', {}, { from: null }); }
+          if (draft) { askReplace(i, c, draft); return; }
         }
         app.go('studio', { edit: c.id }, { from: { view: 'cakes', params: {} } });
       });
@@ -396,6 +426,31 @@ export async function openCakes(app, host, params = {}) {
   let tidy = false;
   let ask = null;
   const closeAsk = () => { ask?.remove(); ask = null; panel.querySelectorAll('.slot.chosen').forEach((e) => e.classList.remove('chosen')); };
+  // one question before a kept cake is replaced: the old cake and the new one side by side
+  function askReplace(i, c, draft) {
+    closeAsk();
+    panel.querySelector(`[data-test="slot-${i}"]`)?.classList.add('chosen');
+    ask = document.createElement('div');
+    ask.className = 'glass ask-away';
+    const w = Math.min(560, W - 24);
+    place(ask, R(W / 2 - w / 2, caseR.y + caseR.h / 2 - 130, w, 260));
+    const pic = (cake) => { const cv = document.createElement('canvas'); cv.width = cv.height = 200; cv.style.cssText = 'width:100px;height:100px'; drawCake(cv.getContext('2d'), 200, 200, cake, 15, 0, { noPlate: true }); return cv; };
+    const row = document.createElement('div');
+    row.className = 'ask-pair';
+    row.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:18px;height:104px';
+    const arrow = document.createElement('span');
+    arrow.textContent = '\u2192';
+    arrow.style.cssText = 'font:700 40px Andika,sans-serif;color:#fff';
+    row.append(pic(c), arrow, pic(draft));
+    ask.innerHTML = '<div class="ask-line">Put the new cake in this place?</div>';
+    ask.append(row);
+    const yes = gumdrop({ role: 'pink', shape: 'pill', size: 'main', label: 'Replace', icon: 'keep', test: 'replace-yes', at: R(16, 168, w / 2 - 24, 84), onPress: () => { save.free.cakes[i] = draft; save.free.draft = null; app.touch(); app.go('studio', {}, { from: null }); } });
+    const no = gumdrop({ role: 'mint', shape: 'pill', size: 'main', label: 'Keep the old one', icon: 'back', test: 'replace-no', at: R(w / 2 + 8, 168, w / 2 - 24, 84), onPress: () => closeAsk() });
+    no.querySelector('.gd-lab').style.fontSize = '22px';
+    ask.append(yes, no);
+    ui.append(ask);
+    app.say('Put the new cake in this place?', 'narrator');
+  }
   function askAway(i, c) {
     closeAsk();
     panel.querySelector(`[data-test="slot-${i}"]`)?.classList.add('chosen');
