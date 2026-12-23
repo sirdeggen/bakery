@@ -73,18 +73,18 @@ export function counter(g, W, H, top, o = {}) {
   g.strokeStyle = 'rgba(160,110,90,.3)';
   g.lineWidth = 1;
   for (let i = 0; i < 9; i++) { const mx = mr() * W; g.beginPath(); g.moveTo(mx, lip + 1); g.bezierCurveTo(mx + 30, lip + 4, mx + 60, lip + 8, mx + 90 + mr() * 40, lip + 11); g.stroke(); }
-  // raised panels
-  const pw = Math.max(150, Math.min(240, W / 5));
-  const pad = 18;
-  for (let px = pad; px < W - pw / 2; px += pw + pad) {
-    const rw = Math.min(pw, W - px - pad / 2);
-    const panel = rectPath(px, lip + 24, rw, H - lip - 36, 14);
-    g.fillStyle = vgrad(g, lip + 24, H, [[0, 'rgba(0,0,0,.2)'], [1, 'rgba(0,0,0,.03)']]);
-    g.fill(panel);
-    g.strokeStyle = 'rgba(255,200,215,.16)';
-    g.lineWidth = 2;
-    g.stroke(rectPath(px + 5, lip + 29, rw - 10, H - lip - 46, 10));
-  }
+  // one continuous cabinet front: a lit gold inlay, a row of sugar beads, and warm light pooling from the counter above
+  const glowL = g.createLinearGradient(0, lip + 10, 0, H);
+  glowL.addColorStop(0, 'rgba(255,170,110,.20)');
+  glowL.addColorStop(0.5, 'rgba(255,170,110,.05)');
+  glowL.addColorStop(1, 'rgba(255,170,110,0)');
+  g.fillStyle = glowL;
+  g.fillRect(0, lip + 10, W, H - lip);
+  g.fillStyle = vgrad(g, lip + 22, lip + 28, [[0, '#F7D08A'], [1, '#B98332']]);
+  g.fillRect(0, lip + 22, W, 3);
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  g.fillRect(0, lip + 22, W, 1);
+  for (let bx = 14; bx < W; bx += 28) { g.fillStyle = 'rgba(255,214,230,.22)'; g.beginPath(); g.arc(bx, lip + 36, 2.2, 0, Math.PI * 2); g.fill(); }
 }
 
 /** A window onto the weather with a frame and frosty corners. Returns its rectangle. */
