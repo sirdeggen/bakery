@@ -259,8 +259,8 @@
 .veil > * { position: absolute; }
 .tipbubble { position: absolute; padding: 6px 14px; border-radius: 16px; background: var(--glass); border: 2px solid var(--glass-edge); font: 700 18px Andika, sans-serif; color: var(--snow-white); z-index: 45; pointer-events: none; animation: fadeout 1.4s linear forwards; }
 @keyframes fadeout { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-.bowl-lab { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 15px Andika, sans-serif; color: var(--snow-white); text-shadow: 0 1px 2px #070D22; pointer-events: none; }
-.bowl-lab.on { color: var(--gold-light); }
+.bowl-lab { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; line-height: 1.05; font: 700 15px/1.05 Andika, sans-serif; color: #5A1F3F; text-shadow: 0 1px 0 rgba(255, 255, 255, .85); pointer-events: none; }
+.bowl-lab.on { color: var(--gold-light); white-space: nowrap; text-shadow: 0 1px 2px #070D22; }
 .pinch { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE3A8, #D98F3B); box-shadow: 0 0 10px rgba(255, 196, 107, .9); z-index: 46; pointer-events: none; }
 .board .wall { pointer-events: none; }
 .rimdot { border-radius: 50%; pointer-events: none; }
