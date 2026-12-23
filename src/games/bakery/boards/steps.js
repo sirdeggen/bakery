@@ -66,13 +66,16 @@ export function mount(host, ctx) {
   // three arrangements: bowl beside the strip (wide), bowl above one row of seven (tall), or two rows of 4 and 3 (phone)
   const cwWide = Math.min(100, (W - bowlW - 24 - 6 * gap - 16) / 7);
   const cwOne = Math.min(100, (W - 6 * gap - 16) / 7);
-  const mode = cwWide >= 84 && W >= H * 1.3 ? 'wide' : cwOne >= 84 ? 'one' : 'two';
+  // a phone on its side may use 56 px cards, so that the seven fit in one row
+  const minCw = ctx.side ? 56 : 84;
+  const mode = cwWide >= minCw && W >= H * 1.3 ? 'wide' : cwOne >= minCw ? 'one' : 'two';
   const cols = mode === 'two' ? 4 : 7;
   const rows = mode === 'two' ? 2 : 1;
   const cw = mode === 'wide' ? cwWide : mode === 'one' ? cwOne : Math.min(100, (W - 3 * gap - 16) / 4);
-  const ch = Math.min(mode === 'two' ? 100 : 120, mode === 'two' ? (H - 110 - 4 * gap - 52) / 4 : H * 0.36);
+  const bowlHs = ctx.side ? 84 : 120;
+  const ch = ctx.side && mode !== 'two' ? Math.min(76, (H - 24 - (mode === 'wide' ? 0 : bowlHs + 14)) / 2 - 10) : Math.min(mode === 'two' ? 100 : 120, mode === 'two' ? (H - 110 - 4 * gap - 52) / 4 : H * 0.36);
   const stripW = cols * (cw + gap) - gap;
-  const bowlH = mode === 'wide' ? Math.min(130, ch + 6) : mode === 'one' ? 120 : 96;
+  const bowlH = mode === 'wide' ? Math.min(130, ch + 6) : mode === 'one' ? bowlHs : 96;
   const bw2 = mode === 'two' ? 120 : bowlW;
   const geo = {};
   const blockH = rows * (ch + gap) - gap;

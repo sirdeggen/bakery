@@ -296,21 +296,21 @@ export function studioRects(L) {
     return out;
   }
   if (mode === 'land') {
-    out.cake = R(left + 24, 96, 650, bottom - 96 - 104);
+    out.cake = R(left + 24, 96 + ins.top, 650, bottom - 96 - ins.top - 104);
     const tx = left + 704;
     // six tools in a 3 x 2 grid with room between them, then the extras, then the colours
-    out.tools = Array.from({ length: 6 }, (_, i) => R(tx + (i % 3) * (T + 14), 98 + Math.floor(i / 3) * (T + 12), T, T));
-    out.ctx = R(tx, 98 + 2 * (T + 12) + 4, 3 * T + 28, 72);
-    out.swatches = Array.from({ length: 6 }, (_, i) => R(tx + 6 + (i % 3) * (T + 14), 98 + 2 * (T + 12) + 88 + Math.floor(i / 3) * 80, 72, 72));
+    out.tools = Array.from({ length: 6 }, (_, i) => R(tx + (i % 3) * (T + 14), 98 + ins.top + Math.floor(i / 3) * (T + 12), T, T));
+    out.ctx = R(tx, 98 + ins.top + 2 * (T + 12) + 4, 3 * T + 28, 72);
+    out.swatches = Array.from({ length: 6 }, (_, i) => R(tx + 6 + (i % 3) * (T + 14), 98 + ins.top + 2 * (T + 12) + 88 + Math.floor(i / 3) * 80, 72, 72));
     out.undo = R(left + 24, bottom - 96, 72, 84);
     out.clear = R(left + 108, bottom - 96, 72, 84);
     out.keep = R(left + 196, bottom - 96, 196, 84);
     out.cakes = R(left + 404, bottom - 96, 190, 84);
     out.newcake = R(out.cake.x + 6, out.cake.y + 4, 72, 84);
-    out.pick = R(out.tools[0].x - 6, 96, W - (out.tools[0].x - 6) - 12 - ins.right, out.keep.y - 12 - 96);
+    out.pick = R(out.tools[0].x - 6, 96 + ins.top, W - (out.tools[0].x - 6) - 12 - ins.right, out.keep.y - 12 - 96 - ins.top);
   } else if (mode === 'port') {
-    out.cake = R(left + 12, 100, W - 24, H * 0.5);
-    const ty = 100 + H * 0.5 + 6;
+    out.cake = R(left + 12, 100 + ins.top, W - 24, H * 0.5);
+    const ty = 100 + ins.top + H * 0.5 + 6;
     const tw = Math.min(T, (W - 24 - 5 * 10) / 6);
     const x0 = left + (W - (6 * tw + 5 * 10)) / 2;
     out.tools = Array.from({ length: 6 }, (_, i) => R(x0 + i * (tw + 10), ty, tw, tw));
@@ -318,8 +318,15 @@ export function studioRects(L) {
     out.ctx = R(left + 12, ty + tw + 92, W - 24, 72);
     out.undo = R(left + 24, bottom - 96, 72, 84);
     out.clear = R(left + 108, bottom - 96, 72, 84);
-    out.keep = R(right - 24 - 190 - 12 - 196, bottom - 96, 196, 84);
-    out.cakes = R(right - 24 - 190, bottom - 96, 190, 84);
+    if (W < 700) {
+      // 600 px wide: Keep and My cakes stand in a row above Undo and Clear
+      const bw = (W - ins.left - ins.right - 48 - 12) / 2;
+      out.keep = R(left + 24, bottom - 192, bw, 84);
+      out.cakes = R(left + 24 + bw + 12, bottom - 192, bw, 84);
+    } else {
+      out.keep = R(right - 24 - 190 - 12 - 196, bottom - 96, 196, 84);
+      out.cakes = R(right - 24 - 190, bottom - 96, 190, 84);
+    }
     out.newcake = R(out.cake.x + out.cake.w - 80, out.cake.y + out.cake.h - 92, 72, 84);
     out.pick = R(12 + ins.left, out.tools[0].y - 8, W - 24 - ins.left - ins.right, out.keep.y - 12 - (out.tools[0].y - 8));
   } else {

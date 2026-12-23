@@ -5,7 +5,9 @@ import { createDnd, within, center, asPiece } from './dnd.js';
 import { pool, sumOf, goal } from '../rules/coins.js';
 
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const KIND = { 1: ['pink', 72], 2: ['mint', 84], 5: ['gold', 98] };
+const KIND = { 1: ['pink', 72], 2: ['mint', 84], 5: ['gold', 90] };
+/** A phone on its side has coins of 60 to 76 px, the smallest that can still be told apart and tapped. */
+const SIDE_K = 0.84;
 
 function coinSvg(v, size) {
   const [k] = KIND[v] || KIND[1];
@@ -23,8 +25,10 @@ export function mount(host, ctx) {
   installDefs();
   const d = ctx.data;
   const { w: W, h: H } = ctx.area;
-  const land = W >= H * 1.3;
+  const land = W >= H * 1.3 && !ctx.side;
   const coins = pool(d);
+  const kScale = ctx.side ? SIDE_K : 1;
+  const sizeOfV = (v) => Math.round(KIND[v][1] * kScale);
   const exact = d.mode === 'exact';
   host.innerHTML = '';
   const back = document.createElement('div');
@@ -35,7 +39,7 @@ export function mount(host, ctx) {
   const counter = land ? { x: W * 0.3, y: H * 0.12, w: W * 0.4, h: H * 0.66 } : { x: W * 0.06, y: H * 0.06, w: W * 0.88, h: H * 0.42 };
   const purse = land ? { x: W * 0.01, y: H * 0.12, w: W * 0.27, h: H * 0.84 } : { x: W * 0.04, y: H * 0.52, w: W * 0.92, h: H * 0.46 };
   const homes = coins.map((v, i) => {
-    const sz = KIND[v][1];
+    const sz = sizeOfV(v);
     const per = land ? 3 : 6;
     const col = i % per; const row = Math.floor(i / per);
     const cellW = purse.w / per;
@@ -43,7 +47,7 @@ export function mount(host, ctx) {
   });
   const placedPos = (s, k) => {
     const i = s.placed[k];
-    const sz = KIND[coins[i]][1];
+    const sz = sizeOfV(coins[i]);
     const per = Math.max(3, Math.floor(counter.w / 100));
     const col = k % per; const row = Math.floor(k / per);
     return { x: counter.x + 18 + col * (counter.w - 36) / per + ((counter.w - 36) / per - sz) / 2, y: counter.y + counter.h * 0.34 + row * 92, w: sz, h: sz };

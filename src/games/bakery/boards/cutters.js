@@ -52,7 +52,8 @@ export function mount(host, ctx) {
     const c = Math.floor(Math.min(trayArea.w / cols, trayArea.h / rows) / (reach + 0.5));
     if (c > grid.c) grid = { cols, rows, c };
   }
-  const cs = Math.max(30, Math.min(grid.c, Math.round(ts * 0.8)));
+  // a phone on its side has little room: the cutters keep whatever the tray allows, so that none lies over another
+  const cs = Math.max(ctx.side ? 20 : 30, Math.min(grid.c, Math.round(ts * 0.8)));
   function trayHomes(s) {
     const homes = {};
     const sw = trayArea.w / grid.cols; const sh = trayArea.h / grid.rows;

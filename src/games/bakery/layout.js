@@ -59,11 +59,18 @@ export function computeLayout(W, H, ins = {}, { dock = false, strip = true, bust
     L.voice = R(right - 24 - 72, y0 + 2, 72, 72);
     L.sound = R(L.voice.x - 10 - 72, y0 + 2, 72, 72);
     const sw = 5 * 64 + 4 * 8;
-    L.strip = narrow ? R(left + (right - left - sw) / 2, y0 + 84, sw, 64) : R(L.back.x + 72 + 14 + Math.max(0, (L.sound.x - 14 - (L.back.x + 86) - 352) / 2), y0 + 6, sw, 64);
-    const y1 = y0 + 84 + (narrow ? 76 : 0);
-    L.biscuit = R(right - 24 - 100, y1, 100, 96);
-    if (bust) L.bust = R(L.biscuit.x - 8 - 92, y1 + 2, 92, 92);
-    L.ribbon = R(left + 24, y1, (L.bust || L.biscuit).x - 12 - (left + 24), 98);
+    L.strip = narrow ? R(left + (right - left - sw) / 2, y0 + 100, sw, 64) : R(L.back.x + 72 + 14 + Math.max(0, (L.sound.x - 14 - (L.back.x + 86) - 352) / 2), y0 + 6, sw, 64);
+    const y1 = y0 + 84 + (narrow ? 90 : 0);
+    if (narrow) {
+      // the portraits stand in the top row between Back and Sound, so that the ribbon has the whole width for its words
+      L.biscuit = R(L.sound.x - 10 - 100, y0, 100, 96);
+      if (bust) L.bust = R(L.biscuit.x - 8 - 92, y0 + 2, 92, 92);
+      L.ribbon = R(left + 24, y1, right - left - 48, 98);
+    } else {
+      L.biscuit = R(right - 24 - 100, y1, 100, 96);
+      if (bust) L.bust = R(L.biscuit.x - 8 - 92, y1 + 2, 92, 92);
+      L.ribbon = R(left + 24, y1, (L.bust || L.biscuit).x - 12 - (left + 24), 98);
+    }
     let rowY = bottom - 96;
     L.undo = R(left + 24, rowY + 6, 72, 72);
     L.again = R(left + 108, rowY + 6, 72, 72);
